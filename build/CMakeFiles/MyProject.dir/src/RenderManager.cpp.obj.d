@@ -268,6 +268,8 @@ CMakeFiles/MyProject.dir/src/RenderManager.cpp.obj: \
  D:/apps/GitHub/Block-Game/include/glm/detail/type_half.inl \
  D:/apps/GitHub/Block-Game/include/glm/integer.hpp \
  D:/apps/GitHub/Block-Game/include/glm/detail/func_integer.inl \
+ C:/msys64/mingw64/include/c++/14.1.0/array \
+ C:/msys64/mingw64/include/c++/14.1.0/compare \
  D:/apps/GitHub/Block-Game/include/engine/VisualInstance.h \
  D:/apps/GitHub/Block-Game/include/engine/Transform.h \
  D:/apps/GitHub/Block-Game/include/glm/gtc/quaternion.hpp \

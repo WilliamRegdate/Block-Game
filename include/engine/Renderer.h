@@ -6,7 +6,7 @@
 #include<memory>
 #include<vector>
 #include<cstdint>
-#include <cstddef>
+#include <array>
 #include <glm/gtc/constants.hpp>
 
 #include "VisualInstance.h"
@@ -15,24 +15,9 @@
 #include "RenderTypes.h"
 #include "Shader.h"
 #include "Camera.h"
+#include "ChunkMeshes.h"
 
 
-// Edge length of a chunk in blocks.
-// TODO: CHUNK - take this from the world/chunk config once it exists. It also bounds
-// ChunkVertex::position (chunk-local, 0..CHUNK_SIZE, which fits a byte up to 255).
-constexpr int CHUNK_SIZE = 32;
-
-// What the renderer needs to draw one chunk: its meshed quads.
-//   vertices      4 per quad, in quad order (quad i owns vertices 4i..4i+3)
-//   quadTextures  1 per quad - see the chunk-material TODO in Allocator.cpp for what the value means
-// TODO: CHUNK - swap for the chunk mesher's real output type once it exists; the renderer
-// only needs these two arrays.
-struct ChunkMeshData
-{
-    std::vector<ChunkVertex> vertices;
-    std::vector<uint32_t>    triangleTextures;
-    std::vector<uint32_t>    indices;
-};
 
 
 class Renderer
@@ -52,17 +37,11 @@ class Renderer
         void         RemoveInstance(VisualInstance& instance);
 
         // ---------------- Chunks ----------------
-        // Chunks are identified by their chunk coordinate (the renderer packs it into the
-        // allocator's chunk ID), not by a handle - callers already have the coordinate, and a
-        // chunk's GPU ranges change on every remesh so they make a poor identity.
-        //
-        // AddChunk registers the chunk and uploads its mesh. Returns false if the coordinate is
-        // already added or there's no GPU space; nothing is left registered on failure.
-        bool        AddChunk(const glm::ivec3& chunkCoord, const ChunkMeshData& meshData);
-        // Replaces the chunk's mesh (a remesh). On failure the chunk keeps its old mesh.
-        bool        UpdateChunk(const glm::ivec3& chunkCoord, const ChunkMeshData& meshData);
-        void        RemoveChunk(const glm::ivec3& chunkCoord);
-        bool        AddChunkTexture(Texture texture, uint32_t& layer); //layer of the texture is output
+
+        bool SetChunkMesh(const glm::ivec3& chunkCoord, RenderLayer layer, const ChunkMeshData& mesh);
+        void RemoveChunkMesh(const glm::ivec3& chunkCoord, RenderLayer layer);
+        void RemoveChunk(const glm::ivec3& chunkCoord);   // every layer
+        bool AddChunkTexture(Texture texture, uint32_t& layer); //layer of the texture is output
 
         // ---------------- Per-frame ----------------
         void Render();
@@ -83,6 +62,9 @@ class Renderer
 
         void BuildDrawLists();
         void BuildChunkDrawList();  // one command per chunk that has a mesh; only does work when m_chunkListDirty
+
+        bool ApplyChunkLayers(const glm::ivec3& chunkCoord, const ChunkMeshData& meshData);
+        void DrawChunkRange(uint32_t first, uint32_t count);
 
     private:
         // ---------------- Bookkeeping ----------------
@@ -107,7 +89,11 @@ class Renderer
         std::unique_ptr<VAO>           m_chunkVAO;
         std::unique_ptr<IndirectBuffer> m_chunkIndirect;      // DrawIndexedIndirectCommand[chunkCapacity], one per drawn chunk, packed from index 0
         std::unique_ptr<SSBO>          m_chunkVisibleIndices; // uint32 chunk instance slots, chunkCapacity long; entry i belongs to command i
-        uint32_t                       m_chunkDrawCount = 0;  // commands to issue; set by BuildChunkDrawList
+
+        std::array<uint32_t, RENDER_LAYER_COUNT> m_chunkLayerFirst{};
+        std::array<uint32_t, RENDER_LAYER_COUNT> m_chunkLayerCount{};
+        glm::vec3 m_lastSortPos{ 0.0f };
+        std::vector<std::pair<float, const ChunkTracker*>> m_sortScratch;
 
         Camera* m_camera = nullptr;
 

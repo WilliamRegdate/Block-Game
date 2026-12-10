@@ -776,7 +776,7 @@ uint32_t Allocator::AddChunkTexture(Texture& texture)
     return INVALID_CHUNK_TEXTURE;
     
     // Every layer in a texture array has the same dimensions.
-    if (width != 32 || height != 32)
+    if (width != 16|| height != 16)
     {
         Texture::FreeImage(pixels);
         return INVALID_CHUNK_TEXTURE;
@@ -819,37 +819,34 @@ bool Allocator::RemoveChunkTexture(const std::string& path)
     return true;
 }
 
-ChunkTracker Allocator::AllocateChunk(uint64_t chunkID, const glm::vec3& worldPosition)
+ChunkTracker Allocator::AllocateChunk(RenderLayer layer, uint64_t chunkID, const glm::vec3& worldPosition)
 {
-    // Value-initialised: invalid handle, which is what the caller gets back on failure.
     ChunkTracker tracker{};
-
-    if (entityManager->GetChunk(chunkID) != nullptr)
-        return tracker; // this chunk is already registered
+    if (entityManager->GetChunk(layer, chunkID) != nullptr)
+        return tracker;
 
     const uint32_t slot = AllocRange(chunkInstanceDataSSBO.emptySlots, 1);
     if (slot == INVALID_RANGE)
-        return tracker; // out of chunk instance slots
+        return tracker;
 
     tracker.chunkID                  = chunkID;
     tracker.handle.instanceRange     = BufferRange{ slot, 1 };
+    tracker.center                   = worldPosition + glm::vec3(float(Chunk::SIZE) * 0.5f);
 
-    if (!entityManager->AddChunk(chunkID, tracker))
+    if (!entityManager->AddChunk(layer, chunkID, tracker))
     {
         FreeRange(chunkInstanceDataSSBO.emptySlots, slot, 1);
         return ChunkTracker{};
     }
 
-    // Write an empty instance (indexCount 0) so this slot is never left holding
-    // whatever the previous owner of the slot had.
-    UploadChunkInstanceData(worldPosition, chunkID);
-
+    UploadChunkInstanceData(layer, worldPosition, chunkID);
     return tracker;
 }
 
-void Allocator::DeallocateChunk(uint64_t chunkID)
+
+void Allocator::DeallocateChunk(RenderLayer layer, uint64_t chunkID)
 {
-    ChunkTracker* tracker = entityManager->GetChunk(chunkID);
+    ChunkTracker* tracker = entityManager->GetChunk(layer, chunkID);
     if (tracker == nullptr || !tracker->handle.IsValid())
         return;
 
@@ -865,7 +862,7 @@ void Allocator::DeallocateChunk(uint64_t chunkID)
     FreeRange(chunkInstanceDataSSBO.emptySlots,
               tracker->handle.instanceRange.start, tracker->handle.instanceRange.size);
 
-    entityManager->RemoveChunk(chunkID); // erases the ChunkTracker, `tracker` dangles after this
+    entityManager->RemoveChunk(layer, chunkID);
 }
 
 // Frees just the vertex and index ranges and marks them invalid in the handle.
@@ -881,13 +878,12 @@ void Allocator::FreeChunkMeshRanges(ChunkHandle& handle)
     handle.indexRange  = BufferRange{};
 }
 
-bool Allocator::UploadChunkMesh(uint64_t chunkID,
-                                const glm::vec3& worldPosition,
-                                const std::vector<ChunkVertex>& vertices,
-                                const std::vector<uint32_t>& indices,
-                                const std::vector<uint32_t>& triangleTextures)
+bool Allocator::UploadChunkMesh(RenderLayer layer, uint64_t chunkID, const glm::vec3& worldPosition,
+                                    const std::vector<ChunkVertex>& vertices,
+                                    const std::vector<uint32_t>& indices,
+                                    const std::vector<uint32_t>& triangleTextures)
 {
-    ChunkTracker* tracker = entityManager->GetChunk(chunkID);
+    ChunkTracker* tracker = entityManager->GetChunk(layer, chunkID);
     if (tracker == nullptr || !tracker->handle.IsValid())
         return false;
 
@@ -896,7 +892,7 @@ bool Allocator::UploadChunkMesh(uint64_t chunkID,
     if (indices.empty())
     {
         FreeChunkMeshRanges(h);
-        return UploadChunkInstanceData(worldPosition, chunkID);
+        return UploadChunkInstanceData(layer, worldPosition, chunkID);
     }
 
     const uint32_t vertexCount = static_cast<uint32_t>(vertices.size());
@@ -942,12 +938,12 @@ bool Allocator::UploadChunkMesh(uint64_t chunkID,
         static_cast<GLintptr>(h.indexRange.start / CHUNK_INDICES_PER_TRI) * sizeof(uint32_t),
         triangleTextures.data(), triCount * sizeof(uint32_t));
 
-    return UploadChunkInstanceData(worldPosition, chunkID);
+    return UploadChunkInstanceData(layer,worldPosition, chunkID);
 }
 
-bool Allocator::BuildChunkInstanceData(const glm::ivec3& chunkPosition, uint64_t chunkID, ChunkInstanceData& out, ChunkHandle& handle)
+bool Allocator::BuildChunkInstanceData(RenderLayer layer, const glm::ivec3& chunkPosition, uint64_t chunkID, ChunkInstanceData& out, ChunkHandle& handle)
 {
-    ChunkTracker* tracker = entityManager->GetChunk(chunkID);
+    ChunkTracker* tracker = entityManager->GetChunk(layer, chunkID);
     if (tracker == nullptr || !tracker->handle.IsValid())
         return false;
 
@@ -960,11 +956,11 @@ bool Allocator::BuildChunkInstanceData(const glm::ivec3& chunkPosition, uint64_t
     return true;
 }
 
-bool Allocator::UploadChunkInstanceData(const glm::ivec3& chunkPosition, uint64_t chunkID)
+bool Allocator::UploadChunkInstanceData(RenderLayer layer, const glm::ivec3& chunkPosition, uint64_t chunkID)
 {
     ChunkInstanceData data;
     ChunkHandle handle;
-    if (!BuildChunkInstanceData(chunkPosition ,chunkID, data, handle))
+    if (!BuildChunkInstanceData(layer, chunkPosition ,chunkID, data, handle))
         return false;
 
     chunkInstanceDataSSBO.buffer.Upload(
@@ -973,9 +969,9 @@ bool Allocator::UploadChunkInstanceData(const glm::ivec3& chunkPosition, uint64_
     return true;
 }
 
-bool Allocator::BuildChunkDrawCommand(uint64_t chunkID, DrawIndexedIndirectCommand& out)
+bool Allocator::BuildChunkDrawCommand(RenderLayer layer, uint64_t chunkID, DrawIndexedIndirectCommand& out)
 {
-    ChunkTracker* tracker = entityManager->GetChunk(chunkID);
+    ChunkTracker* tracker = entityManager->GetChunk(layer, chunkID);
     if (tracker == nullptr || !tracker->handle.IsValid() || !tracker->handle.HasMesh())
         return false;
 

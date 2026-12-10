@@ -486,6 +486,8 @@ CMakeFiles/MyProject.dir/src/WorldManager.cpp.obj: \
  D:/apps/GitHub/Block-Game/include/glm/gtx/rotate_vector.inl \
  D:/apps/GitHub/Block-Game/include/glm/gtx/vector_angle.hpp \
  D:/apps/GitHub/Block-Game/include/glm/gtx/vector_angle.inl \
+ D:/apps/GitHub/Block-Game/include/engine/ChunkMeshes.h \
+ D:/apps/GitHub/Block-Game/include/engine/VoxelShapeLoader.h \
  D:/apps/GitHub/Block-Game/include/engine/ChunkStorage.h \
  D:/apps/GitHub/Block-Game/include/engine/ChunkHelpers.h \
  D:/apps/GitHub/Block-Game/include/engine/JobSystem.h \
@@ -505,4 +507,5 @@ CMakeFiles/MyProject.dir/src/WorldManager.cpp.obj: \
  C:/msys64/mingw64/include/c++/14.1.0/fstream \
  C:/msys64/mingw64/include/c++/14.1.0/x86_64-w64-mingw32/bits/basic_file.h \
  C:/msys64/mingw64/include/c++/14.1.0/x86_64-w64-mingw32/bits/c++io.h \
- C:/msys64/mingw64/include/c++/14.1.0/bits/fstream.tcc
+ C:/msys64/mingw64/include/c++/14.1.0/bits/fstream.tcc \
+ D:/apps/GitHub/Block-Game/include/engine/RenderTypes.h

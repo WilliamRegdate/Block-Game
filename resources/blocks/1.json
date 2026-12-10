@@ -2,7 +2,7 @@
     "id": 1,
     "name": "stone",
     "textureIDs": [
-         "32_tex/limestone"
+         "stone"
         ],
     "x_plus": 0,
     "x_minus": 0,

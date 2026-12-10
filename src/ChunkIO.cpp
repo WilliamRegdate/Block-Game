@@ -78,7 +78,7 @@ namespace
     {
         Voxel v;
         v.voxelType  = uint8_t(k & 0xFF);
-        v.voxelLayer = uint8_t((k >> 8) & 0xFF);
+        v.voxelLayer = static_cast<VoxelLayer>(uint8_t((k >> 8) & 0xFF));
         v.ID         = uint16_t(k >> 16);
         return v;
     }

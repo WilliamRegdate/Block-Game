@@ -121,7 +121,7 @@ int main()
                         {
                             glm::ivec3 pos = b->pos + glm::ivec3(element.normal);
                             //equal to setblock at coords to stone
-                            wm.SetBlockAt(pos, Voxel{0, 1, 1});
+                            wm.SetBlockAt(pos, Voxel{22, VoxelLayer::Solid, 1});
                         }
                     }
                 }
@@ -133,7 +133,7 @@ int main()
         }
 
         timeOfDay += delta / dayLengthSeconds;
-        timeOfDay -= std::floor(timeOfDay);   // keep it in 0..1 (SetTimeOfDay also wraps it)
+        timeOfDay -= std::floor(timeOfDay);
         renderer.SetTimeOfDay(timeOfDay);
 
         glm::ivec3 centerChunk = glm::ivec3(glm::floor(camera.position / 32.0f));

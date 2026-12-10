@@ -34,6 +34,7 @@ set(CMAKE_DEPENDS_DEPENDENCY_FILES
   "D:/apps/GitHub/Block-Game/src/ResourceController.cpp" "CMakeFiles/MyProject.dir/src/ResourceController.cpp.obj" "gcc" "CMakeFiles/MyProject.dir/src/ResourceController.cpp.obj.d"
   "D:/apps/GitHub/Block-Game/src/Shader.cpp" "CMakeFiles/MyProject.dir/src/Shader.cpp.obj" "gcc" "CMakeFiles/MyProject.dir/src/Shader.cpp.obj.d"
   "D:/apps/GitHub/Block-Game/src/Texture.cpp" "CMakeFiles/MyProject.dir/src/Texture.cpp.obj" "gcc" "CMakeFiles/MyProject.dir/src/Texture.cpp.obj.d"
+  "D:/apps/GitHub/Block-Game/src/VoxelShapeLoader.cpp" "CMakeFiles/MyProject.dir/src/VoxelShapeLoader.cpp.obj" "gcc" "CMakeFiles/MyProject.dir/src/VoxelShapeLoader.cpp.obj.d"
   "D:/apps/GitHub/Block-Game/src/VoxelTypes.cpp" "CMakeFiles/MyProject.dir/src/VoxelTypes.cpp.obj" "gcc" "CMakeFiles/MyProject.dir/src/VoxelTypes.cpp.obj.d"
   "D:/apps/GitHub/Block-Game/src/WorldGenerator.cpp" "CMakeFiles/MyProject.dir/src/WorldGenerator.cpp.obj" "gcc" "CMakeFiles/MyProject.dir/src/WorldGenerator.cpp.obj.d"
   "D:/apps/GitHub/Block-Game/src/WorldManager.cpp" "CMakeFiles/MyProject.dir/src/WorldManager.cpp.obj" "gcc" "CMakeFiles/MyProject.dir/src/WorldManager.cpp.obj.d"

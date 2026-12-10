@@ -481,4 +481,6 @@ CMakeFiles/MyProject.dir/src/ChunkMesher.cpp.obj: \
  D:/apps/GitHub/Block-Game/include/glm/gtx/rotate_vector.inl \
  D:/apps/GitHub/Block-Game/include/glm/gtx/vector_angle.hpp \
  D:/apps/GitHub/Block-Game/include/glm/gtx/vector_angle.inl \
- D:/apps/GitHub/Block-Game/include/engine/ChunkNeighbourhood.h
+ D:/apps/GitHub/Block-Game/include/engine/ChunkMeshes.h \
+ D:/apps/GitHub/Block-Game/include/engine/ChunkNeighbourhood.h \
+ D:/apps/GitHub/Block-Game/include/engine/VoxelShapeLoader.h

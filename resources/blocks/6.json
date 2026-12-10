@@ -2,7 +2,7 @@
     "id": 6,
     "name": "sand",
     "textureIDs": [
-         "32_tex/sand"
+         "sand"
         ],
     "x_plus": 0,
     "x_minus": 0,

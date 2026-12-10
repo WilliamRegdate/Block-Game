@@ -7,9 +7,11 @@
 #include "ChunkStorage.h"
 #include "JobSystem.h"
 
+
 #include "AABB.h"
 
 #include "ChunkIO.h"
+
 
 
 class WorldManager
@@ -86,9 +88,9 @@ class WorldManager
         //result from worker meshing a chunk
         struct MeshResult
         {
-            glm::ivec3    coord;
-            uint32_t      version;
-            ChunkMeshData data;
+            glm::ivec3       coord;
+            uint32_t         version;
+            ChunkLayerMeshes data;
         };
 
         void ScheduleMeshing(const glm::ivec3& center);

@@ -329,6 +329,8 @@ CMakeFiles/MyProject.dir/src/Collision.cpp.obj: \
  C:/msys64/mingw64/include/c++/14.1.0/bits/vector.tcc \
  D:/apps/GitHub/Block-Game/include/engine/Animation.h \
  D:/apps/GitHub/Block-Game/include/engine/RenderTypes.h \
+ C:/msys64/mingw64/include/c++/14.1.0/array \
+ C:/msys64/mingw64/include/c++/14.1.0/compare \
  C:/msys64/mingw64/include/c++/14.1.0/list \
  C:/msys64/mingw64/include/c++/14.1.0/bits/stl_list.h \
  C:/msys64/mingw64/include/c++/14.1.0/bits/allocated_ptr.h \
@@ -345,8 +347,6 @@ CMakeFiles/MyProject.dir/src/Collision.cpp.obj: \
  D:/apps/GitHub/Block-Game/include/FastNoiseLite/FastNoiseLite.h \
  D:/apps/GitHub/Block-Game/include/engine/Chunk.h \
  D:/apps/GitHub/Block-Game/include/engine/ChunkNeighbourhood.h \
- C:/msys64/mingw64/include/c++/14.1.0/array \
- C:/msys64/mingw64/include/c++/14.1.0/compare \
  C:/msys64/mingw64/include/c++/14.1.0/memory \
  C:/msys64/mingw64/include/c++/14.1.0/bits/stl_tempbuf.h \
  C:/msys64/mingw64/include/c++/14.1.0/bits/stl_raw_storage_iter.h \
@@ -490,6 +490,8 @@ CMakeFiles/MyProject.dir/src/Collision.cpp.obj: \
  D:/apps/GitHub/Block-Game/include/glm/gtx/rotate_vector.inl \
  D:/apps/GitHub/Block-Game/include/glm/gtx/vector_angle.hpp \
  D:/apps/GitHub/Block-Game/include/glm/gtx/vector_angle.inl \
+ D:/apps/GitHub/Block-Game/include/engine/ChunkMeshes.h \
+ D:/apps/GitHub/Block-Game/include/engine/VoxelShapeLoader.h \
  D:/apps/GitHub/Block-Game/include/engine/ChunkStorage.h \
  D:/apps/GitHub/Block-Game/include/engine/ChunkHelpers.h \
  D:/apps/GitHub/Block-Game/include/engine/JobSystem.h \

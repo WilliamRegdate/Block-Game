@@ -39,16 +39,16 @@ public:
     Voxel GetBlockAt(int x, int y, int z);
     Voxel GetBlockAt(glm::vec3 position);
 
-    const Voxel air = {0, 0, 0};
-    const Voxel stone = {0, 1, 1};
-    const Voxel log = {0, 1, 2};
-    const Voxel mud = {0, 1, 3};
-    const Voxel water = {0, 2, 4};
-    const Voxel snow = {0, 1, 5};
-    const Voxel sand = {0, 1, 6};
-    const Voxel grass = {0, 1, 7};
-    const Voxel redSand = {0, 1, 8};
-    const Voxel cobblestone = {0, 1, 9};
+    const Voxel air = {0, VoxelLayer::Air, 0};
+    const Voxel stone = {0, VoxelLayer::Solid, 1};
+    const Voxel log = {0, VoxelLayer::Solid, 2};
+    const Voxel mud = {0, VoxelLayer::Solid, 3};
+    const Voxel water = {0, VoxelLayer::Liquid, 4};
+    const Voxel snow = {0, VoxelLayer::Solid, 5};
+    const Voxel sand = {0, VoxelLayer::Solid, 6};
+    const Voxel grass = {0, VoxelLayer::Solid, 7};
+    const Voxel redSand = {0, VoxelLayer::Solid, 8};
+    const Voxel cobblestone = {0, VoxelLayer::Solid, 9};
 
     int32_t seed = 1456876;
 

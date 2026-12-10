@@ -50,7 +50,7 @@ class ResourceController
         Material* GetMaterial(uint32_t ID);
 
         
-        BlockType* GetOrLoadBlockType(uint32_t ID);
+        BlockBlueprint* GetOrLoadBlockBlueprint(uint32_t ID);
         uint32_t GetChunkTexture(std::string name);
 
     protected:
@@ -78,14 +78,14 @@ class ResourceController
         std::unordered_map<uint32_t, BakedAnimationClip> animationContainer;
 
         std::unordered_map<uint32_t, uint32_t> chunkTextureContainer; // contains the texture layer for each texture
-        std::unordered_map<uint32_t, BlockType> blockTypeContainer; // contains info about block types
+        std::unordered_map<uint32_t, BlockBlueprint> blockTypeContainer; // contains info about block types
 
 
         bool AddMesh(Mesh* mesh);
         bool AddMaterial(Material material);
 
         bool AddChunkTexture(std::string name, uint32_t layer);
-        bool AddBlockType(BlockType type);
+        bool AddBlockBlueprint(BlockBlueprint type);
 };
 
 #endif

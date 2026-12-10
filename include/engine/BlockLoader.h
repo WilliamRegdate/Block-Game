@@ -9,7 +9,7 @@ using json = nlohmann::json;
 class BlockLoader
 {
     public:
-        BlockType Load(const char* filePath, std::vector<std::string>& textures);
+        BlockBlueprint Load(const char* filePath, std::vector<std::string>& textures);
     private:
 
 };

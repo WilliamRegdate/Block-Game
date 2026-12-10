@@ -12,6 +12,7 @@ enum class VoxelLayer : uint8_t
     Solid      = 1,
     Liquid      = 2,
     Transparent = 3,
+    Leaves = 4
 };
 
 //rotation order
@@ -40,7 +41,7 @@ struct Voxel
     static constexpr uint8_t PRECISION = 4;
     // high nibble = type, low nibble = rotation
     uint8_t  voxelType = 0;
-    uint8_t  voxelLayer = 0;
+    VoxelLayer voxelLayer = VoxelLayer::Air;
     uint16_t ID = 0;
 
     bool operator==(const Voxel& other) const
@@ -54,7 +55,7 @@ struct Voxel
     // Returns a precomputed rotation matrix for this voxel's rotation index.
     const glm::mat3& GetRotationMat() const;
     VoxelLayer GetLayer() const { return static_cast<VoxelLayer>(voxelLayer); }
-    bool IsAir() const          { return voxelLayer == 0; }
+    bool IsAir() const          { return voxelLayer == VoxelLayer::Air; }
 
 };
 

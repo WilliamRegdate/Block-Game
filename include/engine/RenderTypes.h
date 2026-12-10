@@ -5,6 +5,24 @@
 #include<glm/glm.hpp>
 #include<cstdint>
 
+#include <array>
+
+enum class RenderLayer : uint8_t { Opaque, Transparent, Count };
+constexpr size_t RENDER_LAYER_COUNT = size_t(RenderLayer::Count);
+
+struct LayerState
+{
+    bool blend;
+    bool depthWrite;
+    bool cullFaces;
+    bool sortBackToFront;
+};
+
+constexpr LayerState LAYER_STATE[RENDER_LAYER_COUNT] =
+{
+    /* Opaque      */ { false, true,  true,  false },
+    /* Transparent */ { true,  false, true,  true  },
+};
 
 constexpr uint32_t HANDLE_INDEX_BITS   = 24;
 constexpr uint32_t HANDLE_INDEX_MASK   = (1u << HANDLE_INDEX_BITS) - 1;
@@ -134,6 +152,7 @@ struct SkinnedVertex
 //   position     chunk-local, 0..255 per axis
 //   color        vertex tint (light colour), rgb
 
+    //texture uv should also be loaded
 struct ChunkVertex
 {
     uint8_t normalLight; // bits 0-5: normal, bits 6-7: light bits 0-1

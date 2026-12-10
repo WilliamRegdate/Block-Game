@@ -8,6 +8,8 @@
 #include "RenderManager.h"
 #include "Animation.h"
 
+#include "Chunk.h" // only for chunk size
+
 struct RenderConfig
 {
     GLsizeiptr staticVertexCapacityBytes  = 0;
@@ -33,8 +35,8 @@ struct RenderConfig
     GLenum  materialTextureFormat = GL_RGBA8;
 
     uint32_t maxChunkMaterials = 0;
-    GLsizei  chunkMaterialTextureWidth  = 32;
-    GLsizei  chunkMaterialTextureHeight = 32;
+    GLsizei  chunkMaterialTextureWidth  = 16;
+    GLsizei  chunkMaterialTextureHeight = 16;
     GLenum   chunkMaterialTextureFormat = GL_RGBA8;
 
     uint32_t maxAnimations = 0;
@@ -84,43 +86,17 @@ class Allocator
         bool UploadMaterialData(Material& material);
         bool UploadAnimationData(BakedAnimationClip& clip); //uploads a single animation
 
-        // ---- Chunks ----
-        // Chunks follow the same allocate / upload / deallocate shape as
-        // entities, but split differently because a chunk's mesh changes size
-        // every time it is remeshed:
-        //   AllocateChunk      - registers the chunk and reserves its instance slot only.
-        //   UploadChunkMesh    - (re)reserves vertex/index space to fit the new quad count
-        //                        and writes vertices, indices, per-quad textures and the
-        //                        chunk's instance data. Call again on every remesh.
-        //   DeallocateChunk    - frees the instance slot and any mesh space.
-        //
-        // TODO: CHUNK - the Chunk class doesn't exist yet, so these take plain
-        // data. Add overloads taking Chunk& (key from chunk.ID, position from
-        // the chunk's world position, mesh data from its mesher output) once it does.
 
-        // Returns a tracker with an invalid handle on failure (no free instance
-        // slot, or this chunkID is already registered).
-        ChunkTracker AllocateChunk(uint64_t chunkID, const glm::vec3& worldPosition);
-        void DeallocateChunk(uint64_t chunkID);
-
-        // vertices.size() must equal quadTextures.size() * 4: every quad owns 4
-        // consecutive vertices, in quad order. quadTextures holds one value per
-        // quad (see the chunk-material TODO in Allocator.cpp for what it means).
-        // An empty mesh is valid and frees the chunk's mesh space.
-        // On failure (no space) the chunk keeps whatever mesh it had before.
-        bool UploadChunkMesh(uint64_t chunkID,
-                                const glm::vec3& worldPosition,
-                                const std::vector<ChunkVertex>& vertices,
-                                const std::vector<uint32_t>& indices,
-                                const std::vector<uint32_t>& triangleTextures);
-
-        // Rewrites the chunk's ChunkInstanceData entry from its tracker.
-        bool UploadChunkInstanceData(const glm::ivec3& chunkPosition, uint64_t chunkID);
-
-        // Fills the indirect command that draws this chunk. Returns false if the
-        // chunk is unknown or has no mesh (nothing to draw).
-        // baseInstance is the chunk's instance slot - the shader reads gl_BaseInstance.
-        bool BuildChunkDrawCommand(uint64_t chunkID, DrawIndexedIndirectCommand& out);
+        ChunkTracker AllocateChunk(RenderLayer layer, uint64_t chunkID, const glm::vec3& worldPosition);
+        void         DeallocateChunk(RenderLayer layer, uint64_t chunkID);
+        bool         UploadChunkMesh(RenderLayer layer, uint64_t chunkID, const glm::vec3& worldPosition,
+                                    const std::vector<ChunkVertex>& vertices,
+                                    const std::vector<uint32_t>& indices,
+                                    const std::vector<uint32_t>& triangleTextures);
+        bool         UploadChunkInstanceData(RenderLayer layer, const glm::ivec3& chunkPosition, uint64_t chunkID);
+        bool         BuildChunkInstanceData(RenderLayer layer, const glm::ivec3& chunkPosition, uint64_t chunkID,
+                                            ChunkInstanceData& out, ChunkHandle& handle);
+        bool         BuildChunkDrawCommand(RenderLayer layer, uint64_t chunkID, DrawIndexedIndirectCommand& out);
 
         // public buffer object accessors:
         VBO&          StaticVBO()               { return staticVBO.buffer; }
@@ -145,7 +121,6 @@ class Allocator
 
 
         bool BuildInstanceData(VisualInstance& entity, InstanceData& out, InstanceHandle& handle);
-        bool BuildChunkInstanceData(const glm::ivec3& chunkPosition, uint64_t chunkID, ChunkInstanceData& out, ChunkHandle& handle);
 
         // Writes `count` consecutive InstanceData starting at `firstSlot` in one call.
         void UploadInstanceRange(bool skinned, uint32_t firstSlot, const InstanceData* data, uint32_t count);

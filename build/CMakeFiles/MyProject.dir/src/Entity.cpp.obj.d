@@ -324,6 +324,8 @@ CMakeFiles/MyProject.dir/src/Entity.cpp.obj: \
  C:/msys64/mingw64/include/c++/14.1.0/bits/vector.tcc \
  D:/apps/GitHub/Block-Game/include/engine/Animation.h \
  D:/apps/GitHub/Block-Game/include/engine/RenderTypes.h \
+ C:/msys64/mingw64/include/c++/14.1.0/array \
+ C:/msys64/mingw64/include/c++/14.1.0/compare \
  C:/msys64/mingw64/include/c++/14.1.0/list \
  C:/msys64/mingw64/include/c++/14.1.0/bits/stl_list.h \
  C:/msys64/mingw64/include/c++/14.1.0/bits/allocated_ptr.h \

@@ -73,21 +73,21 @@ AnimationTracker* RenderManager::GetAnimation(uint32_t assetID)
     return it != m_animations.end() ? &it->second : nullptr;
 }
 
-bool RenderManager::AddChunk(int64_t chunkID, ChunkTracker& tracker)
+bool RenderManager::AddChunk(RenderLayer layer, int64_t chunkID, ChunkTracker& tracker)
 {
-    auto result = m_chunks.emplace(chunkID, tracker);
-    return result.second; // false if this chunk is already registered
+    return m_chunks[size_t(layer)].emplace(chunkID, tracker).second;
 }
 
-void RenderManager::RemoveChunk(int64_t chunkID)
+void RenderManager::RemoveChunk(RenderLayer layer, int64_t chunkID)
 {
-    m_chunks.erase(chunkID);
+    m_chunks[size_t(layer)].erase(chunkID);
 }
 
-ChunkTracker* RenderManager::GetChunk(int64_t chunkID)
+ChunkTracker* RenderManager::GetChunk(RenderLayer layer, int64_t chunkID)
 {
-    auto it = m_chunks.find(chunkID);
-    return it != m_chunks.end() ? &it->second : nullptr;
+    auto& map = m_chunks[size_t(layer)];
+    auto it = map.find(chunkID);
+    return it != map.end() ? &it->second : nullptr;
 }
 bool RenderManager::AddChunkTexture(const std::string& path, ChunkTextureTracker& tracker)
 {

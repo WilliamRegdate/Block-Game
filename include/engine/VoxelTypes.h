@@ -1,3 +1,6 @@
+#ifndef VOXELTYPES_H
+#define VOXELTYPES_H
+
 #include <array>
 #include <vector>
 #include <cstdint>
@@ -42,6 +45,8 @@ class VoxelType
 {
     public:
         const VoxelFace& GetFace(glm::ivec3 direction) const;
-        std::array<VoxelFace, 6> faces;
+        std::vector<VoxelFace> faces;
     private:
 };
+
+#endif

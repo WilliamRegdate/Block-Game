@@ -7,11 +7,11 @@ C_DEFINES =
 
 C_INCLUDES = @CMakeFiles/MyProject.dir/includes_C.rsp
 
-C_FLAGS = -O3 -DNDEBUG
+C_FLAGS = -g
 
 CXX_DEFINES = 
 
 CXX_INCLUDES = @CMakeFiles/MyProject.dir/includes_CXX.rsp
 
-CXX_FLAGS = -O3 -DNDEBUG -std=gnu++17
+CXX_FLAGS = -g -std=gnu++17
 

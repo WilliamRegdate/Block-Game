@@ -2,7 +2,7 @@
     "id": 10,
     "name": "bedrock",
     "textureIDs": [
-         "32_tex/limestone_bricks"
+         "cobblestone"
         ],
     "x_plus": 0,
     "x_minus": 0,

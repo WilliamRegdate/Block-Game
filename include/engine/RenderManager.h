@@ -75,8 +75,9 @@ struct AnimationTracker
 // ------------------------------------------------------------
 struct ChunkTracker
 {
-    ChunkHandle handle;             // where this chunk's data lives on the GPU
-    uint64_t    chunkID = 0;        // the key RenderManager finds this chunk by
+    ChunkHandle handle;
+    uint64_t    chunkID = 0;
+    glm::vec3   center{ 0.0f };   // world-space chunk centre, used to sort the transparent layer
 };
 struct ChunkTextureTracker
 {
@@ -131,10 +132,16 @@ class RenderManager
         // Returns nullptr if this asset ID has no tracker registered.
         AnimationTracker* GetAnimation(uint32_t assetID);
 
-        bool AddChunk(int64_t chunkID, ChunkTracker& tracker);
-        void RemoveChunk(int64_t chunkID);
-        // Returns nullptr if this chunk has no tracker registered.
-        ChunkTracker* GetChunk(int64_t chunkID);
+        bool AddChunk(RenderLayer layer, int64_t chunkID, ChunkTracker& tracker);
+        void RemoveChunk(RenderLayer layer, int64_t chunkID);
+        ChunkTracker* GetChunk(RenderLayer layer, int64_t chunkID);
+
+        template<typename Func>
+        void ForEachChunk(RenderLayer layer, Func&& func) const
+        {
+            for (const auto& pair : m_chunks[static_cast<size_t>(layer)])
+                func(pair.second);
+        }
 
          // ---- Chunk textures ----
         // Stores `tracker` keyed by path. Returns false if already registered.
@@ -143,14 +150,6 @@ class RenderManager
         // Returns nullptr if this path has no tracker registered.
         ChunkTextureTracker* GetChunkTexture(const std::string& path);
 
-        // Calls func(const ChunkTracker&) once per registered chunk.
-        // Read-only for the same reason as ForEachEntity.
-        template<typename Func>
-        void ForEachChunk(Func&& func) const
-        {
-            for (const auto& pair : m_chunks)
-                func(pair.second);
-        }
 
     private:
         // Keyed by the instance's own address.
@@ -167,7 +166,7 @@ class RenderManager
         std::unordered_map<uint32_t, AnimationTracker> m_animations; // keyed by BakedAnimationClip::ID
 
 
-        std::unordered_map<int64_t, ChunkTracker>     m_chunks;     // keyed by chunk ID
+        std::array<std::unordered_map<int64_t, ChunkTracker>, RENDER_LAYER_COUNT> m_chunks;
         std::unordered_map<std::string, ChunkTextureTracker> m_chunkTextures; //keyed by filepath
 };
 

@@ -144,7 +144,7 @@ Material* ResourceController::GetMaterial(uint32_t ID)
     return it != materialContainer.end() ? &it->second : nullptr;
 }
 
-BlockType* ResourceController::GetOrLoadBlockType(uint32_t ID)
+BlockBlueprint* ResourceController::GetOrLoadBlockBlueprint(uint32_t ID)
 {
     auto it = blockTypeContainer.find(ID);
     if (it != blockTypeContainer.end())
@@ -154,7 +154,7 @@ BlockType* ResourceController::GetOrLoadBlockType(uint32_t ID)
     } 
     //try to load block
     std::vector<std::string> textures;
-    BlockType block = blockLoader.Load((resourcePath + blockPath + std::to_string(ID) + ".json").c_str(), textures);
+    BlockBlueprint block = blockLoader.Load((resourcePath + blockPath + std::to_string(ID) + ".json").c_str(), textures);
 
     //check if textures exist already
     //if not store them
@@ -181,7 +181,7 @@ BlockType* ResourceController::GetOrLoadBlockType(uint32_t ID)
         if (block.tex_z_minus == i)
             block.tex_z_minus = layer;
     }
-    AddBlockType(block);
+    AddBlockBlueprint(block);
 
     return nullptr;
 }
@@ -204,7 +204,7 @@ bool ResourceController::AddMaterial(Material material)
     return pair.second;
 }
 
-bool ResourceController::AddBlockType(BlockType type)
+bool ResourceController::AddBlockBlueprint(BlockBlueprint type)
 {
     auto pair = blockTypeContainer.emplace(type.id, type);
     return pair.second;

@@ -25,13 +25,13 @@ namespace
         return infile.good();
     }
 }
-BlockType BlockLoader::Load(const char *filePath, std::vector<std::string>& textures)
+BlockBlueprint BlockLoader::Load(const char *filePath, std::vector<std::string>& textures)
 {
-    BlockType block;
+    BlockBlueprint block;
     if (!fileExists(filePath))
     {
         std::cerr << "Materials file not found: " << filePath << std::endl;
-        return BlockType();
+        return BlockBlueprint();
     }
 
     json JSON = json::parse(get_file_contents(filePath));
@@ -39,7 +39,7 @@ BlockType BlockLoader::Load(const char *filePath, std::vector<std::string>& text
     if (!JSON.contains("id"))
     {
         std::cerr << "block file has no \"id\": " << filePath << std::endl;
-        return BlockType();
+        return BlockBlueprint();
     }
 
     block.id = JSON["id"];

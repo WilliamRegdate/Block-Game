@@ -36,6 +36,8 @@ add_executable(MyProject
     src/editor/ResourceEditor.cpp
     src/Collision.cpp
     src/ChunkIO.cpp
+    src/VoxelShapeLoader.cpp
+    
 
     #src/main.cpp
     #src/BenchmarkAnimated.cpp

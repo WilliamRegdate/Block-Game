@@ -2,7 +2,7 @@
     "id": 3,
     "name": "mud",
     "textureIDs": [
-         "32_tex/soil"
+         "mud"
         ],
     "x_plus": 0,
     "x_minus": 0,

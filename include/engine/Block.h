@@ -3,7 +3,8 @@
 
 #include <string>
 
-struct BlockType
+//representation of a block type
+struct BlockBlueprint
 {
     uint32_t id;
     std::string name;

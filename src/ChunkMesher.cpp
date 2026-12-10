@@ -36,38 +36,50 @@ namespace
 ChunkMesher::ChunkMesher(ResourceController& controller)
     : resourceController(controller)
 {
-    GetBlockTypes();
+    GetBlockBlueprints();
 }
 
-void ChunkMesher::MeshChunk(const ChunkNeighbourhood& nb,
-                            std::vector<ChunkVertex>& vertices,
-                            std::vector<uint32_t>& indices,
-                            std::vector<uint32_t>& triangleTextures)
+RenderLayer ChunkMesher::LayerFor(const Voxel& voxel)
+{
+    // Adjust to your VoxelLayer values (0 is air, never meshed).
+    switch (voxel.GetLayer())
+    {
+        case VoxelLayer::Liquid:   // example names
+        case VoxelLayer::Transparent:
+            return RenderLayer::Transparent;
+        default:
+            return RenderLayer::Opaque;
+    }
+}
+
+void ChunkMesher::MeshChunk(const ChunkNeighbourhood& nb, ChunkLayerMeshes& out)
 {
     const Chunk& center = nb.Center();
-
-    // Empty chunk: nothing to mesh (big win when the player is on the surface).
     if (center.IsEmpty())
         return;
 
-    vertices.reserve(8192);
-    indices.reserve(8192);
-    triangleTextures.reserve(4096);
+    // only the opaque layer is pre-sized; transparent is usually tiny or empty
+    ChunkMeshData& opaque = out[size_t(RenderLayer::Opaque)];
+    opaque.vertices.reserve(8192);
+    opaque.indices.reserve(8192);
+    opaque.triangleTextures.reserve(4096);
 
     for (int x = 0; x < 32; x++)
     for (int y = 0; y < 32; y++)
     for (int z = 0; z < 32; z++)
-        GetVoxelMesh(nb, center.GetVoxel(x, y, z), glm::uvec3(x, y, z),
-                     vertices, indices, triangleTextures);
+        GetVoxelMesh(nb, center.GetVoxel(x, y, z), glm::uvec3(x, y, z), out);
 }
 
-void ChunkMesher::GetVoxelMesh(const ChunkNeighbourhood& nb, const Voxel& voxel, glm::uvec3 position,
-                               std::vector<ChunkVertex>& vertices,
-                               std::vector<uint32_t>& indices,
-                               std::vector<uint32_t>& triangleTextures)
+void ChunkMesher::GetVoxelMesh(const ChunkNeighbourhood& nb, const Voxel& voxel,
+                               glm::uvec3 position, ChunkLayerMeshes& out)
 {
     if (voxel.IsAir())
         return;
+
+    ChunkMeshData& mesh = out[size_t(LayerFor(voxel))];
+    std::vector<ChunkVertex>& vertices         = mesh.vertices;
+    std::vector<uint32_t>&    indices          = mesh.indices;
+    std::vector<uint32_t>&    triangleTextures = mesh.triangleTextures;
 
     const VoxelType& type = GetVoxelType(voxel);
     const bool identity = voxel.GetRotation() == 0;
@@ -75,7 +87,7 @@ void ChunkMesher::GetVoxelMesh(const ChunkNeighbourhood& nb, const Voxel& voxel,
     const glm::vec3 voxelCenter = glm::vec3(Voxel::PRECISION >> 1);
 
     // one block-type lookup per voxel instead of one per face
-    const BlockType* blockType = resourceController.GetOrLoadBlockType(voxel.ID);
+    const BlockBlueprint* blockType = resourceController.GetOrLoadBlockBlueprint(voxel.ID);
 
     auto toWorld = [&](const glm::ivec3& d)
     {
@@ -88,7 +100,7 @@ void ChunkMesher::GetVoxelMesh(const ChunkNeighbourhood& nb, const Voxel& voxel,
             continue;
 
         const uint32_t base    = static_cast<uint32_t>(vertices.size());
-        const uint32_t texture = GetFaceTexture(voxel, face);
+        const uint32_t texture = GetFaceTexture(blockType, face);
 
         const glm::ivec3 localN = LocalFaceDir(face);
         const glm::ivec3 worldN = toWorld(localN);
@@ -157,11 +169,10 @@ void ChunkMesher::GetVoxelMesh(const ChunkNeighbourhood& nb, const Voxel& voxel,
     // light goes here once implemented
 }
 
-uint32_t ChunkMesher::GetFaceTexture(const Voxel& voxel, const VoxelFace& face)
+uint32_t ChunkMesher::GetFaceTexture(const BlockBlueprint* type, const VoxelFace& face)
 {
     // Read-only lookup: workers must never trigger a load (cache write = data race).
     // All block types are preloaded on the main thread before meshing starts.
-    const BlockType* type = resourceController.GetOrLoadBlockType(voxel.ID);
     if (type == nullptr)
         return UINT32_MAX; // TODO: return a reserved "missing texture" layer instead
 
@@ -207,7 +218,13 @@ const VoxelType& ChunkMesher::GetVoxelType(const Voxel& voxel)
     // TODO: needs to return the correct type instead of cube
 
     //for complex shapes need more complex system
-    return cube;
+    switch (voxel.GetType())
+    {
+        case 0:
+            return cube;
+        case 1:
+            return ramp;
+    }
 }
 
 namespace
@@ -238,33 +255,38 @@ namespace
     }
 }
 
-void ChunkMesher::GetBlockTypes()
+void ChunkMesher::GetBlockBlueprints()
 {
-    // BUILD CUBE
-    constexpr uint8_t N = Voxel::PRECISION;                // far corner of the block
-    constexpr uint8_t common = FACE_CULLABLE | FACE_CULL;  // hides neighbours and can be hidden
+    cube = VoxelShapeloader::LoadShape("../resources/blueprints/block_shapes/cube.json");
+    ramp = VoxelShapeloader::LoadShape("../resources/blueprints/block_shapes/ramp.json");
+    
+    // // BUILD CUBE
+    // constexpr uint8_t N = Voxel::PRECISION;                // far corner of the block
+    // constexpr uint8_t common = FACE_CULLABLE | FACE_CULL;  // hides neighbours and can be hidden
 
-    // X+ : u along -Z, v along +Y
-    const glm::u8vec3 xPos[4] = { {N,0,N}, {N,0,0}, {N,N,0}, {N,N,N} };
-    cube.faces[0] = MakeQuad(xPos, FACE_X_POS | common);
+    // // X+ : u along -Z, v along +Y
+    // const glm::u8vec3 xPos[4] = { {N,0,N}, {N,0,0}, {N,N,0}, {N,N,N} };
+    // cube.faces[0] = MakeQuad(xPos, FACE_X_POS | common);
 
-    // X- : u along +Z, v along +Y
-    const glm::u8vec3 xNeg[4] = { {0,0,0}, {0,0,N}, {0,N,N}, {0,N,0} };
-    cube.faces[1] = MakeQuad(xNeg, FACE_X_NEG | common);
+    // // X- : u along +Z, v along +Y
+    // const glm::u8vec3 xNeg[4] = { {0,0,0}, {0,0,N}, {0,N,N}, {0,N,0} };
+    // cube.faces[1] = MakeQuad(xNeg, FACE_X_NEG | common);
 
-    // Y+
-    const glm::u8vec3 yPos[4] = { {0,N,0}, {0,N,N}, {N,N,N}, {N,N,0} };
-    cube.faces[2] = MakeQuad(yPos, FACE_Y_POS | common);
+    // // Y+
+    // const glm::u8vec3 yPos[4] = { {0,N,0}, {0,N,N}, {N,N,N}, {N,N,0} };
+    // cube.faces[2] = MakeQuad(yPos, FACE_Y_POS | common);
 
-    // Y-
-    const glm::u8vec3 yNeg[4] = { {0,0,N}, {0,0,0}, {N,0,0}, {N,0,N} };
-    cube.faces[3] = MakeQuad(yNeg, FACE_Y_NEG | common);
+    // // Y-
+    // const glm::u8vec3 yNeg[4] = { {0,0,N}, {0,0,0}, {N,0,0}, {N,0,N} };
+    // cube.faces[3] = MakeQuad(yNeg, FACE_Y_NEG | common);
 
-    // Z-
-    const glm::u8vec3 zNeg[4] = { {N,0,0}, {0,0,0}, {0,N,0}, {N,N,0} };
-    cube.faces[4] = MakeQuad(zNeg, FACE_Z_NEG | common);
+    // // Z-
+    // const glm::u8vec3 zNeg[4] = { {N,0,0}, {0,0,0}, {0,N,0}, {N,N,0} };
+    // cube.faces[4] = MakeQuad(zNeg, FACE_Z_NEG | common);
 
-    // Z+
-    const glm::u8vec3 zPos[4] = { {0,0,N}, {N,0,N}, {N,N,N}, {0,N,N} };
-    cube.faces[5] = MakeQuad(zPos, FACE_Z_POS | common);
+    // // Z+
+    // const glm::u8vec3 zPos[4] = { {0,0,N}, {N,0,N}, {N,N,N}, {0,N,N} };
+    // cube.faces[5] = MakeQuad(zPos, FACE_Z_POS | common);
+
+    //BUILD other shapes
 }

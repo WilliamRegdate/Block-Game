@@ -728,6 +728,30 @@ src/Texture.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\MyProject.dir\build.make CMakeFiles/MyProject.dir/src/Texture.cpp.s
 .PHONY : src/Texture.cpp.s
 
+src/VoxelShapeLoader.obj: src/VoxelShapeLoader.cpp.obj
+.PHONY : src/VoxelShapeLoader.obj
+
+# target to build an object file
+src/VoxelShapeLoader.cpp.obj:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\MyProject.dir\build.make CMakeFiles/MyProject.dir/src/VoxelShapeLoader.cpp.obj
+.PHONY : src/VoxelShapeLoader.cpp.obj
+
+src/VoxelShapeLoader.i: src/VoxelShapeLoader.cpp.i
+.PHONY : src/VoxelShapeLoader.i
+
+# target to preprocess a source file
+src/VoxelShapeLoader.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\MyProject.dir\build.make CMakeFiles/MyProject.dir/src/VoxelShapeLoader.cpp.i
+.PHONY : src/VoxelShapeLoader.cpp.i
+
+src/VoxelShapeLoader.s: src/VoxelShapeLoader.cpp.s
+.PHONY : src/VoxelShapeLoader.s
+
+# target to generate assembly for a file
+src/VoxelShapeLoader.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\MyProject.dir\build.make CMakeFiles/MyProject.dir/src/VoxelShapeLoader.cpp.s
+.PHONY : src/VoxelShapeLoader.cpp.s
+
 src/VoxelTypes.obj: src/VoxelTypes.cpp.obj
 .PHONY : src/VoxelTypes.obj
 
@@ -1004,6 +1028,9 @@ help:
 	@echo ... src/Texture.obj
 	@echo ... src/Texture.i
 	@echo ... src/Texture.s
+	@echo ... src/VoxelShapeLoader.obj
+	@echo ... src/VoxelShapeLoader.i
+	@echo ... src/VoxelShapeLoader.s
 	@echo ... src/VoxelTypes.obj
 	@echo ... src/VoxelTypes.i
 	@echo ... src/VoxelTypes.s

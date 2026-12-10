@@ -6,6 +6,9 @@
 #include "ChunkHelpers.h"
 #include "Chunk.h"
 
+#include "ChunkMeshes.h"
+
+
 
 
 enum class ChunkDirty : uint8_t
@@ -36,7 +39,7 @@ struct ChunkEntry
     uint32_t   version = 0;
     bool       onGPU   = false;   // a mesh for this chunk currently lives in the renderer
     std::shared_ptr<const Chunk> chunk;
-    std::unique_ptr<ChunkMeshData> pendingMesh;
+    std::unique_ptr<ChunkLayerMeshes> pendingMesh;
 
     bool HasData() const { return state >= ChunkState::Generated && chunk != nullptr; }
 };

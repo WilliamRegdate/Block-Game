@@ -1,0 +1,16 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Run OBJ Converter",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/obj_to_voxelType_json.py",
+            "args": [
+                "voxelTypes.obj",
+                "4"
+            ],
+            "console": "integratedTerminal"
+        }
+    ]
+}

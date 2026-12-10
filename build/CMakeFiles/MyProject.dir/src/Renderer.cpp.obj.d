@@ -291,6 +291,8 @@ CMakeFiles/MyProject.dir/src/Renderer.cpp.obj: \
  C:/msys64/mingw64/include/c++/14.1.0/bits/vector.tcc \
  C:/msys64/mingw64/include/c++/14.1.0/bits/memory_resource.h \
  C:/msys64/mingw64/include/c++/14.1.0/bits/uses_allocator_args.h \
+ C:/msys64/mingw64/include/c++/14.1.0/array \
+ C:/msys64/mingw64/include/c++/14.1.0/compare \
  D:/apps/GitHub/Block-Game/include/glm/gtc/constants.hpp \
  D:/apps/GitHub/Block-Game/include/glm/ext/scalar_constants.hpp \
  D:/apps/GitHub/Block-Game/include/glm/ext/scalar_constants.inl \
@@ -381,6 +383,7 @@ CMakeFiles/MyProject.dir/src/Renderer.cpp.obj: \
  C:/msys64/mingw64/include/c++/14.1.0/utility \
  C:/msys64/mingw64/include/c++/14.1.0/bits/stl_relops.h \
  D:/apps/GitHub/Block-Game/include/engine/RenderManager.h \
+ D:/apps/GitHub/Block-Game/include/engine/Chunk.h \
  D:/apps/GitHub/Block-Game/include/engine/Shader.h \
  D:/apps/GitHub/Block-Game/include/Camera.h \
  D:/apps/GitHub/Block-Game/include/GLFW/glfw3.h \
@@ -406,4 +409,5 @@ CMakeFiles/MyProject.dir/src/Renderer.cpp.obj: \
  D:/apps/GitHub/Block-Game/include/glm/gtx/rotate_vector.inl \
  D:/apps/GitHub/Block-Game/include/glm/gtx/vector_angle.hpp \
  D:/apps/GitHub/Block-Game/include/glm/gtx/vector_angle.inl \
+ D:/apps/GitHub/Block-Game/include/engine/ChunkMeshes.h \
  D:/apps/GitHub/Block-Game/include/engine/ChunkHelpers.h

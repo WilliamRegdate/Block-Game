@@ -207,6 +207,10 @@ CMakeFiles/MyProject.dir/src/RenderTypes.cpp.obj: \
  D:/apps/GitHub/Block-Game/include/glm/detail/type_half.inl \
  D:/apps/GitHub/Block-Game/include/glm/integer.hpp \
  D:/apps/GitHub/Block-Game/include/glm/detail/func_integer.inl \
+ C:/msys64/mingw64/include/c++/14.1.0/array \
+ C:/msys64/mingw64/include/c++/14.1.0/compare \
+ C:/msys64/mingw64/include/c++/14.1.0/initializer_list \
+ C:/msys64/mingw64/include/c++/14.1.0/bits/range_access.h \
  D:/apps/GitHub/Block-Game/include/engine/Material.h \
  D:/apps/GitHub/Block-Game/include/engine/Texture.h \
  D:/apps/GitHub/Block-Game/include/stb/stb_image.h \
@@ -242,8 +246,6 @@ CMakeFiles/MyProject.dir/src/RenderTypes.cpp.obj: \
  C:/msys64/mingw64/include/c++/14.1.0/backward/binders.h \
  C:/msys64/mingw64/include/c++/14.1.0/bits/refwrap.h \
  C:/msys64/mingw64/include/c++/14.1.0/bits/invoke.h \
- C:/msys64/mingw64/include/c++/14.1.0/bits/range_access.h \
- C:/msys64/mingw64/include/c++/14.1.0/initializer_list \
  C:/msys64/mingw64/include/c++/14.1.0/bits/basic_string.h \
  C:/msys64/mingw64/include/c++/14.1.0/ext/alloc_traits.h \
  C:/msys64/mingw64/include/c++/14.1.0/bits/alloc_traits.h \

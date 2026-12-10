@@ -2,7 +2,7 @@
     "id": 4,
     "name": "water",
     "textureIDs": [
-         "32_tex/water"
+         "water"
         ],
     "x_plus": 0,
     "x_minus": 0,

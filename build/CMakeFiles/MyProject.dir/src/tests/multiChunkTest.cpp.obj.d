@@ -386,6 +386,8 @@ CMakeFiles/MyProject.dir/src/tests/multiChunkTest.cpp.obj: \
  C:/msys64/mingw64/include/sec_api/string_s.h \
  D:/apps/GitHub/Block-Game/include/glm/gtc/type_ptr.inl \
  D:/apps/GitHub/Block-Game/include/engine/Renderer.h \
+ C:/msys64/mingw64/include/c++/14.1.0/array \
+ C:/msys64/mingw64/include/c++/14.1.0/compare \
  D:/apps/GitHub/Block-Game/include/engine/VisualInstance.h \
  D:/apps/GitHub/Block-Game/include/engine/Transform.h \
  D:/apps/GitHub/Block-Game/include/engine/Mesh.h \
@@ -420,6 +422,7 @@ CMakeFiles/MyProject.dir/src/tests/multiChunkTest.cpp.obj: \
  C:/msys64/mingw64/include/c++/14.1.0/utility \
  C:/msys64/mingw64/include/c++/14.1.0/bits/stl_relops.h \
  D:/apps/GitHub/Block-Game/include/engine/RenderManager.h \
+ D:/apps/GitHub/Block-Game/include/engine/Chunk.h \
  D:/apps/GitHub/Block-Game/include/engine/Shader.h \
  D:/apps/GitHub/Block-Game/include/Camera.h \
  D:/apps/GitHub/Block-Game/include/glm/gtx/rotate_vector.hpp \
@@ -428,6 +431,7 @@ CMakeFiles/MyProject.dir/src/tests/multiChunkTest.cpp.obj: \
  D:/apps/GitHub/Block-Game/include/glm/gtx/rotate_vector.inl \
  D:/apps/GitHub/Block-Game/include/glm/gtx/vector_angle.hpp \
  D:/apps/GitHub/Block-Game/include/glm/gtx/vector_angle.inl \
+ D:/apps/GitHub/Block-Game/include/engine/ChunkMeshes.h \
  D:/apps/GitHub/Block-Game/include/engine/ResourceController.h \
  D:/apps/GitHub/Block-Game/include/engine/Entity.h \
  D:/apps/GitHub/Block-Game/include/engine/MeshLoader.h \
@@ -439,8 +443,6 @@ CMakeFiles/MyProject.dir/src/tests/multiChunkTest.cpp.obj: \
  C:/msys64/mingw64/include/c++/14.1.0/pstl/glue_algorithm_defs.h \
  C:/msys64/mingw64/include/c++/14.1.0/functional \
  C:/msys64/mingw64/include/c++/14.1.0/bits/std_function.h \
- C:/msys64/mingw64/include/c++/14.1.0/array \
- C:/msys64/mingw64/include/c++/14.1.0/compare \
  C:/msys64/mingw64/include/c++/14.1.0/iterator \
  C:/msys64/mingw64/include/c++/14.1.0/bits/stream_iterator.h \
  C:/msys64/mingw64/include/c++/14.1.0/forward_list \
@@ -492,10 +494,10 @@ CMakeFiles/MyProject.dir/src/tests/multiChunkTest.cpp.obj: \
  D:/apps/GitHub/Block-Game/include/FastNoiseLite/FastNoiseLite.h \
  D:/apps/GitHub/Block-Game/include/engine/Chunk.h \
  D:/apps/GitHub/Block-Game/include/engine/ChunkNeighbourhood.h \
- D:/apps/GitHub/Block-Game/include/engine/Chunk.h \
  D:/apps/GitHub/Block-Game/include/engine/ChunkMesher.h \
  D:/apps/GitHub/Block-Game/include/engine/VoxelTypes.h \
  D:/apps/GitHub/Block-Game/include/engine/ResourceController.h \
+ D:/apps/GitHub/Block-Game/include/engine/VoxelShapeLoader.h \
  D:/apps/GitHub/Block-Game/include/engine/ChunkStorage.h \
  D:/apps/GitHub/Block-Game/include/engine/ChunkHelpers.h \
  D:/apps/GitHub/Block-Game/include/engine/JobSystem.h \

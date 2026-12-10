@@ -225,48 +225,43 @@ void Renderer::RemoveInstance(VisualInstance& instance)
 // ============================================================
 // Chunks
 // ============================================================
-bool Renderer::AddChunk(const glm::ivec3& chunkCoord, const ChunkMeshData& meshData)
+bool Renderer::SetChunkMesh(const glm::ivec3& coord, RenderLayer layer, const ChunkMeshData& mesh)
 {
-    if (!m_allocator)
-        return false;
+    if (!m_allocator) return false;
 
-    const uint64_t id = ChunkCoord::ToID(chunkCoord);
-    const glm::vec3 worldPosition = glm::vec3(chunkCoord) * static_cast<float>(CHUNK_SIZE);
+    const uint64_t  id  = ChunkCoord::ToID(coord);
+    const glm::vec3 pos = glm::vec3(coord) * float(Chunk::SIZE);
+    const bool has = m_renderManager->GetChunk(layer, id) != nullptr;
 
-    ChunkTracker tracker = m_allocator->AllocateChunk(id, worldPosition);
-    if (!tracker.handle.IsValid())
-        return false; // already added, or out of chunk instance slots
-
-    if (!m_allocator->UploadChunkMesh(id, chunkCoord, meshData.vertices, meshData.indices, meshData.triangleTextures))
+    if (mesh.indices.empty())
     {
-        m_allocator->DeallocateChunk(id);
-        return false;
+        if (has) { m_allocator->DeallocateChunk(layer, id); m_chunkListDirty = true; }
+        return true;
     }
 
+    if (!has && !m_allocator->AllocateChunk(layer, id, pos).handle.IsValid())
+        return false;
+
+    if (!m_allocator->UploadChunkMesh(layer, id, coord, mesh.vertices, mesh.indices, mesh.triangleTextures))
+    {
+        if (!has) m_allocator->DeallocateChunk(layer, id);   // nothing half-registered
+        return false;
+    }
     m_chunkListDirty = true;
     return true;
 }
 
-bool Renderer::UpdateChunk(const glm::ivec3& chunkCoord, const ChunkMeshData& meshData)
+void Renderer::RemoveChunkMesh(const glm::ivec3& coord, RenderLayer layer)
 {
-    if (!m_allocator)
-        return false;
-
-    // On failure the Allocator keeps the chunk's previous mesh, so the draw list stays valid.
-    if (!m_allocator->UploadChunkMesh(ChunkCoord::ToID(chunkCoord), chunkCoord, meshData.vertices, meshData.indices, meshData.triangleTextures))
-        return false;
-
+    if (!m_allocator) return;
+    m_allocator->DeallocateChunk(layer, ChunkCoord::ToID(coord));
     m_chunkListDirty = true;
-    return true;
 }
 
-void Renderer::RemoveChunk(const glm::ivec3& chunkCoord)
+void Renderer::RemoveChunk(const glm::ivec3& coord)
 {
-    if (!m_allocator)
-        return;
-
-    m_chunkListDirty = true;
-    m_allocator->DeallocateChunk(ChunkCoord::ToID(chunkCoord));
+    for (size_t l = 0; l < RENDER_LAYER_COUNT; ++l)
+        RemoveChunkMesh(coord, static_cast<RenderLayer>(l));
 }
 
 bool Renderer::AddChunkTexture(Texture texture, uint32_t& layer)
@@ -404,8 +399,9 @@ void Renderer::DrawAnimated()
 
 void Renderer::DrawChunks()
 {
-    if (!m_chunkShader || !m_allocator || !m_chunkVAO || m_chunkDrawCount == 0)
-        return;
+    uint32_t total = 0;
+    for (uint32_t c : m_chunkLayerCount) total += c;
+    if (!m_chunkShader || !m_allocator || !m_chunkVAO || total == 0) return;
 
     m_allocator->GenerateChunkTextureMipmaps();
     m_chunkShader->Activate();
@@ -425,14 +421,36 @@ void Renderer::DrawChunks()
     m_chunkVAO->Bind();          // chunk VBO + EBO + visible-index attribute
     m_chunkIndirect->Bind();     // GL_DRAW_INDIRECT_BUFFER is global state, not VAO state
 
-    // One command per chunk, one instance each. Command i's baseInstance is i, so the divisor-1
-    // attribute reads m_chunkVisible[i]: that chunk's slot in the chunk instance SSBO.
-    glMultiDrawElementsIndirect(GL_TRIANGLES, GL_UNSIGNED_INT, nullptr,
-                                static_cast<GLsizei>(m_chunkDrawCount),
-                                0); // stride 0 = tightly packed (DrawIndexedIndirectCommand is 20 bytes)
+    const GLboolean blendWasOn = glIsEnabled(GL_BLEND);
+    const GLboolean cullWasOn  = glIsEnabled(GL_CULL_FACE);
+
+    for (size_t l = 0; l < RENDER_LAYER_COUNT; ++l)
+    {
+        if (m_chunkLayerCount[l] == 0) continue;
+        const LayerState& s = LAYER_STATE[l];
+
+        if (s.blend) { glEnable(GL_BLEND); glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA); }
+        else         glDisable(GL_BLEND);
+        glDepthMask(s.depthWrite ? GL_TRUE : GL_FALSE);
+        if (s.cullFaces) glEnable(GL_CULL_FACE); else glDisable(GL_CULL_FACE);
+
+        DrawChunkRange(m_chunkLayerFirst[l], m_chunkLayerCount[l]);
+    }
+
+    glDepthMask(GL_TRUE);
+    if (blendWasOn) glEnable(GL_BLEND);    else glDisable(GL_BLEND);
+    if (cullWasOn)  glEnable(GL_CULL_FACE); else glDisable(GL_CULL_FACE);
 
     m_chunkIndirect->Unbind();
     m_chunkVAO->Unbind();
+}
+
+void Renderer::DrawChunkRange(uint32_t first, uint32_t count)
+{
+    if (count == 0) return;
+    glMultiDrawElementsIndirect(GL_TRIANGLES, GL_UNSIGNED_INT,
+        reinterpret_cast<const void*>(static_cast<uintptr_t>(first) * sizeof(DrawIndexedIndirectCommand)),
+        static_cast<GLsizei>(count), 0);
 }
 
 void Renderer::BuildDrawLists()
@@ -533,31 +551,60 @@ void Renderer::BuildDrawLists()
 // occlusion/face-connectivity work) instead of every chunk with a mesh being added.
 void Renderer::BuildChunkDrawList()
 {
-    if (!m_chunkListDirty || !m_renderManager)
-        return;
+    if (!m_renderManager || !m_camera) return;
+
+    constexpr float kResortDistance = 8.0f;   // blocks the camera may move before re-sorting
+    const glm::vec3 camPos = m_camera->position;
+    const bool needResort = m_chunkLayerCount[size_t(RenderLayer::Transparent)] > 0 &&
+                            glm::distance(camPos, m_lastSortPos) > kResortDistance;
+
+    if (!m_chunkListDirty && !needResort) return;
     m_chunkListDirty = false;
+    m_lastSortPos    = camPos;
 
     uint32_t count = 0;
-    m_renderManager->ForEachChunk([&](const ChunkTracker& t)
+    auto emit = [&](const ChunkTracker& t)
     {
         const ChunkHandle& h = t.handle;
-        if (!h.IsValid() || !h.HasMesh())
+        if (!h.IsValid() || !h.HasMesh() || count >= m_chunkCommands.size())
             return;
-        if (count >= m_chunkCommands.size())
-            return; // can't happen while chunkCapacity bounds the instance slots
 
         DrawIndexedIndirectCommand& cmd = m_chunkCommands[count];
         cmd.indexCount    = h.indexRange.size;
         cmd.instanceCount = 1;
-        cmd.firstIndex    = h.indexRange.start;                          // chunk-local indices...
-        cmd.baseVertex    = static_cast<int32_t>(h.vertexRange.start);   // ...moved to this chunk's vertices
-        cmd.baseInstance  = count;                                       // position in m_chunkVisible, not the slot
-
+        cmd.firstIndex    = h.indexRange.start;
+        cmd.baseVertex    = static_cast<int32_t>(h.vertexRange.start);
+        cmd.baseInstance  = count;               // position in m_chunkVisible, across all layers
         m_chunkVisible[count] = h.instanceRange.start;
         ++count;
-    });
+    };
 
-    m_chunkDrawCount = count;
+    for (size_t l = 0; l < RENDER_LAYER_COUNT; ++l)
+    {
+        const RenderLayer layer = static_cast<RenderLayer>(l);
+        m_chunkLayerFirst[l] = count;
+
+        if (layer == RenderLayer::Transparent)
+        {
+            m_sortScratch.clear();
+            m_renderManager->ForEachChunk(layer, [&](const ChunkTracker& t)
+            {
+                if (!t.handle.IsValid() || !t.handle.HasMesh()) return;
+                const glm::vec3 d = t.center - camPos;
+                m_sortScratch.emplace_back(glm::dot(d, d), &t);
+            });
+            std::sort(m_sortScratch.begin(), m_sortScratch.end(),
+                      [](const auto& a, const auto& b) { return a.first > b.first; });   // farthest first
+            for (const auto& entry : m_sortScratch)
+                emit(*entry.second);
+        }
+        else
+        {
+            m_renderManager->ForEachChunk(layer, emit);
+        }
+
+        m_chunkLayerCount[l] = count - m_chunkLayerFirst[l];
+    }
 
     if (count > 0)
     {

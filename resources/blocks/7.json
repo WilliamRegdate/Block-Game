@@ -2,9 +2,9 @@
     "id": 7,
     "name": "grass",
     "textureIDs": [
-         "32_tex/grass",
-         "32_tex/grass_side",
-         "32_tex/soil"
+         "grass",
+         "grass_side",
+         "mud"
         ],
     "x_plus": 1,
     "x_minus": 1,

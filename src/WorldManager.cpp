@@ -1,17 +1,21 @@
 #include "WorldManager.h"
+
+
+#include "RenderTypes.h"
+
 WorldManager::WorldManager(Renderer &renderer, ResourceController& manager)
     : renderer(renderer), resourceController(manager), mesher(manager)
 {
     //TODO: need more robust block type preloading to keep thread safety
-    resourceController.GetOrLoadBlockType(generator.stone.ID);
-    resourceController.GetOrLoadBlockType(generator.cobblestone.ID);
-    resourceController.GetOrLoadBlockType(generator.log.ID);
-    resourceController.GetOrLoadBlockType(generator.mud.ID);
-    resourceController.GetOrLoadBlockType(generator.water.ID);
-    resourceController.GetOrLoadBlockType(generator.snow.ID);
-    resourceController.GetOrLoadBlockType(generator.sand.ID);
-    resourceController.GetOrLoadBlockType(generator.grass.ID);
-    resourceController.GetOrLoadBlockType(generator.redSand.ID);
+    resourceController.GetOrLoadBlockBlueprint(generator.stone.ID);
+    resourceController.GetOrLoadBlockBlueprint(generator.cobblestone.ID);
+    resourceController.GetOrLoadBlockBlueprint(generator.log.ID);
+    resourceController.GetOrLoadBlockBlueprint(generator.mud.ID);
+    resourceController.GetOrLoadBlockBlueprint(generator.water.ID);
+    resourceController.GetOrLoadBlockBlueprint(generator.snow.ID);
+    resourceController.GetOrLoadBlockBlueprint(generator.sand.ID);
+    resourceController.GetOrLoadBlockBlueprint(generator.grass.ID);
+    resourceController.GetOrLoadBlockBlueprint(generator.redSand.ID);
 }
 
 WorldManager::~WorldManager()
@@ -68,7 +72,6 @@ void WorldManager::SubmitGeneration()
 
         pool.Submit([this, coord]
         {
-            // WORKER THREAD: no storage, no renderer, no GL.
             auto chunk = std::make_shared<const Chunk>(LoadChunk(coord));
             genResults.Push({ coord, std::move(chunk) });
         });
@@ -115,7 +118,7 @@ void WorldManager::ScheduleMeshing(const glm::ivec3& center)
         pool.Submit([this, coord, nb = std::move(nb), version]
         {
             MeshResult res{ coord, version, {} };
-            mesher.MeshChunk(nb, res.data.vertices, res.data.indices, res.data.triangleTextures);
+            mesher.MeshChunk(nb, res.data);
             meshResults.Push(std::move(res));
         });
     }
@@ -156,7 +159,7 @@ void WorldManager::ScheduleMeshing(const glm::ivec3& center)
         pool.Submit([this, c, nb = std::move(nb), version]
         {
             MeshResult res{ c, version, {} };
-            mesher.MeshChunk(nb, res.data.vertices, res.data.indices, res.data.triangleTextures);
+            mesher.MeshChunk(nb, res.data);
             meshResults.Push(std::move(res));
         });
     }
@@ -174,7 +177,7 @@ void WorldManager::DrainMeshed()
         if (e == nullptr || e->state != ChunkState::Meshing || e->version != r.version)
             continue;
 
-        e->pendingMesh = std::make_unique<ChunkMeshData>(std::move(r.data));
+        e->pendingMesh = std::make_unique<ChunkLayerMeshes>(std::move(r.data));
         e->state = ChunkState::Meshed;
         readyToUpload.push_back(r.coord);
     }
@@ -192,18 +195,20 @@ void WorldManager::UploadMeshed()
         if (e == nullptr || e->state != ChunkState::Meshed || !e->pendingMesh)
             continue;
 
-        const bool ok = e->onGPU ? renderer.UpdateChunk(c, *e->pendingMesh)
-                                 : renderer.AddChunk(c, *e->pendingMesh);
+        bool allOk = true, anyOk = false;
+        for (size_t l = 0; l < RENDER_LAYER_COUNT; ++l)
+        {
+            // an empty layer removes whatever was there, which is why every layer is always submitted
+            const bool ok = renderer.SetChunkMesh(c, static_cast<RenderLayer>(l), (*e->pendingMesh)[l]);
+            allOk = allOk && ok;
+            anyOk = anyOk || ok;
+        }
 
-        if (ok)
-        {
-            e->state = ChunkState::Uploaded;
-            e->onGPU = true;
-        }
-        else
-        {
-            e->state = ChunkState::Generated;   // onGPU unchanged: whatever was there still is
-        }
+        if (anyOk) e->onGPU = true;     // something may be in the renderer, so unload must call RemoveChunk
+
+        if (allOk) e->state = ChunkState::Uploaded;
+        else       e->state = ChunkState::Generated;   // retried by the normal meshing path
+
         e->pendingMesh.reset();
         ++uploaded;
     }
@@ -225,10 +230,13 @@ void WorldManager::SubmitSaves(const glm::ivec3& center)
         auto snapshot = e.chunk;
         const uint32_t version = e.version;
 
-        pool.Submit([this, coord, snapshot, version]
+        ChunkNeighbourhood nb = BuildNeighbourhood(coord);
+
+        pool.Submit([this, coord, nb = std::move(nb), version]
         {
-            const bool ok = ChunkIO::SaveChunk(*snapshot);
-            saveResults.Push({ coord, version, ok });
+            MeshResult res{ coord, version, {} };
+            mesher.MeshChunk(nb, res.data);
+            meshResults.Push(std::move(res));
         });
     });
 }

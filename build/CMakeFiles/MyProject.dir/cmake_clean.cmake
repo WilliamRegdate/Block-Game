@@ -49,6 +49,8 @@ file(REMOVE_RECURSE
   "CMakeFiles/MyProject.dir/src/Shader.cpp.obj.d"
   "CMakeFiles/MyProject.dir/src/Texture.cpp.obj"
   "CMakeFiles/MyProject.dir/src/Texture.cpp.obj.d"
+  "CMakeFiles/MyProject.dir/src/VoxelShapeLoader.cpp.obj"
+  "CMakeFiles/MyProject.dir/src/VoxelShapeLoader.cpp.obj.d"
   "CMakeFiles/MyProject.dir/src/VoxelTypes.cpp.obj"
   "CMakeFiles/MyProject.dir/src/VoxelTypes.cpp.obj.d"
   "CMakeFiles/MyProject.dir/src/WorldGenerator.cpp.obj"
