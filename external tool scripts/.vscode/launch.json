@@ -5,7 +5,7 @@
             "name": "Run OBJ Converter",
             "type": "debugpy",
             "request": "launch",
-            "program": "${workspaceFolder}/obj_to_voxelType_json.py",
+            "program": "${workspaceFolder}/obj_to_shape_json.py",
             "args": [
                 "voxelTypes.obj",
                 "4"
