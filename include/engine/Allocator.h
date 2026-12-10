@@ -8,7 +8,7 @@
 #include "RenderManager.h"
 #include "Animation.h"
 
-#include "Chunk.h" // only for chunk size
+#include "world/Chunk.h" // only for chunk size
 
 struct RenderConfig
 {
@@ -44,7 +44,7 @@ struct RenderConfig
 
 };
 
-struct emptySlot
+struct EmptySlot
 {
     uint32_t start;
     uint32_t size;
@@ -53,7 +53,7 @@ template<typename BufferT>
 struct BufferTracker
 {
     BufferT buffer;
-    std::vector<emptySlot> emptySlots;
+    std::vector<EmptySlot> emptySlots;
 
     // Forwards whatever arguments BufferT's own constructor needs.
     // Unchanged behaviour for VBO/EBO/SSBO/IndirectBuffer (a single

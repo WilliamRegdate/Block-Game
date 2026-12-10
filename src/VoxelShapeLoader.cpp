@@ -1,31 +1,12 @@
-#include "VoxelShapeLoader.h"
+#include "world/VoxelShapeLoader.h"
 #include <cmath>
 #include <fstream>
 #include <iostream>
 
+#include "utils/FileHelpers.h"
 namespace
 {
     constexpr uint8_t N = Voxel::PRECISION;
-
-    std::string get_file_contents(const char* filename)
-    {
-        std::FILE* fp = std::fopen(filename, "rb");
-        if (!fp)
-            throw std::runtime_error(std::string("Could not open file: ") + filename);
-
-        std::string contents;
-        std::fseek(fp, 0, SEEK_END);
-        contents.resize(static_cast<size_t>(std::ftell(fp)));
-        std::rewind(fp);
-        std::fread(&contents[0], 1, contents.size(), fp);
-        std::fclose(fp);
-        return contents;
-    }
-    bool fileExists(const std::string& fileName)
-    {
-        std::ifstream infile(fileName);
-        return infile.good();
-    }
 
     // "y+" -> FACE_Y_POS etc. Returns false for anything unrecognised (including sloped faces).
     bool ParseDir(const json& j, uint8_t& flag, int& axis, bool& positive)
@@ -130,13 +111,13 @@ VoxelType VoxelShapeloader::LoadShape(const char* filePath)
 {
 
     VoxelType shape;
-    if (!fileExists(filePath))
+    if (!fh::fileExists(filePath))
     {
         std::cerr << "Shape file not found: " << filePath << std::endl;
         return VoxelType();
     }
 
-    json JSON = json::parse(get_file_contents(filePath), nullptr, false);
+    json JSON = json::parse(fh::get_file_contents(filePath), nullptr, false);
     if (JSON.is_discarded() || !JSON.is_object())
     {
         std::cerr << "Shape file is not valid JSON: " << filePath << std::endl;

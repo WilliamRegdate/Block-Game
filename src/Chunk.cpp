@@ -1,4 +1,4 @@
-#include "Chunk.h"
+#include "world/Chunk.h"
 
 #include <algorithm>
 #include <bit>
@@ -121,17 +121,19 @@ namespace
     constexpr int ROTATION_COUNT = 12;
 
     // Facing direction for each rotation index
-    constexpr glm::vec3 FORWARDS[ROTATION_COUNT] = {
+    constexpr glm::vec3 FORWARDS[ROTATION_COUNT] = 
+    {
         { 0, 0, 1}, { 1, 0, 0}, { 0, 0,-1}, {-1, 0, 0}, // 0-3
         { 0, 0, 1}, { 1, 0, 0}, { 0, 0,-1}, {-1, 0, 0}, // 4-7 (upside down)
-        { 0, 0, 1}, { 1, 0, 0}, { 0, 0,-1}, {-1, 0, 0}, // 8-11 (rolled)
+        { 0, 1, 0}, { 0, 1, 0}, { 0, 1, 0}, { 0, 1, 0}  // 8-11 (rolled)
     };
 
     // Up direction for each rotation index
-    constexpr glm::vec3 UPS[ROTATION_COUNT] = {
+    constexpr glm::vec3 UPS[ROTATION_COUNT] = 
+    {
         { 0, 1, 0}, { 0, 1, 0}, { 0, 1, 0}, { 0, 1, 0},
         { 0,-1, 0}, { 0,-1, 0}, { 0,-1, 0}, { 0,-1, 0},
-        {-1, 0, 0}, { 0, 0,-1}, { 1, 0, 0}, { 0, 0, 1},
+        { 0, 0, 1}, { 1, 0, 0}, { 0, 0,-1}, {-1, 0, 0} 
     };
 
     std::array<glm::mat3, ROTATION_COUNT> BuildRotationMatrices()

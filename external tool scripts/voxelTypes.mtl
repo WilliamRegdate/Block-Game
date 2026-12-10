@@ -18,5 +18,5 @@ Ks 0.500000 0.500000 0.500000
 Ke 0.000000 0.000000 0.000000
 Ni 1.500000
 illum 2
-map_Kd leaves.png
-map_d leaves.png
+map_Kd D:/apps/GitHub/Block-Game/resources/textures/blocks/leaves.png
+map_d D:/apps/GitHub/Block-Game/resources/textures/blocks/leaves.png

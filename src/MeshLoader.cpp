@@ -10,64 +10,50 @@
 #include <algorithm>
 #include <glm/gtx/matrix_decompose.hpp>
 
+
+#include "utils/FileHelpers.h"
 namespace
 {
-
-std::string get_file_contents(const char* filename)
-{
-    std::FILE* fp = std::fopen(filename, "rb");
-    if (!fp)
-        throw std::runtime_error(std::string("Could not open file: ") + filename);
-
-    std::string contents;
-    std::fseek(fp, 0, SEEK_END);
-    contents.resize(static_cast<size_t>(std::ftell(fp)));
-    std::rewind(fp);
-    std::fread(&contents[0], 1, contents.size(), fp);
-    std::fclose(fp);
-    return contents;
-}
-
-// Truncated to 32 bits to match Mesh::ID's width. Small collision risk in a
-// very large asset set, but fine for now - flagged rather than hidden.
-uint32_t HashPath(const char* path)
-{
-    return static_cast<uint32_t>(std::hash<std::string>{}(path));
-}
-
-// Topological sort: every parent before its children. Bones are usually
-// already in that order (skin.joints almost always lists parents before
-// children), but this guarantees it rather than assuming. Iterative DFS
-// (not recursive) so a very deep bone chain can't blow the stack.
-std::vector<uint32_t> ComputeEvalOrder(const Skeleton& skeleton)
-{
-    const size_t boneCount = skeleton.bones.size();
-    std::vector<std::vector<uint32_t>> children(boneCount);
-    std::vector<uint32_t> roots;
-
-    for (uint32_t i = 0; i < boneCount; i++)
+    // Truncated to 32 bits to match Mesh::ID's width. Small collision risk in a
+    // very large asset set, but fine for now - flagged rather than hidden.
+    uint64_t Hash(const char* path)
     {
-        if (skeleton.bones[i].parent < 0)
-            roots.push_back(i);
-        else
-            children[skeleton.bones[i].parent].push_back(i);
+        return std::hash<std::string>{}(path);
     }
 
-    std::vector<uint32_t> order;
-    order.reserve(boneCount);
-
-    std::vector<uint32_t> stack(roots.rbegin(), roots.rend());
-    while (!stack.empty())
+    // Topological sort: every parent before its children. Bones are usually
+    // already in that order (skin.joints almost always lists parents before
+    // children), but this guarantees it rather than assuming. Iterative DFS
+    // (not recursive) so a very deep bone chain can't blow the stack.
+    std::vector<uint32_t> ComputeEvalOrder(const Skeleton& skeleton)
     {
-        uint32_t bone = stack.back();
-        stack.pop_back();
-        order.push_back(bone);
-        for (auto it = children[bone].rbegin(); it != children[bone].rend(); ++it)
-            stack.push_back(*it);
-    }
+        const size_t boneCount = skeleton.bones.size();
+        std::vector<std::vector<uint32_t>> children(boneCount);
+        std::vector<uint32_t> roots;
 
-    return order;
-}
+        for (uint32_t i = 0; i < boneCount; i++)
+        {
+            if (skeleton.bones[i].parent < 0)
+                roots.push_back(i);
+            else
+                children[skeleton.bones[i].parent].push_back(i);
+        }
+
+        std::vector<uint32_t> order;
+        order.reserve(boneCount);
+
+        std::vector<uint32_t> stack(roots.rbegin(), roots.rend());
+        while (!stack.empty())
+        {
+            uint32_t bone = stack.back();
+            stack.pop_back();
+            order.push_back(bone);
+            for (auto it = children[bone].rbegin(); it != children[bone].rend(); ++it)
+                stack.push_back(*it);
+        }
+
+        return order;
+    }
 
 } // namespace
 
@@ -81,14 +67,14 @@ MeshLoader::MeshLoader() {}
 
 Mesh* MeshLoader::Load(const char* filePath)
 {
-    if (!fileExists(filePath))
+    if (!fh::fileExists(filePath))
     {
         std::cerr << "Main glTF file not found: " << filePath << std::endl;
         return nullptr;
     }
 
     file = filePath;
-    JSON = json::parse(get_file_contents(filePath));
+    JSON = json::parse(fh::get_file_contents(filePath));
     data = getData();
 
     // glTF puts a top-level "skins" array in the file whenever any skin
@@ -137,7 +123,7 @@ Mesh* MeshLoader::Load(const char* filePath)
         mesh = new StaticMesh(vertices, indices);
     }
 
-    mesh->ID = HashPath(filePath);
+    mesh->ID = Hash(filePath);
 
     return mesh;
 }
@@ -246,7 +232,7 @@ AnimationClip MeshLoader::LoadAnimationClip(unsigned int animationIndex, const S
 
     const json& animation = JSON["animations"][animationIndex];
     clip.name = animation.value("name", std::string("animation_") + std::to_string(animationIndex));
-    clip.ID = HashPath((file + clip.name).c_str());
+    clip.ID = Hash((file + clip.name).c_str());
     clip.bones.resize(skeleton.bones.size());
 
     // Node index -> bone index, same reasoning as LoadSkeleton: channels
@@ -563,10 +549,10 @@ std::vector<unsigned char> MeshLoader::getData()
     std::string fileDirectory = fileStr.substr(0, fileStr.find_last_of('/') + 1);
     const std::string binPath = fileDirectory + uri;
 
-    if (!fileExists(binPath))
+    if (!fh::fileExists(binPath))
         std::cerr << ".bin file not found: " << binPath << std::endl;
 
-    std::string bytesText = get_file_contents(binPath.c_str());
+    std::string bytesText = fh::get_file_contents(binPath.c_str());
     return std::vector<unsigned char>(bytesText.begin(), bytesText.end());
 }
 
@@ -743,10 +729,4 @@ std::vector<glm::vec4> MeshLoader::groupFloatsVec4(std::vector<float> floatVec)
     for (size_t i = 0; i + 3 < floatVec.size(); i += 4)
         vectors.push_back(glm::vec4(floatVec[i], floatVec[i + 1], floatVec[i + 2], floatVec[i + 3]));
     return vectors;
-}
-
-bool MeshLoader::fileExists(const std::string& fileName)
-{
-    std::ifstream infile(fileName);
-    return infile.good();
 }

@@ -1,6 +1,6 @@
 CMakeFiles/MyProject.dir/src/VoxelTypes.cpp.obj: \
  D:\apps\GitHub\Block-Game\src\VoxelTypes.cpp \
- D:/apps/GitHub/Block-Game/include/engine/VoxelTypes.h \
+ D:/apps/GitHub/Block-Game/include/engine/world/VoxelTypes.h \
  C:/msys64/mingw64/include/c++/14.1.0/array \
  C:/msys64/mingw64/include/c++/14.1.0/compare \
  C:/msys64/mingw64/include/c++/14.1.0/bits/version.h \

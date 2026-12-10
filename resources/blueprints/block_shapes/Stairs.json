@@ -4,6 +4,11 @@
     {
       "dir": "x-",
       "texture": "x-",
+      "normal": [
+        -1,
+        0,
+        0
+      ],
       "vertices": [
         [
           0,
@@ -38,6 +43,11 @@
     {
       "dir": "y-",
       "texture": "y-",
+      "normal": [
+        0,
+        -1,
+        0
+      ],
       "vertices": [
         [
           4,
@@ -72,6 +82,11 @@
     {
       "dir": "x+",
       "texture": "x+",
+      "normal": [
+        1,
+        0,
+        0
+      ],
       "vertices": [
         [
           4,
@@ -132,6 +147,11 @@
     {
       "dir": "z-",
       "texture": "z-",
+      "normal": [
+        0,
+        0,
+        -1
+      ],
       "vertices": [
         [
           2,
@@ -182,6 +202,11 @@
     {
       "dir": "z+",
       "texture": "z+",
+      "normal": [
+        0,
+        0,
+        1
+      ],
       "vertices": [
         [
           2,
@@ -232,6 +257,11 @@
     {
       "dir": "y+",
       "texture": "y+",
+      "normal": [
+        0,
+        1,
+        0
+      ],
       "vertices": [
         [
           2,

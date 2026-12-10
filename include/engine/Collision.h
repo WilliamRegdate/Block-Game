@@ -3,7 +3,7 @@
 
 #include "AABB.h"
 #include "Entity.h"
-#include "WorldManager.h"
+#include "world/WorldManager.h"
 
 //stores collision bodies
 

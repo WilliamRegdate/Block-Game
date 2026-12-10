@@ -1,4 +1,4 @@
-#include "WorldManager.h"
+#include "world/WorldManager.h"
 
 
 #include "RenderTypes.h"
@@ -224,19 +224,16 @@ void WorldManager::SubmitSaves(const glm::ivec3& center)
         if (e.saveState != SaveState::Changed || !e.chunk) return;
 
         const glm::ivec3 d = coord - center;
-        if (d.x*d.x + d.y*d.y + d.z*d.z <= unloadSq) return;   // still in range
+        if (d.x*d.x + d.y*d.y + d.z*d.z <= unloadSq) return;
 
         e.saveState = SaveState::Saving;
-        auto snapshot = e.chunk;
+        std::shared_ptr<const Chunk> snapshot = e.chunk;   // immutable, safe to read on the worker
         const uint32_t version = e.version;
 
-        ChunkNeighbourhood nb = BuildNeighbourhood(coord);
-
-        pool.Submit([this, coord, nb = std::move(nb), version]
+        pool.Submit([this, coord, snapshot = std::move(snapshot), version]
         {
-            MeshResult res{ coord, version, {} };
-            mesher.MeshChunk(nb, res.data);
-            meshResults.Push(std::move(res));
+            const bool ok = ChunkIO::SaveChunk(*snapshot);
+            saveResults.Push({ coord, version, ok });
         });
     });
 }

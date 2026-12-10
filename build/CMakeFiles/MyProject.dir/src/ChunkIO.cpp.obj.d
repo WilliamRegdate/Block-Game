@@ -1,6 +1,6 @@
 CMakeFiles/MyProject.dir/src/ChunkIO.cpp.obj: \
  D:\apps\GitHub\Block-Game\src\ChunkIO.cpp \
- D:/apps/GitHub/Block-Game/include/engine/ChunkIO.h \
+ D:/apps/GitHub/Block-Game/include/engine/world/ChunkIO.h \
  C:/msys64/mingw64/include/c++/14.1.0/optional \
  C:/msys64/mingw64/include/c++/14.1.0/bits/version.h \
  C:/msys64/mingw64/include/c++/14.1.0/x86_64-w64-mingw32/bits/c++config.h \
@@ -180,7 +180,7 @@ CMakeFiles/MyProject.dir/src/ChunkIO.cpp.obj: \
  C:/msys64/mingw64/include/c++/14.1.0/x86_64-w64-mingw32/bits/basic_file.h \
  C:/msys64/mingw64/include/c++/14.1.0/x86_64-w64-mingw32/bits/c++io.h \
  C:/msys64/mingw64/include/c++/14.1.0/bits/fstream.tcc \
- D:/apps/GitHub/Block-Game/include/engine/Chunk.h \
+ D:/apps/GitHub/Block-Game/include/engine/world/Chunk.h \
  C:/msys64/mingw64/include/c++/14.1.0/vector \
  C:/msys64/mingw64/include/c++/14.1.0/bits/stl_uninitialized.h \
  C:/msys64/mingw64/include/c++/14.1.0/bits/stl_vector.h \

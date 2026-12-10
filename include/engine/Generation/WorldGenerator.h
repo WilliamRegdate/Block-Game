@@ -3,8 +3,8 @@
 
 #include <cstdint>
 #include <FastNoiseLite/FastNoiseLite.h>
-#include "Chunk.h"
-#include "ChunkNeighbourhood.h"
+#include "world/Chunk.h"
+#include "world/ChunkNeighbourhood.h"
 
 class WorldGenerator
 {

@@ -465,4 +465,5 @@ CMakeFiles/MyProject.dir/src/MeshLoader.cpp.obj: \
  C:/msys64/mingw64/include/c++/14.1.0/bits/fstream.tcc \
  C:/msys64/mingw64/include/c++/14.1.0/iostream \
  D:/apps/GitHub/Block-Game/include/glm/gtx/matrix_decompose.hpp \
- D:/apps/GitHub/Block-Game/include/glm/gtx/matrix_decompose.inl
+ D:/apps/GitHub/Block-Game/include/glm/gtx/matrix_decompose.inl \
+ D:/apps/GitHub/Block-Game/include/engine/utils/FileHelpers.h

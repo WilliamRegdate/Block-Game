@@ -3,6 +3,11 @@
 #          Blockbench-style 0..16 models: 0.25
 # offset : added to OBJ coordinates BEFORE scaling. Default "auto":
 #          0.5 if any coordinate is negative (model centred on origin), else 0.
+#
+# Each face is written with:
+#   "dir"    : the block face the polygon belongs to (culling, AO, texture)
+#   "normal" : the shading normal, snapped to one of the 26 directions the
+#              shader's 2-bits-per-axis format can represent (components -1..1)
 import sys, json, os, math
 
 FACE_DIRS = {   # only used as a fallback for sloped faces
@@ -22,6 +27,20 @@ def cross(a, b): return [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1
 def norm(a):
     l = math.sqrt(dot(a, a))
     return [x / l for x in a] if l > 1e-9 else None
+
+# All 26 directions the shader's 2-bit-per-axis normal can represent.
+CANDIDATES = [(x, y, z) for x in (-1, 0, 1) for y in (-1, 0, 1) for z in (-1, 0, 1)
+              if (x, y, z) != (0, 0, 0)]
+
+def snap_normal(n):
+    """Nearest encodable direction. A 2:1 slope snaps to the closest one, not to an exact angle."""
+    best, best_d = None, -2.0
+    for c in CANDIDATES:
+        l = math.sqrt(dot(c, c))
+        d = dot(n, c) / l
+        if d > best_d:
+            best, best_d = c, d
+    return list(best), best_d
 
 # ---- read OBJ ----
 verts, objs = [], {}
@@ -116,6 +135,20 @@ for objname, polys in objs.items():
         if real != named_dir:
             print(f"{objname}: named {named_dir}, geometry says {real}; using {real}")
 
+    # ---- shading normal ----
+    normal, similarity = snap_normal(n)
+
+    # sanity check: the normal must agree with the face's named direction
+    ax = "xyz".index(d[0])
+    sign = 1 if d[1] == "+" else -1
+    if normal[ax] * sign <= 0:
+        print(f"{objname}: normal {normal} disagrees with dir {d}, winding may be flipped; using dir")
+        normal = [0, 0, 0]
+        normal[ax] = sign
+    elif similarity < 0.99:
+        print(f"{objname}: normal is not exactly representable (closest match {normal}, "
+              f"similarity {similarity:.3f})")
+
     # quads -> ordered loop with the standard index pattern (matches the AO flip)
     if len(vertices) == 4:
         vertices = order_quad_as_loop(vertices, n)
@@ -124,6 +157,7 @@ for objname, polys in objs.items():
     shapes.setdefault(shape, []).append({
         "dir": d,
         "texture": d,
+        "normal": normal,
         "vertices": [list(v) for v in vertices],
         "indices": indices,
     })

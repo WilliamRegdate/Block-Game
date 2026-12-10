@@ -383,7 +383,7 @@ CMakeFiles/MyProject.dir/src/Renderer.cpp.obj: \
  C:/msys64/mingw64/include/c++/14.1.0/utility \
  C:/msys64/mingw64/include/c++/14.1.0/bits/stl_relops.h \
  D:/apps/GitHub/Block-Game/include/engine/RenderManager.h \
- D:/apps/GitHub/Block-Game/include/engine/Chunk.h \
+ D:/apps/GitHub/Block-Game/include/engine/world/Chunk.h \
  D:/apps/GitHub/Block-Game/include/engine/Shader.h \
  D:/apps/GitHub/Block-Game/include/Camera.h \
  D:/apps/GitHub/Block-Game/include/GLFW/glfw3.h \
@@ -409,5 +409,6 @@ CMakeFiles/MyProject.dir/src/Renderer.cpp.obj: \
  D:/apps/GitHub/Block-Game/include/glm/gtx/rotate_vector.inl \
  D:/apps/GitHub/Block-Game/include/glm/gtx/vector_angle.hpp \
  D:/apps/GitHub/Block-Game/include/glm/gtx/vector_angle.inl \
- D:/apps/GitHub/Block-Game/include/engine/ChunkMeshes.h \
- D:/apps/GitHub/Block-Game/include/engine/ChunkHelpers.h
+ D:/apps/GitHub/Block-Game/include/engine/world/ChunkMeshes.h \
+ D:/apps/GitHub/Block-Game/include/engine/RenderTypes.h \
+ D:/apps/GitHub/Block-Game/include/engine/world/ChunkHelpers.h

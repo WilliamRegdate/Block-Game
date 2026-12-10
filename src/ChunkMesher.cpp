@@ -1,5 +1,5 @@
-#include "ChunkMesher.h"
-#include "ChunkNeighbourhood.h"
+#include "world/ChunkMesher.h"
+#include "world/ChunkNeighbourhood.h"
 
 namespace
 {
@@ -30,6 +30,31 @@ namespace
         if (face.FacingZPos()) return { 0, 0,  1 };
         if (face.FacingZNeg()) return { 0, 0, -1 };
         return { 0, 0, 0 };
+    }
+    
+    // Normal is NOT set here: it depends on the voxel's rotation, so GetVoxelMesh sets it per voxel.
+    ChunkVertex MakeVertex(uint8_t x, uint8_t y, uint8_t z, uint8_t u, uint8_t v)
+    {
+        ChunkVertex out{};
+        out.position = glm::u8vec3(x, y, z);
+        out.SetUV(u, v);
+        out.color = glm::u8vec3(255, 255, 255);   // no tint
+        return out;
+    }
+
+    VoxelFace MakeQuad(const glm::u8vec3 c[4], uint8_t flags)
+    {
+        constexpr uint8_t U[4] = { 0, 1, 1, 0 };
+        constexpr uint8_t V[4] = { 0, 0, 1, 1 };
+
+        VoxelFace face;
+        face.vertices.reserve(4);
+        for (int i = 0; i < 4; ++i)
+            face.vertices.push_back(MakeVertex(c[i].x, c[i].y, c[i].z, U[i], V[i]));
+
+        face.indices      = { 0, 1, 2, 0, 2, 3 };
+        face.cullingFlags = flags;
+        return face;
     }
 }
 
@@ -223,42 +248,16 @@ const VoxelType& ChunkMesher::GetVoxelType(const Voxel& voxel)
         case 0:
             return cube;
         case 1:
-            return ramp;
+            return ramp;        
     }
+    return VoxelType{};
 }
 
-namespace
-{
-    // Normal is NOT set here: it depends on the voxel's rotation, so GetVoxelMesh sets it per voxel.
-    ChunkVertex MakeVertex(uint8_t x, uint8_t y, uint8_t z, uint8_t u, uint8_t v)
-    {
-        ChunkVertex out{};
-        out.position = glm::u8vec3(x, y, z);
-        out.SetUV(u, v);
-        out.color = glm::u8vec3(255, 255, 255);   // no tint
-        return out;
-    }
-
-    VoxelFace MakeQuad(const glm::u8vec3 c[4], uint8_t flags)
-    {
-        constexpr uint8_t U[4] = { 0, 1, 1, 0 };
-        constexpr uint8_t V[4] = { 0, 0, 1, 1 };
-
-        VoxelFace face;
-        face.vertices.reserve(4);
-        for (int i = 0; i < 4; ++i)
-            face.vertices.push_back(MakeVertex(c[i].x, c[i].y, c[i].z, U[i], V[i]));
-
-        face.indices      = { 0, 1, 2, 0, 2, 3 };
-        face.cullingFlags = flags;
-        return face;
-    }
-}
 
 void ChunkMesher::GetBlockBlueprints()
 {
-    cube = VoxelShapeloader::LoadShape("../resources/blueprints/block_shapes/cube.json");
-    ramp = VoxelShapeloader::LoadShape("../resources/blueprints/block_shapes/ramp.json");
+    cube = VoxelShapeloader::LoadShape("../resources/blueprints/block_shapes/Cube.json");
+    ramp = VoxelShapeloader::LoadShape("../resources/blueprints/block_shapes/Ramp.json");
     
     // // BUILD CUBE
     // constexpr uint8_t N = Voxel::PRECISION;                // far corner of the block

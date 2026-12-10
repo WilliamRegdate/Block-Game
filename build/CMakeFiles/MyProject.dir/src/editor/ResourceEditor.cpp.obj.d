@@ -466,12 +466,12 @@ CMakeFiles/MyProject.dir/src/editor/ResourceEditor.cpp.obj: \
  C:/msys64/mingw64/include/c++/14.1.0/pstl/glue_numeric_defs.h \
  C:/msys64/mingw64/include/c++/14.1.0/any \
  D:/apps/GitHub/Block-Game/include/engine/MaterialLoader.h \
- D:/apps/GitHub/Block-Game/include/engine/BlockLoader.h \
- D:/apps/GitHub/Block-Game/include/engine/Block.h \
+ D:/apps/GitHub/Block-Game/include/engine/world/BlockLoader.h \
+ D:/apps/GitHub/Block-Game/include/engine/world/Block.h \
  D:/apps/GitHub/Block-Game/include/engine/Renderer.h \
  D:/apps/GitHub/Block-Game/include/engine/Allocator.h \
  D:/apps/GitHub/Block-Game/include/engine/RenderManager.h \
- D:/apps/GitHub/Block-Game/include/engine/Chunk.h \
+ D:/apps/GitHub/Block-Game/include/engine/world/Chunk.h \
  D:/apps/GitHub/Block-Game/include/engine/Shader.h \
  D:/apps/GitHub/Block-Game/include/Camera.h \
  D:/apps/GitHub/Block-Game/include/GLFW/glfw3.h \
@@ -481,7 +481,8 @@ CMakeFiles/MyProject.dir/src/editor/ResourceEditor.cpp.obj: \
  D:/apps/GitHub/Block-Game/include/glm/gtx/rotate_vector.inl \
  D:/apps/GitHub/Block-Game/include/glm/gtx/vector_angle.hpp \
  D:/apps/GitHub/Block-Game/include/glm/gtx/vector_angle.inl \
- D:/apps/GitHub/Block-Game/include/engine/ChunkMeshes.h \
+ D:/apps/GitHub/Block-Game/include/engine/world/ChunkMeshes.h \
+ D:/apps/GitHub/Block-Game/include/engine/RenderTypes.h \
  C:/msys64/mingw64/include/c++/14.1.0/fstream \
  C:/msys64/mingw64/include/c++/14.1.0/x86_64-w64-mingw32/bits/basic_file.h \
  C:/msys64/mingw64/include/c++/14.1.0/x86_64-w64-mingw32/bits/c++io.h \

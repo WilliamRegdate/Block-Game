@@ -3,7 +3,7 @@
 #include <cmath>
 
 #include "Renderer.h"
-#include "ChunkHelpers.h"
+#include "world/ChunkHelpers.h"
 
 Renderer::Renderer(Camera* camera)
     : m_camera(camera)

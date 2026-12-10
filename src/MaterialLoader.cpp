@@ -6,42 +6,27 @@
 #include <stdexcept>
 #include <functional>
 
-// File-local, same reasoning as MeshLoader.cpp's copy of these.
+#include "utils/FileHelpers.h"
 namespace
 {
 
-std::string get_file_contents(const char* filename)
-{
-    std::FILE* fp = std::fopen(filename, "rb");
-    if (!fp)
-        throw std::runtime_error(std::string("Could not open file: ") + filename);
+    // Truncated to 32 bits to match Material::ID's width, same tradeoff as
+    // MeshLoader's HashPath.
+    uint32_t HashID(const std::string& id)
+    {
+        return static_cast<uint32_t>(std::hash<std::string>{}(id));
+    }
 
-    std::string contents;
-    std::fseek(fp, 0, SEEK_END);
-    contents.resize(static_cast<size_t>(std::ftell(fp)));
-    std::rewind(fp);
-    std::fread(&contents[0], 1, contents.size(), fp);
-    std::fclose(fp);
-    return contents;
-}
-
-// Truncated to 32 bits to match Material::ID's width, same tradeoff as
-// MeshLoader's HashPath.
-uint32_t HashID(const std::string& id)
-{
-    return static_cast<uint32_t>(std::hash<std::string>{}(id));
-}
-
-// TODO: "res://" is a placeholder scheme - stripped and treated as relative
-// to the working directory for now. Replace with whatever your actual
-// asset-root resolution ends up being (once ResourceContainer exists).
-std::string ResolveResourcePath(const std::string& path)
-{
-    const std::string prefix = "res://";
-    if (path.rfind(prefix, 0) == 0)
-        return path.substr(prefix.size());
-    return path;
-}
+    // TODO: "res://" is a placeholder scheme - stripped and treated as relative
+    // to the working directory for now. Replace with whatever your actual
+    // asset-root resolution ends up being (once ResourceContainer exists).
+    std::string ResolveResourcePath(const std::string& path)
+    {
+        const std::string prefix = "res://";
+        if (path.rfind(prefix, 0) == 0)
+            return path.substr(prefix.size());
+        return path;
+    }
 
 } // namespace
 
@@ -49,14 +34,14 @@ std::vector<Material> MaterialLoader::Load(const char* filePath)
 {
     std::vector<Material> materials;
 
-    if (!fileExists(filePath))
+    if (!fh::fileExists(filePath))
     {
         std::cerr << "Materials file not found: " << filePath << std::endl;
         return materials;
     }
 
     file = filePath;
-    JSON = json::parse(get_file_contents(filePath));
+    JSON = json::parse(fh::get_file_contents(filePath));
 
     if (!JSON.contains("materials"))
     {
@@ -92,14 +77,14 @@ Material MaterialLoader::loadMaterial(const json& entry)
 }
 Material MaterialLoader::LoadByID(const char* filePath, const char* ID)
 {
-    if (!fileExists(filePath))
+    if (!fh::fileExists(filePath))
     {
         std::cerr << "Materials file not found: " << filePath << std::endl;
         return Material();
     }
 
     file = filePath;
-    JSON = json::parse(get_file_contents(filePath));
+    JSON = json::parse(fh::get_file_contents(filePath));
 
     if (!JSON.contains("materials"))
     {
@@ -116,10 +101,4 @@ Material MaterialLoader::LoadByID(const char* filePath, const char* ID)
 
     std::cerr << "Material \"" << ID << "\" not found in: " << filePath << std::endl;
     return Material();
-}
-
-bool MaterialLoader::fileExists(const std::string& fileName)
-{
-    std::ifstream infile(fileName);
-    return infile.good();
 }
