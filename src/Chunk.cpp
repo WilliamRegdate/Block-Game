@@ -142,7 +142,6 @@ namespace
         for (int i = 0; i < ROTATION_COUNT; ++i)
         {
             const glm::vec3 right = glm::cross(UPS[i], FORWARDS[i]);
-            // columns: X axis -> right, Y axis -> up, Z axis -> forward
             m[i] = glm::mat3(right, UPS[i], FORWARDS[i]);
         }
         return m;

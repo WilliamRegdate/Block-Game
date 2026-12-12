@@ -140,7 +140,7 @@ int main()
                         {
                             glm::ivec3 pos = b->pos + glm::ivec3(element.normal);
                             //equal to setblock at coords to stone
-                            wm.SetBlockAt(pos, Voxel{16u + rotation, VoxelLayer::Solid, 2});
+                            wm.SetBlockAt(pos, Voxel{0u + rotation, VoxelLayer::Solid, 1});
                         }
                     }
                 }
