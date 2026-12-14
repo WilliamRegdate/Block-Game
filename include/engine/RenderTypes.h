@@ -169,6 +169,14 @@ struct ChunkVertex
         normalLight = (normalLight & 0xC0) | n;
     }
     void SetNormal(const glm::ivec3& n) { SetNormal(n.x, n.y, n.z); }
+    glm::ivec3 GetNormal() const
+    {
+        auto dec = [](int bits) { return bits == 1 ? 1 : (bits == 2 ? -1 : 0); };
+
+        return glm::ivec3(dec(normalLight & 3),
+                        dec((normalLight >> 2) & 3),
+                        dec((normalLight >> 4) & 3));
+    }
 
     // u and v are 0..7 (3 bits each); higher bits are masked off.
     void SetUV(uint8_t u, uint8_t v)

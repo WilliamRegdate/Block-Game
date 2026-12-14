@@ -27,11 +27,6 @@ struct VoxelFace
     std::vector<uint8_t> indices;
     uint8_t cullingFlags = 0;
 
-    // Shading normal in the voxel's own (unrotated) space. Each component is -1, 0 or 1,
-    // matching what the shader's 2-bits-per-axis format can represent.
-    // (0,0,0) means "not set": fall back to the face direction.
-    glm::ivec3 normal{0};
-
     bool FacingXPos() const { return (cullingFlags & FACE_DIR_MASK) == FACE_X_POS; }
     bool FacingXNeg() const { return (cullingFlags & FACE_DIR_MASK) == FACE_X_NEG; }
     bool FacingYPos() const { return (cullingFlags & FACE_DIR_MASK) == FACE_Y_POS; }
@@ -40,13 +35,6 @@ struct VoxelFace
     bool FacingZNeg() const { return (cullingFlags & FACE_DIR_MASK) == FACE_Z_NEG; }
     bool IsCullable() const { return (cullingFlags & FACE_CULLABLE) != 0; }
     bool IsCullFace() const { return (cullingFlags & FACE_CULL) != 0; }
-};
-
-struct BaseVoxelVertex
-{
-    glm::u8vec3 position;
-    uint8_t normal;
-    uint8_t uv;
 };
 
 class VoxelType

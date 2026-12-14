@@ -43,16 +43,25 @@ class ChunkMesher
         VoxelType stairInside;
         VoxelType stairOutside;
 
-        VoxelType slab;
-        VoxelType pillar;
         VoxelType ramp;
         VoxelType insideCornerRamp;
         VoxelType outsideCornerRamp;
         VoxelType triangleRamp;
 
+        VoxelType slab;
+        VoxelType pillar;
+
         VoxelType pole;
 
         VoxelType leaf;
+
+        //2 more to choose
+        // plant/grass
+        //
+
+
+        //custom?
+
 
         
 
