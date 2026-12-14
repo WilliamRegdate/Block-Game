@@ -7,7 +7,7 @@
 #include "Entity.h"
 #include "MeshLoader.h"
 #include "MaterialLoader.h"
-#include "BlockLoader.h"
+#include "world/BlockLoader.h"
 #include "Renderer.h"
 
 // One entry of entities.json. Only ids are stored, so swapping a mesh or

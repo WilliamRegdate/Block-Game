@@ -13,7 +13,7 @@
 
 #include "Renderer.h"
 #include "ResourceController.h"
-#include "WorldManager.h"
+#include "world/WorldManager.h"
 #include "Collision.h"
 
 const unsigned int width  = 1920;
@@ -85,8 +85,27 @@ int main()
     float timeOfDay = 0.25f;           // start at noon
 
     bool mouseDown = false;
+
+
+
+    
+    uint8_t rotation = 0;
+    // declared once, outside the per-frame function (class members or file-level statics)
+    bool qDown = false;
+    bool eDown = false;
     while (!glfwWindowShouldClose(window))
     {
+
+
+        // inside your per-frame input/update function
+        const bool qNow = glfwGetKey(window, GLFW_KEY_Q) == GLFW_PRESS;
+        const bool eNow = glfwGetKey(window, GLFW_KEY_E) == GLFW_PRESS;
+
+        if (qNow && !qDown) { rotation = (rotation + 11) % 12; std::cout << "rotation: " << int(rotation) << "\n"; }
+        if (eNow && !eDown) { rotation = (rotation + 1)  % 12; std::cout << "rotation: " << int(rotation) << "\n"; }
+
+        qDown = qNow;
+        eDown = eNow;
 
         if (glfwGetMouseButton(window, GLFW_MOUSE_BUTTON_1) == GLFW_PRESS)
 		{
@@ -121,7 +140,7 @@ int main()
                         {
                             glm::ivec3 pos = b->pos + glm::ivec3(element.normal);
                             //equal to setblock at coords to stone
-                            wm.SetBlockAt(pos, Voxel{22, VoxelLayer::Solid, 1});
+                            wm.SetBlockAt(pos, Voxel{16u + rotation, VoxelLayer::Solid, 1});
                         }
                     }
                 }

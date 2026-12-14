@@ -1,6 +1,6 @@
 CMakeFiles/MyProject.dir/src/ChunkMesher.cpp.obj: \
  D:\apps\GitHub\Block-Game\src\ChunkMesher.cpp \
- D:/apps/GitHub/Block-Game/include/engine/ChunkMesher.h \
+ D:/apps/GitHub/Block-Game/include/engine/world/ChunkMesher.h \
  C:/msys64/mingw64/include/c++/14.1.0/vector \
  C:/msys64/mingw64/include/c++/14.1.0/bits/requires_hosted.h \
  C:/msys64/mingw64/include/c++/14.1.0/x86_64-w64-mingw32/bits/c++config.h \
@@ -61,7 +61,7 @@ CMakeFiles/MyProject.dir/src/ChunkMesher.cpp.obj: \
  C:/msys64/mingw64/include/c++/14.1.0/bits/uses_allocator.h \
  C:/msys64/mingw64/include/c++/14.1.0/bits/uses_allocator_args.h \
  C:/msys64/mingw64/include/c++/14.1.0/tuple \
- D:/apps/GitHub/Block-Game/include/engine/VoxelTypes.h \
+ D:/apps/GitHub/Block-Game/include/engine/world/VoxelTypes.h \
  C:/msys64/mingw64/include/c++/14.1.0/array \
  C:/msys64/mingw64/include/c++/14.1.0/compare \
  C:/msys64/mingw64/include/c++/14.1.0/cstdint \
@@ -237,7 +237,7 @@ CMakeFiles/MyProject.dir/src/ChunkMesher.cpp.obj: \
  D:/apps/GitHub/Block-Game/include/engine/RenderTypes.h \
  D:/apps/GitHub/Block-Game/include/glad/glad.h \
  D:/apps/GitHub/Block-Game/include/KHR/khrplatform.h \
- D:/apps/GitHub/Block-Game/include/engine/Chunk.h \
+ D:/apps/GitHub/Block-Game/include/engine/world/Chunk.h \
  D:/apps/GitHub/Block-Game/include/engine/ResourceController.h \
  C:/msys64/mingw64/include/c++/14.1.0/string \
  C:/msys64/mingw64/include/c++/14.1.0/bits/stringfwd.h \
@@ -336,6 +336,7 @@ CMakeFiles/MyProject.dir/src/ChunkMesher.cpp.obj: \
  D:/apps/GitHub/Block-Game/include/glm/gtx/norm.inl \
  D:/apps/GitHub/Block-Game/include/glm/gtx/quaternion.inl \
  D:/apps/GitHub/Block-Game/include/engine/Animation.h \
+ D:/apps/GitHub/Block-Game/include/engine/RenderTypes.h \
  C:/msys64/mingw64/include/c++/14.1.0/list \
  C:/msys64/mingw64/include/c++/14.1.0/bits/stl_list.h \
  C:/msys64/mingw64/include/c++/14.1.0/bits/allocated_ptr.h \
@@ -467,11 +468,12 @@ CMakeFiles/MyProject.dir/src/ChunkMesher.cpp.obj: \
  C:/msys64/mingw64/include/c++/14.1.0/pstl/glue_numeric_defs.h \
  C:/msys64/mingw64/include/c++/14.1.0/any \
  D:/apps/GitHub/Block-Game/include/engine/MaterialLoader.h \
- D:/apps/GitHub/Block-Game/include/engine/BlockLoader.h \
- D:/apps/GitHub/Block-Game/include/engine/Block.h \
+ D:/apps/GitHub/Block-Game/include/engine/world/BlockLoader.h \
+ D:/apps/GitHub/Block-Game/include/engine/world/Block.h \
  D:/apps/GitHub/Block-Game/include/engine/Renderer.h \
  D:/apps/GitHub/Block-Game/include/engine/Allocator.h \
  D:/apps/GitHub/Block-Game/include/engine/RenderManager.h \
+ D:/apps/GitHub/Block-Game/include/engine/world/Chunk.h \
  D:/apps/GitHub/Block-Game/include/engine/Shader.h \
  D:/apps/GitHub/Block-Game/include/Camera.h \
  D:/apps/GitHub/Block-Game/include/GLFW/glfw3.h \
@@ -481,6 +483,6 @@ CMakeFiles/MyProject.dir/src/ChunkMesher.cpp.obj: \
  D:/apps/GitHub/Block-Game/include/glm/gtx/rotate_vector.inl \
  D:/apps/GitHub/Block-Game/include/glm/gtx/vector_angle.hpp \
  D:/apps/GitHub/Block-Game/include/glm/gtx/vector_angle.inl \
- D:/apps/GitHub/Block-Game/include/engine/ChunkMeshes.h \
- D:/apps/GitHub/Block-Game/include/engine/ChunkNeighbourhood.h \
- D:/apps/GitHub/Block-Game/include/engine/VoxelShapeLoader.h
+ D:/apps/GitHub/Block-Game/include/engine/world/ChunkMeshes.h \
+ D:/apps/GitHub/Block-Game/include/engine/world/ChunkNeighbourhood.h \
+ D:/apps/GitHub/Block-Game/include/engine/world/VoxelShapeLoader.h

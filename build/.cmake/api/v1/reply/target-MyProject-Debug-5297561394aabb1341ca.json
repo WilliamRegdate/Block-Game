@@ -121,6 +121,14 @@
 				},
 				{
 					"backtrace" : 6,
+					"path" : "D:/apps/GitHub/Block-Game/include/engine/utils"
+				},
+				{
+					"backtrace" : 6,
+					"path" : "D:/apps/GitHub/Block-Game/include/engine/world"
+				},
+				{
+					"backtrace" : 6,
 					"path" : "D:/apps/GitHub/Block-Game/include/glad"
 				},
 				{
@@ -278,6 +286,14 @@
 				{
 					"backtrace" : 6,
 					"path" : "D:/apps/GitHub/Block-Game/include/engine/Generation"
+				},
+				{
+					"backtrace" : 6,
+					"path" : "D:/apps/GitHub/Block-Game/include/engine/utils"
+				},
+				{
+					"backtrace" : 6,
+					"path" : "D:/apps/GitHub/Block-Game/include/engine/world"
 				},
 				{
 					"backtrace" : 6,

@@ -1,6 +1,6 @@
 CMakeFiles/MyProject.dir/src/WorldManager.cpp.obj: \
  D:\apps\GitHub\Block-Game\src\WorldManager.cpp \
- D:/apps/GitHub/Block-Game/include/engine/WorldManager.h \
+ D:/apps/GitHub/Block-Game/include/engine/world/WorldManager.h \
  D:/apps/GitHub/Block-Game/include/engine/Generation/WorldGenerator.h \
  C:/msys64/mingw64/include/c++/14.1.0/cstdint \
  C:/msys64/mingw64/include/c++/14.1.0/x86_64-w64-mingw32/bits/c++config.h \
@@ -66,7 +66,7 @@ CMakeFiles/MyProject.dir/src/WorldManager.cpp.obj: \
  C:/msys64/mingw64/include/c++/14.1.0/tr1/poly_hermite.tcc \
  C:/msys64/mingw64/include/c++/14.1.0/tr1/poly_laguerre.tcc \
  C:/msys64/mingw64/include/c++/14.1.0/tr1/riemann_zeta.tcc \
- D:/apps/GitHub/Block-Game/include/engine/Chunk.h \
+ D:/apps/GitHub/Block-Game/include/engine/world/Chunk.h \
  C:/msys64/mingw64/include/c++/14.1.0/vector \
  C:/msys64/mingw64/include/c++/14.1.0/bits/allocator.h \
  C:/msys64/mingw64/include/c++/14.1.0/x86_64-w64-mingw32/bits/c++allocator.h \
@@ -234,7 +234,7 @@ CMakeFiles/MyProject.dir/src/WorldManager.cpp.obj: \
  D:/apps/GitHub/Block-Game/include/glm/detail/type_half.inl \
  D:/apps/GitHub/Block-Game/include/glm/integer.hpp \
  D:/apps/GitHub/Block-Game/include/glm/detail/func_integer.inl \
- D:/apps/GitHub/Block-Game/include/engine/ChunkNeighbourhood.h \
+ D:/apps/GitHub/Block-Game/include/engine/world/ChunkNeighbourhood.h \
  C:/msys64/mingw64/include/c++/14.1.0/array \
  C:/msys64/mingw64/include/c++/14.1.0/compare \
  C:/msys64/mingw64/include/c++/14.1.0/memory \
@@ -284,9 +284,9 @@ CMakeFiles/MyProject.dir/src/WorldManager.cpp.obj: \
  C:/msys64/mingw64/include/c++/14.1.0/backward/auto_ptr.h \
  C:/msys64/mingw64/include/c++/14.1.0/pstl/glue_memory_defs.h \
  C:/msys64/mingw64/include/c++/14.1.0/pstl/execution_defs.h \
- D:/apps/GitHub/Block-Game/include/engine/Chunk.h \
- D:/apps/GitHub/Block-Game/include/engine/ChunkMesher.h \
- D:/apps/GitHub/Block-Game/include/engine/VoxelTypes.h \
+ D:/apps/GitHub/Block-Game/include/engine/world/Chunk.h \
+ D:/apps/GitHub/Block-Game/include/engine/world/ChunkMesher.h \
+ D:/apps/GitHub/Block-Game/include/engine/world/VoxelTypes.h \
  D:/apps/GitHub/Block-Game/include/engine/RenderTypes.h \
  D:/apps/GitHub/Block-Game/include/glad/glad.h \
  D:/apps/GitHub/Block-Game/include/KHR/khrplatform.h \
@@ -372,6 +372,7 @@ CMakeFiles/MyProject.dir/src/WorldManager.cpp.obj: \
  D:/apps/GitHub/Block-Game/include/glm/gtx/norm.inl \
  D:/apps/GitHub/Block-Game/include/glm/gtx/quaternion.inl \
  D:/apps/GitHub/Block-Game/include/engine/Animation.h \
+ D:/apps/GitHub/Block-Game/include/engine/RenderTypes.h \
  C:/msys64/mingw64/include/c++/14.1.0/list \
  C:/msys64/mingw64/include/c++/14.1.0/bits/stl_list.h \
  C:/msys64/mingw64/include/c++/14.1.0/bits/list.tcc \
@@ -472,11 +473,12 @@ CMakeFiles/MyProject.dir/src/WorldManager.cpp.obj: \
  C:/msys64/mingw64/include/c++/14.1.0/pstl/glue_numeric_defs.h \
  C:/msys64/mingw64/include/c++/14.1.0/any \
  D:/apps/GitHub/Block-Game/include/engine/MaterialLoader.h \
- D:/apps/GitHub/Block-Game/include/engine/BlockLoader.h \
- D:/apps/GitHub/Block-Game/include/engine/Block.h \
+ D:/apps/GitHub/Block-Game/include/engine/world/BlockLoader.h \
+ D:/apps/GitHub/Block-Game/include/engine/world/Block.h \
  D:/apps/GitHub/Block-Game/include/engine/Renderer.h \
  D:/apps/GitHub/Block-Game/include/engine/Allocator.h \
  D:/apps/GitHub/Block-Game/include/engine/RenderManager.h \
+ D:/apps/GitHub/Block-Game/include/engine/world/Chunk.h \
  D:/apps/GitHub/Block-Game/include/engine/Shader.h \
  D:/apps/GitHub/Block-Game/include/Camera.h \
  D:/apps/GitHub/Block-Game/include/GLFW/glfw3.h \
@@ -486,10 +488,10 @@ CMakeFiles/MyProject.dir/src/WorldManager.cpp.obj: \
  D:/apps/GitHub/Block-Game/include/glm/gtx/rotate_vector.inl \
  D:/apps/GitHub/Block-Game/include/glm/gtx/vector_angle.hpp \
  D:/apps/GitHub/Block-Game/include/glm/gtx/vector_angle.inl \
- D:/apps/GitHub/Block-Game/include/engine/ChunkMeshes.h \
- D:/apps/GitHub/Block-Game/include/engine/VoxelShapeLoader.h \
- D:/apps/GitHub/Block-Game/include/engine/ChunkStorage.h \
- D:/apps/GitHub/Block-Game/include/engine/ChunkHelpers.h \
+ D:/apps/GitHub/Block-Game/include/engine/world/ChunkMeshes.h \
+ D:/apps/GitHub/Block-Game/include/engine/world/VoxelShapeLoader.h \
+ D:/apps/GitHub/Block-Game/include/engine/world/ChunkStorage.h \
+ D:/apps/GitHub/Block-Game/include/engine/world/ChunkHelpers.h \
  D:/apps/GitHub/Block-Game/include/engine/JobSystem.h \
  C:/msys64/mingw64/include/c++/14.1.0/condition_variable \
  C:/msys64/mingw64/include/c++/14.1.0/bits/std_mutex.h \
@@ -503,9 +505,8 @@ CMakeFiles/MyProject.dir/src/WorldManager.cpp.obj: \
  C:/msys64/mingw64/include/c++/14.1.0/bits/this_thread_sleep.h \
  D:/apps/GitHub/Block-Game/include/engine/AABB.h \
  C:/msys64/mingw64/include/c++/14.1.0/variant \
- D:/apps/GitHub/Block-Game/include/engine/ChunkIO.h \
+ D:/apps/GitHub/Block-Game/include/engine/world/ChunkIO.h \
  C:/msys64/mingw64/include/c++/14.1.0/fstream \
  C:/msys64/mingw64/include/c++/14.1.0/x86_64-w64-mingw32/bits/basic_file.h \
  C:/msys64/mingw64/include/c++/14.1.0/x86_64-w64-mingw32/bits/c++io.h \
- C:/msys64/mingw64/include/c++/14.1.0/bits/fstream.tcc \
- D:/apps/GitHub/Block-Game/include/engine/RenderTypes.h
+ C:/msys64/mingw64/include/c++/14.1.0/bits/fstream.tcc

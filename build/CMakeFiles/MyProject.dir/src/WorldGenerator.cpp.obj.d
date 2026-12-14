@@ -65,7 +65,7 @@ CMakeFiles/MyProject.dir/src/WorldGenerator.cpp.obj: \
  C:/msys64/mingw64/include/c++/14.1.0/tr1/poly_hermite.tcc \
  C:/msys64/mingw64/include/c++/14.1.0/tr1/poly_laguerre.tcc \
  C:/msys64/mingw64/include/c++/14.1.0/tr1/riemann_zeta.tcc \
- D:/apps/GitHub/Block-Game/include/engine/Chunk.h \
+ D:/apps/GitHub/Block-Game/include/engine/world/Chunk.h \
  C:/msys64/mingw64/include/c++/14.1.0/vector \
  C:/msys64/mingw64/include/c++/14.1.0/bits/allocator.h \
  C:/msys64/mingw64/include/c++/14.1.0/x86_64-w64-mingw32/bits/c++allocator.h \
@@ -233,7 +233,7 @@ CMakeFiles/MyProject.dir/src/WorldGenerator.cpp.obj: \
  D:/apps/GitHub/Block-Game/include/glm/detail/type_half.inl \
  D:/apps/GitHub/Block-Game/include/glm/integer.hpp \
  D:/apps/GitHub/Block-Game/include/glm/detail/func_integer.inl \
- D:/apps/GitHub/Block-Game/include/engine/ChunkNeighbourhood.h \
+ D:/apps/GitHub/Block-Game/include/engine/world/ChunkNeighbourhood.h \
  C:/msys64/mingw64/include/c++/14.1.0/array \
  C:/msys64/mingw64/include/c++/14.1.0/compare \
  C:/msys64/mingw64/include/c++/14.1.0/memory \
@@ -283,7 +283,7 @@ CMakeFiles/MyProject.dir/src/WorldGenerator.cpp.obj: \
  C:/msys64/mingw64/include/c++/14.1.0/backward/auto_ptr.h \
  C:/msys64/mingw64/include/c++/14.1.0/pstl/glue_memory_defs.h \
  C:/msys64/mingw64/include/c++/14.1.0/pstl/execution_defs.h \
- D:/apps/GitHub/Block-Game/include/engine/Chunk.h \
+ D:/apps/GitHub/Block-Game/include/engine/world/Chunk.h \
  C:/msys64/mingw64/include/c++/14.1.0/algorithm \
  C:/msys64/mingw64/include/c++/14.1.0/bits/stl_algo.h \
  C:/msys64/mingw64/include/c++/14.1.0/bits/algorithmfwd.h \

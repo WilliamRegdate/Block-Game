@@ -9,10 +9,10 @@
 enum class VoxelLayer : uint8_t
 {
     Air         = 0,
-    Solid      = 1,
+    Solid       = 1,
     Liquid      = 2,
     Transparent = 3,
-    Leaves = 4
+    Leaves      = 4
 };
 
 //rotation order

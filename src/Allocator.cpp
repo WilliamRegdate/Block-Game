@@ -26,15 +26,15 @@ namespace
 
     constexpr uint32_t INVALID_RANGE = 0xFFFFFFFFu;
 
-    void SeedSlots(std::vector<emptySlot>& slots, uint32_t count)
+    void SeedSlots(std::vector<EmptySlot>& slots, uint32_t count)
     {
         if (count > 0)
-            slots.push_back(emptySlot{ 0, count });
+            slots.push_back(EmptySlot{ 0, count });
     }
 
     // First-fit. Returns the start of a free range of `size` elements,
     // or INVALID_RANGE if no free range is big enough.
-    uint32_t AllocRange(std::vector<emptySlot>& slots, uint32_t size)
+    uint32_t AllocRange(std::vector<EmptySlot>& slots, uint32_t size)
     {
         for (size_t i = 0; i < slots.size(); ++i)
         {
@@ -54,13 +54,13 @@ namespace
 
     // Returns a range to the free list, keeping the list sorted by start
     // and merging with any free neighbours so space doesn't fragment.
-    void FreeRange(std::vector<emptySlot>& slots, uint32_t start, uint32_t size)
+    void FreeRange(std::vector<EmptySlot>& slots, uint32_t start, uint32_t size)
     {
         auto it = std::lower_bound(slots.begin(), slots.end(), start,
-            [](const emptySlot& s, uint32_t value) { return s.start < value; });
+            [](const EmptySlot& s, uint32_t value) { return s.start < value; });
 
         size_t i = static_cast<size_t>(it - slots.begin());
-        slots.insert(it, emptySlot{ start, size });
+        slots.insert(it, EmptySlot{ start, size });
 
         // merge with the slot after
         if (i + 1 < slots.size() && slots[i].start + slots[i].size == slots[i + 1].start)
