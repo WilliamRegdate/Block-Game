@@ -55,7 +55,8 @@ class ChunkMesher
 
         VoxelType leaf;
 
-        //2 more to choose
+        //1 more to choose
+        // panel (glass pane)
         // plant/grass
         //
 

@@ -85,6 +85,70 @@ CMakeFiles/MyProject.dir/src/Renderer.cpp.obj: \
  C:/msys64/mingw64/include/c++/14.1.0/tr1/poly_hermite.tcc \
  C:/msys64/mingw64/include/c++/14.1.0/tr1/poly_laguerre.tcc \
  C:/msys64/mingw64/include/c++/14.1.0/tr1/riemann_zeta.tcc \
+ C:/msys64/mingw64/include/c++/14.1.0/random \
+ C:/msys64/mingw64/include/c++/14.1.0/string \
+ C:/msys64/mingw64/include/c++/14.1.0/bits/stringfwd.h \
+ C:/msys64/mingw64/include/c++/14.1.0/bits/memoryfwd.h \
+ C:/msys64/mingw64/include/c++/14.1.0/bits/char_traits.h \
+ C:/msys64/mingw64/include/c++/14.1.0/bits/postypes.h \
+ C:/msys64/mingw64/include/c++/14.1.0/cwchar \
+ C:/msys64/mingw64/include/wchar.h \
+ C:/msys64/mingw64/include/corecrt_stdio_config.h \
+ C:/msys64/mingw64/include/_mingw_off_t.h \
+ C:/msys64/mingw64/include/_mingw_stat64.h \
+ C:/msys64/mingw64/include/swprintf.inl \
+ C:/msys64/mingw64/include/sec_api/wchar_s.h \
+ C:/msys64/mingw64/include/c++/14.1.0/bits/allocator.h \
+ C:/msys64/mingw64/include/c++/14.1.0/x86_64-w64-mingw32/bits/c++allocator.h \
+ C:/msys64/mingw64/include/c++/14.1.0/bits/new_allocator.h \
+ C:/msys64/mingw64/include/c++/14.1.0/bits/localefwd.h \
+ C:/msys64/mingw64/include/c++/14.1.0/x86_64-w64-mingw32/bits/c++locale.h \
+ C:/msys64/mingw64/include/c++/14.1.0/clocale \
+ C:/msys64/mingw64/include/locale.h C:/msys64/mingw64/include/stdio.h \
+ C:/msys64/mingw64/include/sec_api/stdio_s.h \
+ C:/msys64/mingw64/include/c++/14.1.0/iosfwd \
+ C:/msys64/mingw64/include/c++/14.1.0/cctype \
+ C:/msys64/mingw64/include/ctype.h \
+ C:/msys64/mingw64/include/c++/14.1.0/bits/ostream_insert.h \
+ C:/msys64/mingw64/include/c++/14.1.0/bits/cxxabi_forced.h \
+ C:/msys64/mingw64/include/c++/14.1.0/bits/stl_function.h \
+ C:/msys64/mingw64/include/c++/14.1.0/backward/binders.h \
+ C:/msys64/mingw64/include/c++/14.1.0/bits/refwrap.h \
+ C:/msys64/mingw64/include/c++/14.1.0/bits/invoke.h \
+ C:/msys64/mingw64/include/c++/14.1.0/bits/range_access.h \
+ C:/msys64/mingw64/include/c++/14.1.0/bits/basic_string.h \
+ C:/msys64/mingw64/include/c++/14.1.0/ext/alloc_traits.h \
+ C:/msys64/mingw64/include/c++/14.1.0/bits/alloc_traits.h \
+ C:/msys64/mingw64/include/c++/14.1.0/string_view \
+ C:/msys64/mingw64/include/c++/14.1.0/bits/functional_hash.h \
+ C:/msys64/mingw64/include/c++/14.1.0/bits/hash_bytes.h \
+ C:/msys64/mingw64/include/c++/14.1.0/bits/string_view.tcc \
+ C:/msys64/mingw64/include/c++/14.1.0/ext/string_conversions.h \
+ C:/msys64/mingw64/include/c++/14.1.0/cstdio \
+ C:/msys64/mingw64/include/c++/14.1.0/cerrno \
+ C:/msys64/mingw64/include/c++/14.1.0/bits/charconv.h \
+ C:/msys64/mingw64/include/c++/14.1.0/bits/basic_string.tcc \
+ C:/msys64/mingw64/include/c++/14.1.0/bits/memory_resource.h \
+ C:/msys64/mingw64/include/c++/14.1.0/cstddef \
+ C:/msys64/mingw64/include/c++/14.1.0/bits/uses_allocator.h \
+ C:/msys64/mingw64/include/c++/14.1.0/bits/uses_allocator_args.h \
+ C:/msys64/mingw64/include/c++/14.1.0/tuple \
+ C:/msys64/mingw64/include/c++/14.1.0/bits/random.h \
+ C:/msys64/mingw64/include/c++/14.1.0/vector \
+ C:/msys64/mingw64/include/c++/14.1.0/bits/stl_uninitialized.h \
+ C:/msys64/mingw64/include/c++/14.1.0/bits/stl_vector.h \
+ C:/msys64/mingw64/include/c++/14.1.0/bits/stl_bvector.h \
+ C:/msys64/mingw64/include/c++/14.1.0/bits/vector.tcc \
+ C:/msys64/mingw64/include/c++/14.1.0/x86_64-w64-mingw32/bits/opt_random.h \
+ C:/msys64/mingw64/lib/gcc/x86_64-w64-mingw32/14.1.0/include/pmmintrin.h \
+ C:/msys64/mingw64/lib/gcc/x86_64-w64-mingw32/14.1.0/include/emmintrin.h \
+ C:/msys64/mingw64/lib/gcc/x86_64-w64-mingw32/14.1.0/include/xmmintrin.h \
+ C:/msys64/mingw64/lib/gcc/x86_64-w64-mingw32/14.1.0/include/mmintrin.h \
+ C:/msys64/mingw64/lib/gcc/x86_64-w64-mingw32/14.1.0/include/mwaitintrin.h \
+ C:/msys64/mingw64/include/c++/14.1.0/bits/random.tcc \
+ C:/msys64/mingw64/include/c++/14.1.0/numeric \
+ C:/msys64/mingw64/include/c++/14.1.0/bits/stl_numeric.h \
+ C:/msys64/mingw64/include/c++/14.1.0/pstl/glue_numeric_defs.h \
  D:/apps/GitHub/Block-Game/include/engine/Renderer.h \
  D:/apps/GitHub/Block-Game/include/glad/glad.h \
  D:/apps/GitHub/Block-Game/include/KHR/khrplatform.h \
@@ -93,7 +157,6 @@ CMakeFiles/MyProject.dir/src/Renderer.cpp.obj: \
  D:/apps/GitHub/Block-Game/include/glm/detail/setup.hpp \
  C:/msys64/mingw64/include/c++/14.1.0/cassert \
  C:/msys64/mingw64/include/assert.h \
- C:/msys64/mingw64/include/c++/14.1.0/cstddef \
  D:/apps/GitHub/Block-Game/include/glm/simd/platform.h \
  C:/msys64/mingw64/include/c++/14.1.0/climits \
  C:/msys64/mingw64/include/c++/14.1.0/cfloat \
@@ -229,38 +292,13 @@ CMakeFiles/MyProject.dir/src/Renderer.cpp.obj: \
  D:/apps/GitHub/Block-Game/include/glm/integer.hpp \
  D:/apps/GitHub/Block-Game/include/glm/detail/func_integer.inl \
  C:/msys64/mingw64/include/c++/14.1.0/memory \
- C:/msys64/mingw64/include/c++/14.1.0/bits/memoryfwd.h \
- C:/msys64/mingw64/include/c++/14.1.0/bits/allocator.h \
- C:/msys64/mingw64/include/c++/14.1.0/x86_64-w64-mingw32/bits/c++allocator.h \
- C:/msys64/mingw64/include/c++/14.1.0/bits/new_allocator.h \
- C:/msys64/mingw64/include/c++/14.1.0/bits/stl_uninitialized.h \
- C:/msys64/mingw64/include/c++/14.1.0/ext/alloc_traits.h \
- C:/msys64/mingw64/include/c++/14.1.0/bits/alloc_traits.h \
  C:/msys64/mingw64/include/c++/14.1.0/bits/stl_raw_storage_iter.h \
  C:/msys64/mingw64/include/c++/14.1.0/bits/align.h \
- C:/msys64/mingw64/include/c++/14.1.0/bits/uses_allocator.h \
  C:/msys64/mingw64/include/c++/14.1.0/bits/unique_ptr.h \
- C:/msys64/mingw64/include/c++/14.1.0/tuple \
- C:/msys64/mingw64/include/c++/14.1.0/bits/invoke.h \
- C:/msys64/mingw64/include/c++/14.1.0/bits/stl_function.h \
- C:/msys64/mingw64/include/c++/14.1.0/backward/binders.h \
- C:/msys64/mingw64/include/c++/14.1.0/bits/functional_hash.h \
- C:/msys64/mingw64/include/c++/14.1.0/bits/hash_bytes.h \
  C:/msys64/mingw64/include/c++/14.1.0/bits/shared_ptr.h \
- C:/msys64/mingw64/include/c++/14.1.0/iosfwd \
- C:/msys64/mingw64/include/c++/14.1.0/bits/stringfwd.h \
- C:/msys64/mingw64/include/c++/14.1.0/bits/postypes.h \
- C:/msys64/mingw64/include/c++/14.1.0/cwchar \
- C:/msys64/mingw64/include/wchar.h \
- C:/msys64/mingw64/include/corecrt_stdio_config.h \
- C:/msys64/mingw64/include/_mingw_off_t.h \
- C:/msys64/mingw64/include/_mingw_stat64.h \
- C:/msys64/mingw64/include/swprintf.inl \
- C:/msys64/mingw64/include/sec_api/wchar_s.h \
  C:/msys64/mingw64/include/c++/14.1.0/bits/shared_ptr_base.h \
  C:/msys64/mingw64/include/c++/14.1.0/typeinfo \
  C:/msys64/mingw64/include/c++/14.1.0/bits/allocated_ptr.h \
- C:/msys64/mingw64/include/c++/14.1.0/bits/refwrap.h \
  C:/msys64/mingw64/include/c++/14.1.0/ext/aligned_buffer.h \
  C:/msys64/mingw64/include/c++/14.1.0/ext/atomicity.h \
  C:/msys64/mingw64/include/c++/14.1.0/x86_64-w64-mingw32/bits/gthr.h \
@@ -284,13 +322,6 @@ CMakeFiles/MyProject.dir/src/Renderer.cpp.obj: \
  C:/msys64/mingw64/include/c++/14.1.0/bits/atomic_lockfree_defines.h \
  C:/msys64/mingw64/include/c++/14.1.0/backward/auto_ptr.h \
  C:/msys64/mingw64/include/c++/14.1.0/pstl/glue_memory_defs.h \
- C:/msys64/mingw64/include/c++/14.1.0/vector \
- C:/msys64/mingw64/include/c++/14.1.0/bits/stl_vector.h \
- C:/msys64/mingw64/include/c++/14.1.0/bits/stl_bvector.h \
- C:/msys64/mingw64/include/c++/14.1.0/bits/range_access.h \
- C:/msys64/mingw64/include/c++/14.1.0/bits/vector.tcc \
- C:/msys64/mingw64/include/c++/14.1.0/bits/memory_resource.h \
- C:/msys64/mingw64/include/c++/14.1.0/bits/uses_allocator_args.h \
  C:/msys64/mingw64/include/c++/14.1.0/array \
  C:/msys64/mingw64/include/c++/14.1.0/compare \
  D:/apps/GitHub/Block-Game/include/glm/gtc/constants.hpp \
@@ -335,26 +366,6 @@ CMakeFiles/MyProject.dir/src/Renderer.cpp.obj: \
  D:/apps/GitHub/Block-Game/include/engine/Material.h \
  D:/apps/GitHub/Block-Game/include/engine/Texture.h \
  D:/apps/GitHub/Block-Game/include/stb/stb_image.h \
- C:/msys64/mingw64/include/stdio.h \
- C:/msys64/mingw64/include/sec_api/stdio_s.h \
- C:/msys64/mingw64/include/c++/14.1.0/string \
- C:/msys64/mingw64/include/c++/14.1.0/bits/char_traits.h \
- C:/msys64/mingw64/include/c++/14.1.0/bits/localefwd.h \
- C:/msys64/mingw64/include/c++/14.1.0/x86_64-w64-mingw32/bits/c++locale.h \
- C:/msys64/mingw64/include/c++/14.1.0/clocale \
- C:/msys64/mingw64/include/locale.h \
- C:/msys64/mingw64/include/c++/14.1.0/cctype \
- C:/msys64/mingw64/include/ctype.h \
- C:/msys64/mingw64/include/c++/14.1.0/bits/ostream_insert.h \
- C:/msys64/mingw64/include/c++/14.1.0/bits/cxxabi_forced.h \
- C:/msys64/mingw64/include/c++/14.1.0/bits/basic_string.h \
- C:/msys64/mingw64/include/c++/14.1.0/string_view \
- C:/msys64/mingw64/include/c++/14.1.0/bits/string_view.tcc \
- C:/msys64/mingw64/include/c++/14.1.0/ext/string_conversions.h \
- C:/msys64/mingw64/include/c++/14.1.0/cstdio \
- C:/msys64/mingw64/include/c++/14.1.0/cerrno \
- C:/msys64/mingw64/include/c++/14.1.0/bits/charconv.h \
- C:/msys64/mingw64/include/c++/14.1.0/bits/basic_string.tcc \
  C:/msys64/mingw64/include/c++/14.1.0/optional \
  C:/msys64/mingw64/include/c++/14.1.0/bits/enable_special_members.h \
  D:/apps/GitHub/Block-Game/include/engine/Skeleton.h \

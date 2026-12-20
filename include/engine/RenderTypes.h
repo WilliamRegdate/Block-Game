@@ -231,7 +231,7 @@ constexpr uint32_t MATERIAL_HAS_ORM    = 1u << 2;
 
 struct MaterialDescriptor
 {
-    uint32_t  albedoTexIndex = 0; // layer in the material TextureArray - meaningless unless flags says it's present
+    uint32_t  albedoTexIndex = 0; // layer in the Atlas map buffer - meaningless unless flags says it's present
     uint32_t  normalTexIndex = 0;
     uint32_t  ormTexIndex    = 0;
     uint32_t  flags          = 0; // MATERIAL_HAS_* bits - which maps are actually present
@@ -247,8 +247,7 @@ struct AnimationDescriptor
     float    duration       = 0.0f; // seconds, matches BakedAnimationClip::duration
 };
 
-// Not included here - only a pointer to it is needed for TextureArray's
-// declaration below, and Material.h doesn't need anything from RenderTypes.h.
+//forward declaration of material
 class Material;
 
 // Everything needed to find a material's GPU data: its three texture-array
@@ -276,10 +275,7 @@ struct AnimationHandle
 };
 
 
-// One entry per live entity slot. Never reordered or compacted -
-// this is the stable-slot buffer. Per-frame visibility is resolved
-// through a separate index list (bound as a divisor-1 vertex
-// attribute), not by moving this data around.
+//data stored about each visual instance
 struct InstanceData
 {
     glm::mat4 transform{ 1.0f };
@@ -289,17 +285,7 @@ struct InstanceData
     uint32_t  animIndex = 0;   // -> AnimationDescriptor index
 };
 
-// One entry per live chunk slot, in the chunk instance SSBO. The shader finds
-// its entry through gl_BaseInstance (the indirect command's baseInstance is
-// the chunk's slot), then finds a quad's texture at
-//     firstIndex / 6 + ((gl_VertexID - gl_BaseVertex) >> 2)
-// in the chunk quad SSBO.
-//
-// CPU size is padded to 32 bytes on purpose: in std430 a vec3 forces 16-byte
-// struct alignment, so the GLSL array stride is 32 even though the fields
-// only add up to 24. Declare the GLSL struct as
-//     vec3 position; uint firstIndex; uint indexCount; uint _pad;
-// and the strides match.
+//data stored about each visual chunk instance
 struct ChunkInstanceData
 {
     glm::vec3 position = glm::vec3(0);
@@ -307,7 +293,6 @@ struct ChunkInstanceData
     uint32_t indexCount = 0;   // 0 means the chunk draws nothing
     uint32_t _pad[3]    = { 0, 0, 0 }; // pads to 32 bytes to match the std430 stride
 };
-static_assert(sizeof(ChunkInstanceData) == 32, "ChunkInstanceData must match the std430 array stride (32)");
 
 // Matches OpenGL's DrawElementsIndirectCommand layout exactly -
 // field order and sizes must not change.

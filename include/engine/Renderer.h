@@ -30,6 +30,7 @@ class Renderer
         void Shutdown();
 
         void SetCamera(Camera* camera) { m_camera = camera; }
+        void Resize(int w, int h);          // call at startup and from the window resize callback
 
 
         bool         AddInstance(VisualInstance& instance);
@@ -57,6 +58,7 @@ class Renderer
         void DrawStatic();          // bind static pipeline, issue multidraw indirect
         void DrawAnimated();        // bind animated pipeline, issue multidraw indirect
         void DrawChunks();          // bind the chunk pipeline, issue multidraw indirect
+        void DrawPostProcess();     // post processiong render pass
 
         void UploadCameraMatrix(Shader& shader);
 
@@ -127,6 +129,23 @@ class Renderer
         std::unique_ptr<Shader> m_skyShader;
         std::unique_ptr<VAO>    m_skyVAO;       // empty VAO: core profile needs one even with no attributes
         float m_timeOfDay = 0.25f;              // 0 = sunrise, 0.25 = noon, 0.5 = sunset, 0.75 = midnight
+
+        // ---------------- SSAO ----------------
+        void CreateTargets(int w, int h);
+        void DestroyTargets();
+        void InitSSAO();
+
+        GLuint m_sceneFBO   = 0, m_sceneColor = 0, m_sceneDepth = 0;
+        GLuint m_ssaoFBO    = 0, m_ssaoTex    = 0;
+        int    m_width = 0, m_height = 0;
+
+        std::unique_ptr<Shader> m_ssaoShader;
+        std::unique_ptr<Shader> m_compositeShader;
+        std::unique_ptr<SSBO> m_kernelSSBO;
+
+        float m_aoRadius   = 0.5f;   // world units (blocks)
+        float m_aoBias     = 0.03f;
+        float m_aoStrength = 0.9f;
 };
 
 
