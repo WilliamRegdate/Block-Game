@@ -1,9 +1,15 @@
 #include <algorithm>
 #include <chrono>
 #include <cmath>
+#include <random>
 
 #include "Renderer.h"
 #include "world/ChunkHelpers.h"
+
+// SSAO depth range. The near plane is 0.1 rather than 0.01: SSAO rebuilds world positions
+// from the depth buffer, and a 0.01 near plane leaves almost no depth precision at distance.
+static constexpr float kNear = 0.1f;
+static constexpr float kFar  = 5000.0f;
 
 Renderer::Renderer(Camera* camera)
     : m_camera(camera)
@@ -127,6 +133,14 @@ void Renderer::Init()
     m_skyShader = std::make_unique<Shader>("../resources/shaders/sky.vert", "../resources/shaders/sky.frag");
     m_skyVAO    = std::make_unique<VAO>();  
 
+    // SSAO shaders + noise texture. Needs m_skyVAO (reused as the empty VAO for fullscreen passes).
+    InitSSAO();
+
+    // A fresh GL context's viewport is the window's framebuffer size, so use it to create the
+    // offscreen targets now. Call Resize() again later if the window can change size.
+    GLint vp[4];
+    glGetIntegerv(GL_VIEWPORT, vp);
+    Resize(vp[2], vp[3]);
 }
 
 void Renderer::Shutdown()
@@ -161,6 +175,12 @@ void Renderer::Shutdown()
 
     if (m_skyVAO)    m_skyVAO->Delete();
     if (m_skyShader) m_skyShader->Delete();
+
+    // SSAO. Each of these is safe to run twice (Shutdown is called from the destructor too).
+    DestroyTargets();
+    if (m_ssaoShader)      m_ssaoShader->Delete();
+    if (m_compositeShader) m_compositeShader->Delete();
+    if (m_kernelSSBO) m_kernelSSBO->Delete();
 }
 
 // ============================================================
@@ -282,12 +302,26 @@ bool Renderer::AddChunkTexture(Texture texture, uint32_t& layer)
 
 void Renderer::Render()
 {
-    m_camera->updateMatrix(90, 0.01f, 5000.0f);
+    // No offscreen targets yet (Resize() hasn't run or got a 0-size viewport).
+    if (m_sceneFBO == 0)
+        return;
+
+    m_camera->updateMatrix(90, kNear, kFar);
     FlushDirty();// CullPass();
+
+    // Scene goes into the offscreen FBO so SSAO can read its depth.
+    glBindFramebuffer(GL_FRAMEBUFFER, m_sceneFBO);
+    glViewport(0, 0, m_width, m_height);
+    glDepthMask(GL_TRUE);
+    glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
+    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+
     DrawSky();
     DrawStatic();
     DrawAnimated();
     DrawChunks();
+
+    DrawPostProcess();   // SSAO + composite; leaves the default framebuffer bound
 }
 void Renderer::UploadCameraMatrix(Shader& shader)
 {
@@ -669,4 +703,146 @@ void Renderer::FlushDirty()
 
     BuildDrawLists();
     BuildChunkDrawList();
+}
+
+// ============================================================
+// SSAO
+// ============================================================
+
+void Renderer::InitSSAO()
+{
+    m_ssaoShader      = std::make_unique<Shader>("../resources/shaders/post.vert", "../resources/shaders/ssao.frag");
+    m_compositeShader = std::make_unique<Shader>("../resources/shaders/post.vert", "../resources/shaders/ssao_composite.frag");
+
+    // 4x4 tile of random rotation angles (0..1), R8. The sample kernel itself lives in ssao.frag.
+    std::mt19937 rng(1337);
+    std::uniform_real_distribution<float> rnd(0.0f, 1.0f);
+    unsigned char noise[16];
+    for (auto& n : noise)
+        n = static_cast<unsigned char>(rnd(rng) * 255.0f);
+
+    std::vector<glm::vec4> kernel(32);
+    std::uniform_real_distribution<float> rnd2(0.0f, 1.0f);
+    for (int i = 0; i < 32; ++i)
+    {
+        glm::vec3 s(rnd2(rng) * 2.0f - 1.0f, rnd2(rng) * 2.0f - 1.0f, rnd2(rng));
+        s = glm::normalize(s) * rnd2(rng);
+        float scale = float(i) / 32.0f;
+        scale = 0.1f + 0.9f * scale * scale;      // lerp(0.1, 1.0, scale^2)
+        kernel[i] = glm::vec4(s * scale, 0.0f);
+    }
+    m_kernelSSBO = std::make_unique<SSBO>(kernel.size() * sizeof(glm::vec4));
+    m_kernelSSBO->Upload(0, kernel.data(), kernel.size() * sizeof(glm::vec4));
+}
+
+void Renderer::Resize(int w, int h)
+{
+    if (w <= 0 || h <= 0 || (w == m_width && h == m_height))
+        return;
+    CreateTargets(w, h);
+}
+
+void Renderer::DestroyTargets()
+{
+    if (m_sceneFBO)   glDeleteFramebuffers(1, &m_sceneFBO);
+    if (m_ssaoFBO)    glDeleteFramebuffers(1, &m_ssaoFBO);
+    if (m_sceneColor) glDeleteTextures(1, &m_sceneColor);
+    if (m_sceneDepth) glDeleteTextures(1, &m_sceneDepth);
+    if (m_ssaoTex)    glDeleteTextures(1, &m_ssaoTex);
+    m_sceneFBO = m_ssaoFBO = 0;
+    m_sceneColor = m_sceneDepth = m_ssaoTex = 0;
+}
+
+void Renderer::CreateTargets(int w, int h)
+{
+    DestroyTargets();
+    m_width  = w;
+    m_height = h;
+
+    auto makeTex = [&](GLuint& tex, GLint internal, GLenum fmt, GLenum type)
+    {
+        glGenTextures(1, &tex);
+        glBindTexture(GL_TEXTURE_2D, tex);
+        glTexImage2D(GL_TEXTURE_2D, 0, internal, w, h, 0, fmt, type, nullptr);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+    };
+
+    // Scene: color + depth texture (the depth texture is what SSAO reads)
+    makeTex(m_sceneColor, GL_RGBA8, GL_RGBA, GL_UNSIGNED_BYTE);
+    makeTex(m_sceneDepth, GL_DEPTH_COMPONENT32F, GL_DEPTH_COMPONENT, GL_FLOAT);
+    glGenFramebuffers(1, &m_sceneFBO);
+    glBindFramebuffer(GL_FRAMEBUFFER, m_sceneFBO);
+    glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, m_sceneColor, 0);
+    glFramebufferTexture2D(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT,  GL_TEXTURE_2D, m_sceneDepth, 0);
+
+    // Raw SSAO output, single channel
+    makeTex(m_ssaoTex, GL_R8, GL_RED, GL_UNSIGNED_BYTE);
+    glGenFramebuffers(1, &m_ssaoFBO);
+    glBindFramebuffer(GL_FRAMEBUFFER, m_ssaoFBO);
+    glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, m_ssaoTex, 0);
+
+    glBindFramebuffer(GL_FRAMEBUFFER, 0);
+}
+
+void Renderer::DrawPostProcess()
+{
+    if (!m_ssaoShader || !m_compositeShader || !m_skyVAO || !m_camera || m_sceneFBO == 0)
+        return;
+
+    const GLboolean depthWasOn = glIsEnabled(GL_DEPTH_TEST);
+    const GLboolean cullWasOn  = glIsEnabled(GL_CULL_FACE);
+    const GLboolean blendWasOn = glIsEnabled(GL_BLEND);
+    glDisable(GL_DEPTH_TEST);
+    glDisable(GL_CULL_FACE);
+    glDisable(GL_BLEND);
+
+    m_skyVAO->Bind();   // empty VAO; post.vert builds the fullscreen triangle from gl_VertexID
+
+    // --- SSAO ---
+    glBindFramebuffer(GL_FRAMEBUFFER, m_ssaoFBO);
+    glViewport(0, 0, m_width, m_height);
+    
+
+    m_ssaoShader->Activate();
+    m_ssaoShader->SetMat4("uViewProj",    m_camera->cameraMatrix);
+    m_ssaoShader->SetMat4("uInvViewProj", glm::inverse(m_camera->cameraMatrix));
+    m_ssaoShader->SetVec3("uCameraPos",   m_camera->position);
+    m_ssaoShader->SetFloat("uNear",       kNear);
+    m_ssaoShader->SetFloat("uFar",        kFar);
+    m_ssaoShader->SetFloat("uRadius",     m_aoRadius);
+    m_ssaoShader->SetFloat("uBias",       m_aoBias);
+    m_ssaoShader->SetFloat("uFadeStart",  60.0f);
+    m_ssaoShader->SetFloat("uFadeEnd",    480.0f);
+    m_kernelSSBO->BindBase(4);
+
+    glActiveTexture(GL_TEXTURE0); glBindTexture(GL_TEXTURE_2D, m_sceneDepth);
+    glDrawArrays(GL_TRIANGLES, 0, 3);
+
+    // --- blur + composite onto the screen ---
+    glBindFramebuffer(GL_FRAMEBUFFER, 0);
+    glViewport(0, 0, m_width, m_height);
+
+    m_compositeShader->Activate();
+    m_compositeShader->SetFloat("uStrength", m_aoStrength);
+    m_compositeShader->SetFloat("uNear", kNear);
+    m_compositeShader->SetFloat("uFar",  kFar);
+
+    glActiveTexture(GL_TEXTURE0); glBindTexture(GL_TEXTURE_2D, m_sceneColor);
+    glActiveTexture(GL_TEXTURE1); glBindTexture(GL_TEXTURE_2D, m_ssaoTex);
+    glActiveTexture(GL_TEXTURE2); glBindTexture(GL_TEXTURE_2D, m_sceneDepth);
+    glDrawArrays(GL_TRIANGLES, 0, 3);
+
+    glActiveTexture(GL_TEXTURE0); glBindTexture(GL_TEXTURE_2D, m_sceneColor);
+    glActiveTexture(GL_TEXTURE1); glBindTexture(GL_TEXTURE_2D, m_ssaoTex);
+    glDrawArrays(GL_TRIANGLES, 0, 3);
+
+    m_skyVAO->Unbind();
+    glActiveTexture(GL_TEXTURE0);
+
+    if (depthWasOn) glEnable(GL_DEPTH_TEST);
+    if (cullWasOn)  glEnable(GL_CULL_FACE);
+    if (blendWasOn) glEnable(GL_BLEND);
 }
