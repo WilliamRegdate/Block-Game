@@ -31,6 +31,7 @@ add_executable(MyProject
     src/WorldManager.cpp
     src/BlockLoader.cpp
     src/Entity.cpp
+    src/Atlas.cpp
 
     src/editor/EntityEditor.cpp
     src/editor/ResourceEditor.cpp

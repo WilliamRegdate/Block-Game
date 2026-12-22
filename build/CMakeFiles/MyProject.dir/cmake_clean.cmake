@@ -17,6 +17,8 @@ file(REMOVE_RECURSE
   "CMakeFiles/MyProject.dir/src/Animation.cpp.obj.d"
   "CMakeFiles/MyProject.dir/src/AnimationPlayer.cpp.obj"
   "CMakeFiles/MyProject.dir/src/AnimationPlayer.cpp.obj.d"
+  "CMakeFiles/MyProject.dir/src/Atlas.cpp.obj"
+  "CMakeFiles/MyProject.dir/src/Atlas.cpp.obj.d"
   "CMakeFiles/MyProject.dir/src/BlockLoader.cpp.obj"
   "CMakeFiles/MyProject.dir/src/BlockLoader.cpp.obj.d"
   "CMakeFiles/MyProject.dir/src/Camera.cpp.obj"

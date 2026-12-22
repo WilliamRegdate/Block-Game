@@ -521,4 +521,5 @@ CMakeFiles/MyProject.dir/src/tests/multiChunkTest.cpp.obj: \
  C:/msys64/mingw64/include/c++/14.1.0/bits/fstream.tcc \
  D:/apps/GitHub/Block-Game/include/engine/Collision.h \
  D:/apps/GitHub/Block-Game/include/engine/AABB.h \
- D:/apps/GitHub/Block-Game/include/engine/world/WorldManager.h
+ D:/apps/GitHub/Block-Game/include/engine/world/WorldManager.h \
+ D:/apps/GitHub/Block-Game/include/engine/Atlas.h

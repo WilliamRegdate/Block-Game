@@ -133,6 +133,12 @@
 },
 {
   "directory": "D:/apps/GitHub/Block-Game/build",
+  "command": "C:\\msys64\\mingw64\\bin\\g++.exe  @CMakeFiles/MyProject.dir/includes_CXX.rsp -g -std=gnu++17 -o CMakeFiles\\MyProject.dir\\src\\Atlas.cpp.obj -c D:\\apps\\GitHub\\Block-Game\\src\\Atlas.cpp",
+  "file": "D:/apps/GitHub/Block-Game/src/Atlas.cpp",
+  "output": "CMakeFiles/MyProject.dir/src/Atlas.cpp.obj"
+},
+{
+  "directory": "D:/apps/GitHub/Block-Game/build",
   "command": "C:\\msys64\\mingw64\\bin\\g++.exe  @CMakeFiles/MyProject.dir/includes_CXX.rsp -g -std=gnu++17 -o CMakeFiles\\MyProject.dir\\src\\editor\\EntityEditor.cpp.obj -c D:\\apps\\GitHub\\Block-Game\\src\\editor\\EntityEditor.cpp",
   "file": "D:/apps/GitHub/Block-Game/src/editor/EntityEditor.cpp",
   "output": "CMakeFiles/MyProject.dir/src/editor/EntityEditor.cpp.obj"

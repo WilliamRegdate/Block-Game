@@ -6,8 +6,6 @@
 #include "Renderer.h"
 #include "world/ChunkHelpers.h"
 
-// SSAO depth range. The near plane is 0.1 rather than 0.01: SSAO rebuilds world positions
-// from the depth buffer, and a 0.01 near plane leaves almost no depth precision at distance.
 static constexpr float kNear = 0.1f;
 static constexpr float kFar  = 5000.0f;
 

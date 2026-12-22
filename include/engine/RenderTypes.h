@@ -231,7 +231,7 @@ constexpr uint32_t MATERIAL_HAS_ORM    = 1u << 2;
 
 struct MaterialDescriptor
 {
-    uint32_t  albedoTexIndex = 0; // layer in the Atlas map buffer - meaningless unless flags says it's present
+    uint32_t  albedoTexIndex = 0; //index in the atlas entry
     uint32_t  normalTexIndex = 0;
     uint32_t  ormTexIndex    = 0;
     uint32_t  flags          = 0; // MATERIAL_HAS_* bits - which maps are actually present

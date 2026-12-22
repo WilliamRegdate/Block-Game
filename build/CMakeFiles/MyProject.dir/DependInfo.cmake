@@ -18,6 +18,7 @@ set(CMAKE_DEPENDS_DEPENDENCY_FILES
   "D:/apps/GitHub/Block-Game/src/Allocator.cpp" "CMakeFiles/MyProject.dir/src/Allocator.cpp.obj" "gcc" "CMakeFiles/MyProject.dir/src/Allocator.cpp.obj.d"
   "D:/apps/GitHub/Block-Game/src/Animation.cpp" "CMakeFiles/MyProject.dir/src/Animation.cpp.obj" "gcc" "CMakeFiles/MyProject.dir/src/Animation.cpp.obj.d"
   "D:/apps/GitHub/Block-Game/src/AnimationPlayer.cpp" "CMakeFiles/MyProject.dir/src/AnimationPlayer.cpp.obj" "gcc" "CMakeFiles/MyProject.dir/src/AnimationPlayer.cpp.obj.d"
+  "D:/apps/GitHub/Block-Game/src/Atlas.cpp" "CMakeFiles/MyProject.dir/src/Atlas.cpp.obj" "gcc" "CMakeFiles/MyProject.dir/src/Atlas.cpp.obj.d"
   "D:/apps/GitHub/Block-Game/src/BlockLoader.cpp" "CMakeFiles/MyProject.dir/src/BlockLoader.cpp.obj" "gcc" "CMakeFiles/MyProject.dir/src/BlockLoader.cpp.obj.d"
   "D:/apps/GitHub/Block-Game/src/Camera.cpp" "CMakeFiles/MyProject.dir/src/Camera.cpp.obj" "gcc" "CMakeFiles/MyProject.dir/src/Camera.cpp.obj.d"
   "D:/apps/GitHub/Block-Game/src/Chunk.cpp" "CMakeFiles/MyProject.dir/src/Chunk.cpp.obj" "gcc" "CMakeFiles/MyProject.dir/src/Chunk.cpp.obj.d"

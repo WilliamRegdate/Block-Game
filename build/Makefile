@@ -344,6 +344,30 @@ src/AnimationPlayer.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\MyProject.dir\build.make CMakeFiles/MyProject.dir/src/AnimationPlayer.cpp.s
 .PHONY : src/AnimationPlayer.cpp.s
 
+src/Atlas.obj: src/Atlas.cpp.obj
+.PHONY : src/Atlas.obj
+
+# target to build an object file
+src/Atlas.cpp.obj:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\MyProject.dir\build.make CMakeFiles/MyProject.dir/src/Atlas.cpp.obj
+.PHONY : src/Atlas.cpp.obj
+
+src/Atlas.i: src/Atlas.cpp.i
+.PHONY : src/Atlas.i
+
+# target to preprocess a source file
+src/Atlas.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\MyProject.dir\build.make CMakeFiles/MyProject.dir/src/Atlas.cpp.i
+.PHONY : src/Atlas.cpp.i
+
+src/Atlas.s: src/Atlas.cpp.s
+.PHONY : src/Atlas.s
+
+# target to generate assembly for a file
+src/Atlas.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\MyProject.dir\build.make CMakeFiles/MyProject.dir/src/Atlas.cpp.s
+.PHONY : src/Atlas.cpp.s
+
 src/BlockLoader.obj: src/BlockLoader.cpp.obj
 .PHONY : src/BlockLoader.obj
 
@@ -980,6 +1004,9 @@ help:
 	@echo ... src/AnimationPlayer.obj
 	@echo ... src/AnimationPlayer.i
 	@echo ... src/AnimationPlayer.s
+	@echo ... src/Atlas.obj
+	@echo ... src/Atlas.i
+	@echo ... src/Atlas.s
 	@echo ... src/BlockLoader.obj
 	@echo ... src/BlockLoader.i
 	@echo ... src/BlockLoader.s

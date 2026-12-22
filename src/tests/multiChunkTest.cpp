@@ -19,9 +19,18 @@
 const unsigned int width  = 1920;
 const unsigned int height = 1080;
 
+#include "Atlas.h"
 
 int main()
 {
+
+    /*
+    TEST CODE CAN BE REMOVED LATER
+    */
+    AtlasLibrary lib;
+    lib.BuildAtlas("../resources/textures","../resources/atlas", 2048);
+    /*
+    */
     glfwInit();
     glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 4);
     glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
