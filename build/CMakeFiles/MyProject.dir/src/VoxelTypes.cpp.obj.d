@@ -235,4 +235,5 @@ CMakeFiles/MyProject.dir/src/VoxelTypes.cpp.obj: \
  D:/apps/GitHub/Block-Game/include/glm/detail/func_integer.inl \
  D:/apps/GitHub/Block-Game/include/engine/RenderTypes.h \
  D:/apps/GitHub/Block-Game/include/glad/glad.h \
- D:/apps/GitHub/Block-Game/include/KHR/khrplatform.h
+ D:/apps/GitHub/Block-Game/include/KHR/khrplatform.h \
+ D:/apps/GitHub/Block-Game/include/engine/AtlasData.h

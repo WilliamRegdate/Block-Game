@@ -244,16 +244,16 @@ CMakeFiles/MyProject.dir/src/Entity.cpp.obj: \
  D:/apps/GitHub/Block-Game/include/glm/detail/setup.hpp \
  D:/apps/GitHub/Block-Game/include/glm/gtc/epsilon.inl \
  D:/apps/GitHub/Block-Game/include/engine/Mesh.h \
- D:/apps/GitHub/Block-Game/include/engine/Material.h \
- D:/apps/GitHub/Block-Game/include/engine/Texture.h \
- D:/apps/GitHub/Block-Game/include/glad/glad.h \
- D:/apps/GitHub/Block-Game/include/KHR/khrplatform.h \
- D:/apps/GitHub/Block-Game/include/stb/stb_image.h \
- C:/msys64/mingw64/include/stdio.h \
- C:/msys64/mingw64/include/corecrt_stdio_config.h \
- C:/msys64/mingw64/include/_mingw_off_t.h \
- C:/msys64/mingw64/include/swprintf.inl \
- C:/msys64/mingw64/include/sec_api/stdio_s.h \
+ D:/apps/GitHub/Block-Game/include/engine/Skeleton.h \
+ D:/apps/GitHub/Block-Game/include/glm/gtx/quaternion.hpp \
+ D:/apps/GitHub/Block-Game/include/glm/ext/quaternion_exponential.hpp \
+ D:/apps/GitHub/Block-Game/include/glm/ext/quaternion_exponential.inl \
+ D:/apps/GitHub/Block-Game/include/glm/gtx/norm.hpp \
+ D:/apps/GitHub/Block-Game/include/glm/gtx/component_wise.hpp \
+ D:/apps/GitHub/Block-Game/include/glm/detail/setup.hpp \
+ D:/apps/GitHub/Block-Game/include/glm/gtx/component_wise.inl \
+ D:/apps/GitHub/Block-Game/include/glm/gtx/norm.inl \
+ D:/apps/GitHub/Block-Game/include/glm/gtx/quaternion.inl \
  C:/msys64/mingw64/include/c++/14.1.0/string \
  C:/msys64/mingw64/include/c++/14.1.0/bits/stringfwd.h \
  C:/msys64/mingw64/include/c++/14.1.0/bits/memoryfwd.h \
@@ -261,7 +261,10 @@ CMakeFiles/MyProject.dir/src/Entity.cpp.obj: \
  C:/msys64/mingw64/include/c++/14.1.0/bits/postypes.h \
  C:/msys64/mingw64/include/c++/14.1.0/cwchar \
  C:/msys64/mingw64/include/wchar.h \
+ C:/msys64/mingw64/include/corecrt_stdio_config.h \
+ C:/msys64/mingw64/include/_mingw_off_t.h \
  C:/msys64/mingw64/include/_mingw_stat64.h \
+ C:/msys64/mingw64/include/swprintf.inl \
  C:/msys64/mingw64/include/sec_api/wchar_s.h \
  C:/msys64/mingw64/include/c++/14.1.0/bits/allocator.h \
  C:/msys64/mingw64/include/c++/14.1.0/x86_64-w64-mingw32/bits/c++allocator.h \
@@ -271,7 +274,8 @@ CMakeFiles/MyProject.dir/src/Entity.cpp.obj: \
  C:/msys64/mingw64/include/c++/14.1.0/bits/localefwd.h \
  C:/msys64/mingw64/include/c++/14.1.0/x86_64-w64-mingw32/bits/c++locale.h \
  C:/msys64/mingw64/include/c++/14.1.0/clocale \
- C:/msys64/mingw64/include/locale.h \
+ C:/msys64/mingw64/include/locale.h C:/msys64/mingw64/include/stdio.h \
+ C:/msys64/mingw64/include/sec_api/stdio_s.h \
  C:/msys64/mingw64/include/c++/14.1.0/iosfwd \
  C:/msys64/mingw64/include/c++/14.1.0/cctype \
  C:/msys64/mingw64/include/ctype.h \
@@ -300,23 +304,6 @@ CMakeFiles/MyProject.dir/src/Entity.cpp.obj: \
  C:/msys64/mingw64/include/c++/14.1.0/bits/uses_allocator.h \
  C:/msys64/mingw64/include/c++/14.1.0/bits/uses_allocator_args.h \
  C:/msys64/mingw64/include/c++/14.1.0/tuple \
- C:/msys64/mingw64/include/c++/14.1.0/optional \
- C:/msys64/mingw64/include/c++/14.1.0/exception \
- C:/msys64/mingw64/include/c++/14.1.0/bits/exception_ptr.h \
- C:/msys64/mingw64/include/c++/14.1.0/bits/cxxabi_init_exception.h \
- C:/msys64/mingw64/include/c++/14.1.0/typeinfo \
- C:/msys64/mingw64/include/c++/14.1.0/bits/nested_exception.h \
- C:/msys64/mingw64/include/c++/14.1.0/bits/enable_special_members.h \
- D:/apps/GitHub/Block-Game/include/engine/Skeleton.h \
- D:/apps/GitHub/Block-Game/include/glm/gtx/quaternion.hpp \
- D:/apps/GitHub/Block-Game/include/glm/ext/quaternion_exponential.hpp \
- D:/apps/GitHub/Block-Game/include/glm/ext/quaternion_exponential.inl \
- D:/apps/GitHub/Block-Game/include/glm/gtx/norm.hpp \
- D:/apps/GitHub/Block-Game/include/glm/gtx/component_wise.hpp \
- D:/apps/GitHub/Block-Game/include/glm/detail/setup.hpp \
- D:/apps/GitHub/Block-Game/include/glm/gtx/component_wise.inl \
- D:/apps/GitHub/Block-Game/include/glm/gtx/norm.inl \
- D:/apps/GitHub/Block-Game/include/glm/gtx/quaternion.inl \
  C:/msys64/mingw64/include/c++/14.1.0/vector \
  C:/msys64/mingw64/include/c++/14.1.0/bits/stl_uninitialized.h \
  C:/msys64/mingw64/include/c++/14.1.0/bits/stl_vector.h \
@@ -324,8 +311,11 @@ CMakeFiles/MyProject.dir/src/Entity.cpp.obj: \
  C:/msys64/mingw64/include/c++/14.1.0/bits/vector.tcc \
  D:/apps/GitHub/Block-Game/include/engine/Animation.h \
  D:/apps/GitHub/Block-Game/include/engine/RenderTypes.h \
+ D:/apps/GitHub/Block-Game/include/glad/glad.h \
+ D:/apps/GitHub/Block-Game/include/KHR/khrplatform.h \
  C:/msys64/mingw64/include/c++/14.1.0/array \
  C:/msys64/mingw64/include/c++/14.1.0/compare \
+ D:/apps/GitHub/Block-Game/include/engine/AtlasData.h \
  C:/msys64/mingw64/include/c++/14.1.0/list \
  C:/msys64/mingw64/include/c++/14.1.0/bits/stl_list.h \
  C:/msys64/mingw64/include/c++/14.1.0/bits/allocated_ptr.h \
@@ -336,5 +326,6 @@ CMakeFiles/MyProject.dir/src/Entity.cpp.obj: \
  C:/msys64/mingw64/include/c++/14.1.0/bits/unordered_map.h \
  C:/msys64/mingw64/include/c++/14.1.0/bits/hashtable.h \
  C:/msys64/mingw64/include/c++/14.1.0/bits/hashtable_policy.h \
+ C:/msys64/mingw64/include/c++/14.1.0/bits/enable_special_members.h \
  C:/msys64/mingw64/include/c++/14.1.0/bits/node_handle.h \
  C:/msys64/mingw64/include/c++/14.1.0/bits/erase_if.h

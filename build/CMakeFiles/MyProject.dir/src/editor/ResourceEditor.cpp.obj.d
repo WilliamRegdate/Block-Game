@@ -104,12 +104,18 @@ CMakeFiles/MyProject.dir/src/editor/ResourceEditor.cpp.obj: \
  C:/msys64/mingw64/include/c++/14.1.0/bits/stl_bvector.h \
  C:/msys64/mingw64/include/c++/14.1.0/bits/vector.tcc \
  D:/apps/GitHub/Block-Game/include/engine/ResourceController.h \
+ C:/msys64/mingw64/include/c++/14.1.0/optional \
+ C:/msys64/mingw64/include/c++/14.1.0/exception \
+ C:/msys64/mingw64/include/c++/14.1.0/bits/exception_ptr.h \
+ C:/msys64/mingw64/include/c++/14.1.0/bits/cxxabi_init_exception.h \
+ C:/msys64/mingw64/include/c++/14.1.0/typeinfo \
+ C:/msys64/mingw64/include/c++/14.1.0/bits/nested_exception.h \
+ C:/msys64/mingw64/include/c++/14.1.0/bits/enable_special_members.h \
  C:/msys64/mingw64/include/c++/14.1.0/unordered_map \
  C:/msys64/mingw64/include/c++/14.1.0/bits/unordered_map.h \
  C:/msys64/mingw64/include/c++/14.1.0/bits/hashtable.h \
  C:/msys64/mingw64/include/c++/14.1.0/bits/hashtable_policy.h \
  C:/msys64/mingw64/include/c++/14.1.0/ext/aligned_buffer.h \
- C:/msys64/mingw64/include/c++/14.1.0/bits/enable_special_members.h \
  C:/msys64/mingw64/include/c++/14.1.0/bits/node_handle.h \
  C:/msys64/mingw64/include/c++/14.1.0/bits/erase_if.h \
  D:/apps/GitHub/Block-Game/include/engine/Entity.h \
@@ -310,17 +316,6 @@ CMakeFiles/MyProject.dir/src/editor/ResourceEditor.cpp.obj: \
  D:/apps/GitHub/Block-Game/include/glm/detail/setup.hpp \
  D:/apps/GitHub/Block-Game/include/glm/gtc/epsilon.inl \
  D:/apps/GitHub/Block-Game/include/engine/Mesh.h \
- D:/apps/GitHub/Block-Game/include/engine/Material.h \
- D:/apps/GitHub/Block-Game/include/engine/Texture.h \
- D:/apps/GitHub/Block-Game/include/glad/glad.h \
- D:/apps/GitHub/Block-Game/include/KHR/khrplatform.h \
- D:/apps/GitHub/Block-Game/include/stb/stb_image.h \
- C:/msys64/mingw64/include/c++/14.1.0/optional \
- C:/msys64/mingw64/include/c++/14.1.0/exception \
- C:/msys64/mingw64/include/c++/14.1.0/bits/exception_ptr.h \
- C:/msys64/mingw64/include/c++/14.1.0/bits/cxxabi_init_exception.h \
- C:/msys64/mingw64/include/c++/14.1.0/typeinfo \
- C:/msys64/mingw64/include/c++/14.1.0/bits/nested_exception.h \
  D:/apps/GitHub/Block-Game/include/engine/Skeleton.h \
  D:/apps/GitHub/Block-Game/include/glm/gtx/quaternion.hpp \
  D:/apps/GitHub/Block-Game/include/glm/ext/quaternion_exponential.hpp \
@@ -333,8 +328,11 @@ CMakeFiles/MyProject.dir/src/editor/ResourceEditor.cpp.obj: \
  D:/apps/GitHub/Block-Game/include/glm/gtx/quaternion.inl \
  D:/apps/GitHub/Block-Game/include/engine/Animation.h \
  D:/apps/GitHub/Block-Game/include/engine/RenderTypes.h \
+ D:/apps/GitHub/Block-Game/include/glad/glad.h \
+ D:/apps/GitHub/Block-Game/include/KHR/khrplatform.h \
  C:/msys64/mingw64/include/c++/14.1.0/array \
  C:/msys64/mingw64/include/c++/14.1.0/compare \
+ D:/apps/GitHub/Block-Game/include/engine/AtlasData.h \
  C:/msys64/mingw64/include/c++/14.1.0/list \
  C:/msys64/mingw64/include/c++/14.1.0/bits/stl_list.h \
  C:/msys64/mingw64/include/c++/14.1.0/bits/allocated_ptr.h \
@@ -483,6 +481,7 @@ CMakeFiles/MyProject.dir/src/editor/ResourceEditor.cpp.obj: \
  D:/apps/GitHub/Block-Game/include/glm/gtx/vector_angle.inl \
  D:/apps/GitHub/Block-Game/include/engine/world/ChunkMeshes.h \
  D:/apps/GitHub/Block-Game/include/engine/RenderTypes.h \
+ D:/apps/GitHub/Block-Game/include/engine/Atlas.h \
  C:/msys64/mingw64/include/c++/14.1.0/fstream \
  C:/msys64/mingw64/include/c++/14.1.0/x86_64-w64-mingw32/bits/basic_file.h \
  C:/msys64/mingw64/include/c++/14.1.0/x86_64-w64-mingw32/bits/c++io.h \

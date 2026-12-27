@@ -18,7 +18,7 @@ class Material
         // not every material has all three.
         std::optional<Texture> albedo;
         std::optional<Texture> normal;
-        std::optional<Texture> orm;
+        std::optional<Texture> emissive;
 };
 
 #endif

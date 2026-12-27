@@ -1,38 +1,49 @@
 #include "world/BlockLoader.h"
 
-#include <fstream>
 #include <iostream>
+#include <utility>
 
-#include "utils/FileHelpers.h" 
+#include "ResourceJson.h"
 
-BlockBlueprint BlockLoader::Load(const char *filePath, std::vector<std::string>& textures)
+using json = nlohmann::json;
+using ResourceJson::ReadJsonFile;
+using ResourceJson::StringField;
+
+bool BlockLoader::Load(const std::string& filePath, BlockBlueprint& block, std::vector<std::string>& textures)
 {
-    BlockBlueprint block;
-    if (!fh::fileExists(filePath))
+    json root;
+    if (!ReadJsonFile(filePath, root) || !root.is_object())
     {
-        std::cerr << "Materials file not found: " << filePath << std::endl;
-        return BlockBlueprint();
+        std::cerr << "Block file missing or invalid: " << filePath << std::endl;
+        return false;
     }
 
-    json JSON = json::parse(fh::get_file_contents(filePath));
-
-    if (!JSON.contains("id"))
+    if (!root.contains("id") || !root["id"].is_number_unsigned())
     {
-        std::cerr << "block file has no \"id\": " << filePath << std::endl;
-        return BlockBlueprint();
+        std::cerr << "Block file has no \"id\": " << filePath << std::endl;
+        return false;
     }
+    block.id   = root["id"].get<uint32_t>();
+    block.name = StringField(root, "name");
 
-    block.id = JSON["id"];
-    block.name = JSON["name"];
-    textures.reserve(JSON["textureIDs"].size());
-    for (const auto& entry : JSON["textureIDs"])
-        textures.push_back(entry);
-    block.tex_x_plus = JSON["x_plus"];
-    block.tex_x_minus = JSON["x_minus"];
-    block.tex_y_plus = JSON["y_plus"];
-    block.tex_y_minus = JSON["y_minus"];
-    block.tex_z_plus = JSON["z_plus"];
-    block.tex_z_minus = JSON["z_minus"];
+    textures.clear();
+    if (root.contains("textureIDs") && root["textureIDs"].is_array())
+        for (const auto& entry : root["textureIDs"])
+            textures.push_back(entry.is_string() ? entry.get<std::string>() : std::string());
 
-    return block;
+    const std::pair<const char*, uint32_t*> faces[] = {
+        { "x_plus", &block.mat_x_plus }, { "x_minus", &block.mat_x_minus },
+        { "y_plus", &block.mat_y_plus }, { "y_minus", &block.mat_y_minus },
+        { "z_plus", &block.mat_z_plus }, { "z_minus", &block.mat_z_minus },
+    };
+    for (const auto& [key, index] : faces)
+    {
+        if (!root.contains(key) || !root[key].is_number_unsigned() || root[key].get<uint32_t>() >= textures.size())
+        {
+            std::cerr << "Block file has a bad \"" << key << "\": " << filePath << std::endl;
+            return false;
+        }
+        *index = root[key].get<uint32_t>();
+    }
+    return true;
 }

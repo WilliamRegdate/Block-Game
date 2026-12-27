@@ -3,6 +3,7 @@
 
 #include "Transform.h"
 #include "Mesh.h"
+#include "RenderTypes.h"
 #include "AnimationPlayer.h"
 
 class VisualInstance
@@ -11,7 +12,7 @@ class VisualInstance
         uint32_t ID;
         Transform* transform = nullptr;
         Mesh* mesh = nullptr;
-        Material* material = nullptr;
+        MaterialHandle material = MISSING_MATERIAL;
         AnimationPlayer animationPlayer;
 };
 

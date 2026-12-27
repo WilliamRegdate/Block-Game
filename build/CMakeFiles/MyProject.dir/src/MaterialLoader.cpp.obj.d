@@ -98,37 +98,14 @@ CMakeFiles/MyProject.dir/src/MaterialLoader.cpp.obj: \
  C:/msys64/mingw64/include/c++/14.1.0/bits/uses_allocator.h \
  C:/msys64/mingw64/include/c++/14.1.0/bits/uses_allocator_args.h \
  C:/msys64/mingw64/include/c++/14.1.0/tuple \
- C:/msys64/mingw64/include/c++/14.1.0/vector \
- C:/msys64/mingw64/include/c++/14.1.0/bits/stl_uninitialized.h \
- C:/msys64/mingw64/include/c++/14.1.0/bits/stl_vector.h \
- C:/msys64/mingw64/include/c++/14.1.0/bits/stl_bvector.h \
- C:/msys64/mingw64/include/c++/14.1.0/bits/vector.tcc \
- D:/apps/GitHub/Block-Game/include/json/json.h \
- C:/msys64/mingw64/include/c++/14.1.0/algorithm \
- C:/msys64/mingw64/include/c++/14.1.0/bits/stl_algo.h \
- C:/msys64/mingw64/include/c++/14.1.0/bits/algorithmfwd.h \
- C:/msys64/mingw64/include/c++/14.1.0/bits/stl_heap.h \
- C:/msys64/mingw64/include/c++/14.1.0/bits/uniform_int_dist.h \
- C:/msys64/mingw64/include/c++/14.1.0/bits/stl_tempbuf.h \
- C:/msys64/mingw64/include/c++/14.1.0/pstl/glue_algorithm_defs.h \
- C:/msys64/mingw64/include/c++/14.1.0/pstl/execution_defs.h \
- C:/msys64/mingw64/include/c++/14.1.0/functional \
- C:/msys64/mingw64/include/c++/14.1.0/bits/std_function.h \
+ C:/msys64/mingw64/include/c++/14.1.0/iostream \
+ C:/msys64/mingw64/include/c++/14.1.0/ostream \
+ C:/msys64/mingw64/include/c++/14.1.0/ios \
+ C:/msys64/mingw64/include/c++/14.1.0/exception \
+ C:/msys64/mingw64/include/c++/14.1.0/bits/exception_ptr.h \
+ C:/msys64/mingw64/include/c++/14.1.0/bits/cxxabi_init_exception.h \
  C:/msys64/mingw64/include/c++/14.1.0/typeinfo \
- C:/msys64/mingw64/include/c++/14.1.0/unordered_map \
- C:/msys64/mingw64/include/c++/14.1.0/bits/unordered_map.h \
- C:/msys64/mingw64/include/c++/14.1.0/bits/hashtable.h \
- C:/msys64/mingw64/include/c++/14.1.0/bits/hashtable_policy.h \
- C:/msys64/mingw64/include/c++/14.1.0/ext/aligned_buffer.h \
- C:/msys64/mingw64/include/c++/14.1.0/bits/enable_special_members.h \
- C:/msys64/mingw64/include/c++/14.1.0/bits/node_handle.h \
- C:/msys64/mingw64/include/c++/14.1.0/bits/erase_if.h \
- C:/msys64/mingw64/include/c++/14.1.0/array \
- C:/msys64/mingw64/include/c++/14.1.0/compare \
- C:/msys64/mingw64/include/c++/14.1.0/iterator \
- C:/msys64/mingw64/include/c++/14.1.0/bits/stream_iterator.h \
- C:/msys64/mingw64/include/c++/14.1.0/bits/streambuf_iterator.h \
- C:/msys64/mingw64/include/c++/14.1.0/streambuf \
+ C:/msys64/mingw64/include/c++/14.1.0/bits/nested_exception.h \
  C:/msys64/mingw64/include/c++/14.1.0/bits/ios_base.h \
  C:/msys64/mingw64/include/c++/14.1.0/ext/atomicity.h \
  C:/msys64/mingw64/include/c++/14.1.0/x86_64-w64-mingw32/bits/gthr.h \
@@ -151,11 +128,54 @@ CMakeFiles/MyProject.dir/src/MaterialLoader.cpp.obj: \
  C:/msys64/mingw64/include/c++/14.1.0/system_error \
  C:/msys64/mingw64/include/c++/14.1.0/x86_64-w64-mingw32/bits/error_constants.h \
  C:/msys64/mingw64/include/c++/14.1.0/stdexcept \
- C:/msys64/mingw64/include/c++/14.1.0/exception \
- C:/msys64/mingw64/include/c++/14.1.0/bits/exception_ptr.h \
- C:/msys64/mingw64/include/c++/14.1.0/bits/cxxabi_init_exception.h \
- C:/msys64/mingw64/include/c++/14.1.0/bits/nested_exception.h \
+ C:/msys64/mingw64/include/c++/14.1.0/streambuf \
  C:/msys64/mingw64/include/c++/14.1.0/bits/streambuf.tcc \
+ C:/msys64/mingw64/include/c++/14.1.0/bits/basic_ios.h \
+ C:/msys64/mingw64/include/c++/14.1.0/bits/locale_facets.h \
+ C:/msys64/mingw64/include/c++/14.1.0/cwctype \
+ C:/msys64/mingw64/include/wctype.h \
+ C:/msys64/mingw64/include/c++/14.1.0/x86_64-w64-mingw32/bits/ctype_base.h \
+ C:/msys64/mingw64/include/c++/14.1.0/bits/streambuf_iterator.h \
+ C:/msys64/mingw64/include/c++/14.1.0/x86_64-w64-mingw32/bits/ctype_inline.h \
+ C:/msys64/mingw64/include/c++/14.1.0/bits/locale_facets.tcc \
+ C:/msys64/mingw64/include/c++/14.1.0/bits/basic_ios.tcc \
+ C:/msys64/mingw64/include/c++/14.1.0/bits/ostream.tcc \
+ C:/msys64/mingw64/include/c++/14.1.0/istream \
+ C:/msys64/mingw64/include/c++/14.1.0/bits/istream.tcc \
+ D:/apps/GitHub/Block-Game/include/engine/ResourceJson.h \
+ C:/msys64/mingw64/include/c++/14.1.0/fstream \
+ C:/msys64/mingw64/include/c++/14.1.0/bits/codecvt.h \
+ C:/msys64/mingw64/include/c++/14.1.0/x86_64-w64-mingw32/bits/basic_file.h \
+ C:/msys64/mingw64/include/c++/14.1.0/x86_64-w64-mingw32/bits/c++io.h \
+ C:/msys64/mingw64/include/c++/14.1.0/bits/fstream.tcc \
+ D:/apps/GitHub/Block-Game/include/json/json.h \
+ C:/msys64/mingw64/include/c++/14.1.0/algorithm \
+ C:/msys64/mingw64/include/c++/14.1.0/bits/stl_algo.h \
+ C:/msys64/mingw64/include/c++/14.1.0/bits/algorithmfwd.h \
+ C:/msys64/mingw64/include/c++/14.1.0/bits/stl_heap.h \
+ C:/msys64/mingw64/include/c++/14.1.0/bits/uniform_int_dist.h \
+ C:/msys64/mingw64/include/c++/14.1.0/bits/stl_tempbuf.h \
+ C:/msys64/mingw64/include/c++/14.1.0/pstl/glue_algorithm_defs.h \
+ C:/msys64/mingw64/include/c++/14.1.0/pstl/execution_defs.h \
+ C:/msys64/mingw64/include/c++/14.1.0/functional \
+ C:/msys64/mingw64/include/c++/14.1.0/bits/std_function.h \
+ C:/msys64/mingw64/include/c++/14.1.0/unordered_map \
+ C:/msys64/mingw64/include/c++/14.1.0/bits/unordered_map.h \
+ C:/msys64/mingw64/include/c++/14.1.0/bits/hashtable.h \
+ C:/msys64/mingw64/include/c++/14.1.0/bits/hashtable_policy.h \
+ C:/msys64/mingw64/include/c++/14.1.0/ext/aligned_buffer.h \
+ C:/msys64/mingw64/include/c++/14.1.0/bits/enable_special_members.h \
+ C:/msys64/mingw64/include/c++/14.1.0/bits/node_handle.h \
+ C:/msys64/mingw64/include/c++/14.1.0/bits/erase_if.h \
+ C:/msys64/mingw64/include/c++/14.1.0/vector \
+ C:/msys64/mingw64/include/c++/14.1.0/bits/stl_uninitialized.h \
+ C:/msys64/mingw64/include/c++/14.1.0/bits/stl_vector.h \
+ C:/msys64/mingw64/include/c++/14.1.0/bits/stl_bvector.h \
+ C:/msys64/mingw64/include/c++/14.1.0/bits/vector.tcc \
+ C:/msys64/mingw64/include/c++/14.1.0/array \
+ C:/msys64/mingw64/include/c++/14.1.0/compare \
+ C:/msys64/mingw64/include/c++/14.1.0/iterator \
+ C:/msys64/mingw64/include/c++/14.1.0/bits/stream_iterator.h \
  C:/msys64/mingw64/include/c++/14.1.0/memory \
  C:/msys64/mingw64/include/c++/14.1.0/bits/stl_raw_storage_iter.h \
  C:/msys64/mingw64/include/c++/14.1.0/bits/align.h \
@@ -221,28 +241,14 @@ CMakeFiles/MyProject.dir/src/MaterialLoader.cpp.obj: \
  C:/msys64/mingw64/include/c++/14.1.0/bits/parse_numbers.h \
  C:/msys64/mingw64/include/c++/14.1.0/bits/fs_path.h \
  C:/msys64/mingw64/include/c++/14.1.0/locale \
- C:/msys64/mingw64/include/c++/14.1.0/bits/locale_facets.h \
- C:/msys64/mingw64/include/c++/14.1.0/cwctype \
- C:/msys64/mingw64/include/wctype.h \
- C:/msys64/mingw64/include/c++/14.1.0/x86_64-w64-mingw32/bits/ctype_base.h \
- C:/msys64/mingw64/include/c++/14.1.0/x86_64-w64-mingw32/bits/ctype_inline.h \
- C:/msys64/mingw64/include/c++/14.1.0/bits/locale_facets.tcc \
  C:/msys64/mingw64/include/c++/14.1.0/bits/locale_facets_nonio.h \
  C:/msys64/mingw64/include/c++/14.1.0/x86_64-w64-mingw32/bits/time_members.h \
  C:/msys64/mingw64/include/c++/14.1.0/x86_64-w64-mingw32/bits/messages_members.h \
- C:/msys64/mingw64/include/c++/14.1.0/bits/codecvt.h \
  C:/msys64/mingw64/include/c++/14.1.0/bits/locale_facets_nonio.tcc \
  C:/msys64/mingw64/include/c++/14.1.0/bits/locale_conv.h \
  C:/msys64/mingw64/include/c++/14.1.0/iomanip \
  C:/msys64/mingw64/include/c++/14.1.0/bits/quoted_string.h \
  C:/msys64/mingw64/include/c++/14.1.0/sstream \
- C:/msys64/mingw64/include/c++/14.1.0/istream \
- C:/msys64/mingw64/include/c++/14.1.0/ios \
- C:/msys64/mingw64/include/c++/14.1.0/bits/basic_ios.h \
- C:/msys64/mingw64/include/c++/14.1.0/bits/basic_ios.tcc \
- C:/msys64/mingw64/include/c++/14.1.0/ostream \
- C:/msys64/mingw64/include/c++/14.1.0/bits/ostream.tcc \
- C:/msys64/mingw64/include/c++/14.1.0/bits/istream.tcc \
  C:/msys64/mingw64/include/c++/14.1.0/bits/sstream.tcc \
  C:/msys64/mingw64/include/c++/14.1.0/codecvt \
  C:/msys64/mingw64/include/c++/14.1.0/bits/fs_dir.h \
@@ -250,16 +256,4 @@ CMakeFiles/MyProject.dir/src/MaterialLoader.cpp.obj: \
  C:/msys64/mingw64/include/c++/14.1.0/numeric \
  C:/msys64/mingw64/include/c++/14.1.0/bits/stl_numeric.h \
  C:/msys64/mingw64/include/c++/14.1.0/pstl/glue_numeric_defs.h \
- C:/msys64/mingw64/include/c++/14.1.0/any \
- D:/apps/GitHub/Block-Game/include/engine/Material.h \
- D:/apps/GitHub/Block-Game/include/engine/Texture.h \
- D:/apps/GitHub/Block-Game/include/glad/glad.h \
- D:/apps/GitHub/Block-Game/include/KHR/khrplatform.h \
- D:/apps/GitHub/Block-Game/include/stb/stb_image.h \
- C:/msys64/mingw64/include/c++/14.1.0/optional \
- C:/msys64/mingw64/include/c++/14.1.0/fstream \
- C:/msys64/mingw64/include/c++/14.1.0/x86_64-w64-mingw32/bits/basic_file.h \
- C:/msys64/mingw64/include/c++/14.1.0/x86_64-w64-mingw32/bits/c++io.h \
- C:/msys64/mingw64/include/c++/14.1.0/bits/fstream.tcc \
- C:/msys64/mingw64/include/c++/14.1.0/iostream \
- D:/apps/GitHub/Block-Game/include/engine/utils/FileHelpers.h
+ C:/msys64/mingw64/include/c++/14.1.0/any

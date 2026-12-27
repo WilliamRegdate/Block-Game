@@ -33,6 +33,11 @@ class Renderer
         void Resize(int w, int h);          // call at startup and from the window resize callback
 
 
+        // ---------------- Materials ----------------
+        bool           LoadAtlas(const AtlasData& atlas);
+        MaterialHandle RegisterMaterial(const MaterialDescriptor& material); // MISSING_MATERIAL if full
+
+        // ---------------- Entities ----------------
         bool         AddInstance(VisualInstance& instance);
         void         UpdateInstance(VisualInstance& instance);
         void         RemoveInstance(VisualInstance& instance);
@@ -42,7 +47,6 @@ class Renderer
         bool SetChunkMesh(const glm::ivec3& chunkCoord, RenderLayer layer, const ChunkMeshData& mesh);
         void RemoveChunkMesh(const glm::ivec3& chunkCoord, RenderLayer layer);
         void RemoveChunk(const glm::ivec3& chunkCoord);   // every layer
-        bool AddChunkTexture(Texture texture, uint32_t& layer); //layer of the texture is output
 
         // ---------------- Per-frame ----------------
         void Render();
@@ -65,7 +69,6 @@ class Renderer
         void BuildDrawLists();
         void BuildChunkDrawList();  // one command per chunk that has a mesh; only does work when m_chunkListDirty
 
-        bool ApplyChunkLayers(const glm::ivec3& chunkCoord, const ChunkMeshData& meshData);
         void DrawChunkRange(uint32_t first, uint32_t count);
 
     private:

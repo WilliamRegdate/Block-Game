@@ -4,6 +4,7 @@
 #include <cassert>
 #include <cstdint>
 #include <cfloat>
+#include <iostream>
 #include "AABB.h"
 
 // Everything in this block is file-local: the free-list logic has no GL
@@ -108,18 +109,15 @@ Allocator::Allocator(RenderConfig config, RenderManager* manager)
     skinnedInstanceDataSSBO(config.maxEntities * sizeof(InstanceData)),
     bonePoseSSBO(config.poseBufferCapacityBytes),
     materialDescriptorSSBO(config.maxMaterials * sizeof(MaterialDescriptor)),
-    materialTextureArray(config.materialTextureWidth, config.materialTextureHeight,
-                          static_cast<GLsizei>(config.maxMaterials) * 3, config.materialTextureFormat),
+    materialCapacity(config.maxMaterials),
+    atlasEntrySSBO(config.maxAtlasEntries * sizeof(AtlasEntry)),
+    atlasEntryCapacity(config.maxAtlasEntries),
     animationDescriptorSSBO(config.maxAnimations * sizeof(AnimationDescriptor)),
     // Chunk meshes are rewritten on every remesh, so they're dynamic, not static.
     chunkVBO(config.chunkVertexCapacityBytes, GL_DYNAMIC_DRAW),
     chunkEBO(config.chunkIndexCapacityBytes, GL_DYNAMIC_DRAW),
     chunkInstanceDataSSBO(static_cast<GLsizeiptr>(config.chunkCapacity * sizeof(ChunkInstanceData))),
-    chunkTriTextureSSBO(static_cast<GLsizeiptr>(ChunkTriCapacity(config) * sizeof(uint32_t))),
-    chunkTextureArray(config.chunkMaterialTextureWidth, config.chunkMaterialTextureHeight,
-                      static_cast<GLsizei>(config.maxChunkMaterials) * 3, config.chunkMaterialTextureFormat)
-    
-                      
+    chunkTriMaterialSSBO(static_cast<GLsizeiptr>(ChunkTriCapacity(config) * sizeof(uint32_t)))
 {
     // Start every buffer as one big empty range.
     SeedSlots(staticVBO.emptySlots, static_cast<uint32_t>(config.staticVertexCapacityBytes / sizeof(StaticVertex)));
@@ -135,12 +133,6 @@ Allocator::Allocator(RenderConfig config, RenderManager* manager)
 
     SeedSlots(bonePoseSSBO.emptySlots, static_cast<uint32_t>(config.poseBufferCapacityBytes / sizeof(glm::mat4)));
 
-    SeedSlots(materialDescriptorSSBO.emptySlots, config.maxMaterials);
-    // Layers aren't typed by texture kind - any layer can hold an albedo,
-    // normal or orm map, since the shader just samples whichever index the
-    // MaterialDescriptor gives it. One shared free list over all of them.
-    SeedSlots(materialTextureArray.emptySlots, config.maxMaterials * 3);
-
     SeedSlots(animationDescriptorSSBO.emptySlots, config.maxAnimations);
 
     // ---- chunks ----
@@ -149,10 +141,7 @@ Allocator::Allocator(RenderConfig config, RenderManager* manager)
     // starts on a multiple of 6.
     SeedSlots(chunkEBO.emptySlots, ChunkTriCapacity(config) * CHUNK_INDICES_PER_TRI);
     SeedSlots(chunkInstanceDataSSBO.emptySlots, static_cast<uint32_t>(config.chunkCapacity));
-    // chunkQuadTextureSSBO is deliberately NOT seeded: it has no free list, it mirrors the EBO's.
-    // TODO: CHUNK - layers are seeded like the entity material array. Revisit when chunk
-    // materials exist (e.g. allocate albedo/normal/orm as one contiguous triplet instead).
-    SeedSlots(chunkTextureArray.emptySlots, config.maxChunkMaterials * 3);
+    // chunkTriMaterialSSBO is deliberately NOT seeded: it has no free list, it mirrors the EBO's.
 }
 
 // ============================================================
@@ -194,38 +183,6 @@ InstanceTracker Allocator::Allocate(VisualInstance& instance)
         meshTracker = entityManager->GetMesh(mesh.ID);
     }
 
-    // 2. Find the material, or register it if this is the first entity
-    // using it. A null material is allowed - the entity just renders
-    // without one; tracker.materialTracker stays nullptr, same as if
-    // entityManager->GetMaterial simply never found anything.
-    MaterialTracker* materialTracker = nullptr;
-    bool materialIsNew = false;
-    if (instance.material != nullptr)
-    {
-        Material& material = *instance.material;
-        materialTracker = entityManager->GetMaterial(material.ID);
-        materialIsNew = (materialTracker == nullptr);
-        if (materialIsNew)
-        {
-            MaterialTracker fresh;
-            if (!AllocateMaterial(material, fresh))
-            {
-                if (meshIsNew)
-                    DeallocateMesh(*meshTracker);
-                return tracker; //failed to add material
-            }
-                
-            if (!entityManager->AddMaterial(material, fresh))
-            {
-                FreeMaterialRanges(fresh);
-                if (meshIsNew)
-                    DeallocateMesh(*meshTracker);
-                return tracker; //failed to add  mesh to tracker
-            }
-
-            materialTracker = entityManager->GetMaterial(material.ID);
-        }
-    }
     // 2. Find the animations, or register them if this is the first entity
     // using the animation. no animation is also allowed; 
     if (skinned)
@@ -258,8 +215,6 @@ InstanceTracker Allocator::Allocate(VisualInstance& instance)
                     rollbackAnimations();
                     if (meshIsNew)
                         DeallocateMesh(*meshTracker);
-                    if (materialIsNew)
-                        DeallocateMaterial(*materialTracker);
                     return tracker;
                 }
 
@@ -269,8 +224,6 @@ InstanceTracker Allocator::Allocate(VisualInstance& instance)
                     rollbackAnimations();
                     if (meshIsNew)
                         DeallocateMesh(*meshTracker);
-                    if (materialIsNew)
-                        DeallocateMaterial(*materialTracker);
                     return tracker;
                 }
 
@@ -282,77 +235,52 @@ InstanceTracker Allocator::Allocate(VisualInstance& instance)
         }
     }
 
-    // 4. One slot in the instance buffer for this entity.
+    // 3. One slot in the instance buffer for this entity.
     BufferTracker<SSBO>& instances = skinned ? skinnedInstanceDataSSBO : staticInstanceDataSSBO;
+
+    // Gives back the animation users taken above, if the instance can't be added.
+    auto releaseAnimations = [&]()
+    {
+        if (!skinned)
+            return;
+        for (BakedAnimationClip* clip : instance.animationPlayer.GetClips())
+        {
+            AnimationTracker* animationTracker = entityManager->GetAnimation(clip->ID);
+            animationTracker->users--;
+            if (!AnimationHasUser(*animationTracker))
+                DeallocateAnimation(*animationTracker);
+        }
+    };
 
     const uint32_t slot = AllocRange(instances.emptySlots, 1);
     if (slot == INVALID_RANGE)
     {
-        // Don't leave a mesh or material registered that nothing ended up using.
-        if (materialIsNew)
-            DeallocateMaterial(*materialTracker);
+        // Don't leave a mesh or animation registered that nothing ended up using.
         if (meshIsNew)
             DeallocateMesh(*meshTracker);
-
-        //dealloc/ remove users from animations
-        AnimationTracker* animationTracker;
-        std::vector<BakedAnimationClip*> clips = instance.animationPlayer.GetClips();
-        for (BakedAnimationClip* clip : clips)
-        {
-            animationTracker = entityManager->GetAnimation(clip->ID);
-            animationTracker->users--;
-            if(AnimationHasUser(*animationTracker))
-            {
-                DeallocateAnimation(*animationTracker);
-            }
-        }
+        releaseAnimations();
         return tracker;
     }
 
     tracker.handle.isSkinned     = skinned;
     tracker.handle.instanceRange = BufferRange{ slot, 1 };
     tracker.meshTracker          = meshTracker;
-    tracker.materialTracker      = materialTracker;
 
     meshTracker->users++;
-    if (materialTracker != nullptr)
-        materialTracker->users++;
 
-
-    
     if (!entityManager->AddInstance(instance, tracker))
     {
-        // This exact Entity was already registered. Undo the slot and both
+        // This exact Entity was already registered. Undo the slot and the
         // user-count bumps so state stays consistent with what's actually
         // stored in entityManager.
         meshTracker->users--;
         FreeRange(instances.emptySlots, slot, 1);
         if (meshIsNew && !MeshHasUser(*meshTracker))
             DeallocateMesh(*meshTracker);
-
-        if (materialTracker != nullptr)
-        {
-            materialTracker->users--;
-            if (materialIsNew && !MaterialHasUser(*materialTracker))
-                DeallocateMaterial(*materialTracker);
-
-            //dealloc or remove users from animations
-            AnimationTracker* animationTracker;
-            std::vector<BakedAnimationClip*> clips = instance.animationPlayer.GetClips();
-            for (BakedAnimationClip* clip : clips)
-            {
-                animationTracker = entityManager->GetAnimation(clip->ID);
-                animationTracker->users--;
-                if(AnimationHasUser(*animationTracker))
-                {
-                    DeallocateAnimation(*animationTracker);
-                }
-            }
-        }
+        releaseAnimations();
 
         return InstanceTracker{};
     }
-
 
     return tracker;
 }
@@ -406,59 +334,6 @@ bool Allocator::AllocateMesh(Mesh& mesh, MeshTracker& out)
     return true;
 }
 
-// Reserves a texture-array layer for each map material actually has, and a
-// MaterialDescriptor slot. Either everything asked for is reserved and
-// `out` is filled, or nothing is taken.
-bool Allocator::AllocateMaterial(Material& material, MaterialTracker& out)
-{
-    BufferRange albedoLayer, normalLayer, ormLayer;
-
-    auto rollbackLayers = [&]()
-    {
-        if (albedoLayer.IsValid()) FreeRange(materialTextureArray.emptySlots, albedoLayer.start, 1);
-        if (normalLayer.IsValid()) FreeRange(materialTextureArray.emptySlots, normalLayer.start, 1);
-        if (ormLayer.IsValid())    FreeRange(materialTextureArray.emptySlots, ormLayer.start, 1);
-    };
-
-    if (material.albedo.has_value())
-    {
-        const uint32_t layer = AllocRange(materialTextureArray.emptySlots, 1);
-        if (layer == INVALID_RANGE) { rollbackLayers(); return false; }
-        albedoLayer = BufferRange{ layer, 1 };
-    }
-    if (material.normal.has_value())
-    {
-        const uint32_t layer = AllocRange(materialTextureArray.emptySlots, 1);
-        if (layer == INVALID_RANGE) { rollbackLayers(); return false; }
-        normalLayer = BufferRange{ layer, 1 };
-    }
-    if (material.orm.has_value())
-    {
-        const uint32_t layer = AllocRange(materialTextureArray.emptySlots, 1);
-        if (layer == INVALID_RANGE) { rollbackLayers(); return false; }
-        ormLayer = BufferRange{ layer, 1 };
-    }
-
-    const uint32_t descriptorSlot = AllocRange(materialDescriptorSSBO.emptySlots, 1);
-    if (descriptorSlot == INVALID_RANGE)
-    {
-        rollbackLayers();
-        return false;
-    }
-
-    out.handle.albedoLayer     = albedoLayer;
-    out.handle.normalLayer     = normalLayer;
-    out.handle.ormLayer        = ormLayer;
-    out.handle.descriptorRange = BufferRange{ descriptorSlot, 1 };
-    out.assetID = material.ID;
-    out.users   = 0;
-
-    //upload actual material data here because it only needs doing once
-    UploadMaterialData(material);
-
-    return true;
-}
-
 bool Allocator::AllocateAnimation(const BakedAnimationClip& clip, AnimationTracker& out)
 {
     if (clip.boneCount == 0 || clip.frameCount == 0)
@@ -498,8 +373,7 @@ void Allocator::Deallocate(VisualInstance& instance)
         return;
 
     // Captured before DeallocateInstance erases the map entry `tracker` points into.
-    MeshTracker*     mesh     = tracker->meshTracker;
-    MaterialTracker* material = tracker->materialTracker;
+    MeshTracker* mesh = tracker->meshTracker;
 
     DeallocateInstance(instance);
 
@@ -512,13 +386,6 @@ void Allocator::Deallocate(VisualInstance& instance)
             DeallocateMesh(*mesh);
     }
 
-    if (material != nullptr)
-    {
-        material->users--;
-        if (!MaterialHasUser(*material))
-            DeallocateMaterial(*material);
-    }
-
     //removes users or deallocates for each animation used
     AnimationTracker* animationTracker;
     std::vector<BakedAnimationClip*> clips = instance.animationPlayer.GetClips();
@@ -526,7 +393,7 @@ void Allocator::Deallocate(VisualInstance& instance)
     {
         animationTracker = entityManager->GetAnimation(clip->ID);
         animationTracker->users--;
-        if(AnimationHasUser(*animationTracker))
+        if(!AnimationHasUser(*animationTracker))
         {
             DeallocateAnimation(*animationTracker);
         }
@@ -534,7 +401,7 @@ void Allocator::Deallocate(VisualInstance& instance)
 }
 
 // Frees the entity's instance slot and forgets the entity.
-// Does not touch the mesh or material - Deallocate decides that.
+// Does not touch the mesh - Deallocate decides that.
 void Allocator::DeallocateInstance(VisualInstance& instance)
 {
     InstanceTracker* tracker = entityManager->GetInstance(instance);
@@ -571,28 +438,6 @@ void Allocator::FreeMeshRanges(MeshTracker& mesh)
     FreeRange(descriptors.emptySlots, mesh.handle.descriptorRange.start, mesh.handle.descriptorRange.size);
 }
 
-// Frees the material's texture-array layers and descriptor slot and
-// unregisters it. `material` must not be used after this call.
-void Allocator::DeallocateMaterial(MaterialTracker& material)
-{
-    FreeMaterialRanges(material);
-    entityManager->RemoveMaterial(material.assetID); // erases the MaterialTracker, `material` dangles after this
-}
-
-// Just the buffer-side free for a material's ranges - no entityManager
-// call. Same reasoning as FreeMeshRanges.
-void Allocator::FreeMaterialRanges(MaterialTracker& material)
-{
-    if (material.handle.albedoLayer.IsValid())
-        FreeRange(materialTextureArray.emptySlots, material.handle.albedoLayer.start, 1);
-    if (material.handle.normalLayer.IsValid())
-        FreeRange(materialTextureArray.emptySlots, material.handle.normalLayer.start, 1);
-    if (material.handle.ormLayer.IsValid())
-        FreeRange(materialTextureArray.emptySlots, material.handle.ormLayer.start, 1);
-
-    FreeRange(materialDescriptorSSBO.emptySlots, material.handle.descriptorRange.start, material.handle.descriptorRange.size);
-}
-
 // Frees the animation's pose range and descriptor slot and unregisters it.
 // `animation` must not be used after this call. Mirrors DeallocateMesh.
 void Allocator::DeallocateAnimation(AnimationTracker& animation)
@@ -602,7 +447,7 @@ void Allocator::DeallocateAnimation(AnimationTracker& animation)
 }
 
 // Just the buffer-side free for an animation's ranges - no entityManager
-// call. Same reasoning as FreeMeshRanges/FreeMaterialRanges.
+// call. Same reasoning as FreeMeshRanges.
 void Allocator::FreeAnimationRanges(AnimationTracker& animation)
 {
     FreeRange(bonePoseSSBO.emptySlots, animation.handle.poseRange.start, animation.handle.poseRange.size);
@@ -721,9 +566,7 @@ bool Allocator::BuildInstanceData(VisualInstance& instance, InstanceData& out, I
 
     out.transform  = instance.transform->GetMatrix();
     out.meshID     = tracker->meshTracker->handle.descriptorRange.start;
-    out.materialID = tracker->materialTracker != nullptr
-                         ? tracker->materialTracker->handle.descriptorRange.start
-                         : 0;
+    out.materialID = instance.material;
 
     out.animTime  = 0;
     out.animIndex = 0;
@@ -763,61 +606,6 @@ bool Allocator::UploadInstanceData(VisualInstance& instance)
     return true;
 }
 
-
-uint32_t Allocator::AddChunkTexture(Texture& texture)
-{
-    // Already registered: hand back the same layer rather than spending another one.
-    if (ChunkTextureTracker* existing = entityManager->GetChunkTexture(texture.filepath))
-    return existing->layer.start;
-    
-    int width = 0, height = 0;
-    unsigned char* pixels = texture.GetImage(width, height);
-    if (pixels == nullptr)
-    return INVALID_CHUNK_TEXTURE;
-    
-    // Every layer in a texture array has the same dimensions.
-    if (width != 16|| height != 16)
-    {
-        Texture::FreeImage(pixels);
-        return INVALID_CHUNK_TEXTURE;
-    }
-    
-    const uint32_t layer = AllocRange(chunkTextureArray.emptySlots, 1);
-    if (layer == INVALID_RANGE)
-    {
-        Texture::FreeImage(pixels);
-        return INVALID_CHUNK_TEXTURE;
-    }
-    
-    ChunkTextureTracker tracker;
-    tracker.layer = BufferRange{ layer, 1 };
-    tracker.path  = texture.filepath;
-    
-    if (!entityManager->AddChunkTexture(texture.filepath, tracker))
-    {
-        FreeRange(chunkTextureArray.emptySlots, layer, 1);
-        Texture::FreeImage(pixels);
-        return INVALID_CHUNK_TEXTURE;
-    }
-    
-    // ASSUMPTION: adjust to TextureArray's real UploadLayer signature.
-    chunkTextureArray.buffer.UploadLayer(static_cast<GLint>(layer), pixels);
-    
-    chunkMipsDirty = true;
-    Texture::FreeImage(pixels);
-    return layer;
-}
-
-bool Allocator::RemoveChunkTexture(const std::string& path)
-{
-    ChunkTextureTracker* tracker = entityManager->GetChunkTexture(path);
-    if (tracker == nullptr)
-        return false;
-
-    FreeRange(chunkTextureArray.emptySlots, tracker->layer.start, 1);
-    entityManager->RemoveChunkTexture(path); // `tracker` dangles after this
-    return true;
-}
 
 ChunkTracker Allocator::AllocateChunk(RenderLayer layer, uint64_t chunkID, const glm::vec3& worldPosition)
 {
@@ -881,7 +669,7 @@ void Allocator::FreeChunkMeshRanges(ChunkHandle& handle)
 bool Allocator::UploadChunkMesh(RenderLayer layer, uint64_t chunkID, const glm::vec3& worldPosition,
                                     const std::vector<ChunkVertex>& vertices,
                                     const std::vector<uint32_t>& indices,
-                                    const std::vector<uint32_t>& triangleTextures)
+                                    const std::vector<uint32_t>& triangleMaterials)
 {
     ChunkTracker* tracker = entityManager->GetChunk(layer, chunkID);
     if (tracker == nullptr || !tracker->handle.IsValid())
@@ -901,7 +689,7 @@ bool Allocator::UploadChunkMesh(RenderLayer layer, uint64_t chunkID, const glm::
 
     // These replace the old vertices.size() check. They guard what actually matters:
     if (indexCount % CHUNK_INDICES_PER_TRI != 0) return false;   // whole triangles only
-    if (triangleTextures.size() != triCount)     return false;   // one texture per triangle
+    if (triangleMaterials.size() != triCount)    return false;   // one material per triangle
     // (optional, debug only) every index must point inside this chunk's vertices:
     // assert(*std::max_element(indices.begin(), indices.end()) < vertexCount);
 
@@ -934,9 +722,9 @@ bool Allocator::UploadChunkMesh(RenderLayer layer, uint64_t chunkID, const glm::
     chunkEBO.buffer.Upload(static_cast<GLintptr>(h.indexRange.start) * sizeof(uint32_t),
                            indices.data(), indexCount * sizeof(uint32_t));
 
-    chunkTriTextureSSBO.buffer.Upload(
+    chunkTriMaterialSSBO.buffer.Upload(
         static_cast<GLintptr>(h.indexRange.start / CHUNK_INDICES_PER_TRI) * sizeof(uint32_t),
-        triangleTextures.data(), triCount * sizeof(uint32_t));
+        triangleMaterials.data(), triCount * sizeof(uint32_t));
 
     return UploadChunkInstanceData(layer,worldPosition, chunkID);
 }
@@ -979,7 +767,7 @@ bool Allocator::BuildChunkDrawCommand(RenderLayer layer, uint64_t chunkID, DrawI
 
     // Indices are chunk-local, so baseVertex moves them to this chunk's vertices.
     // baseInstance is the instance slot: the vertex shader reads gl_BaseInstance
-    // to find this chunk's ChunkInstanceData (and from there, its quad textures).
+    // to find this chunk's ChunkInstanceData (and from there, its triangle materials).
     out.indexCount    = h.indexRange.size;
     out.instanceCount = 1;
     out.firstIndex    = h.indexRange.start;
@@ -1003,58 +791,66 @@ void Allocator::Shutdown()
     skinnedInstanceDataSSBO.buffer.Delete();
     bonePoseSSBO.buffer.Delete();
 
-    materialDescriptorSSBO.buffer.Delete();
-    materialTextureArray.buffer.Delete();
+    materialDescriptorSSBO.Delete();
+    atlasEntrySSBO.Delete();
+    if (atlasPages)
+        atlasPages->Delete();
 
     animationDescriptorSSBO.buffer.Delete();
 
     chunkVBO.buffer.Delete();
     chunkEBO.buffer.Delete();
     chunkInstanceDataSSBO.buffer.Delete();
-    chunkTriTextureSSBO.buffer.Delete();
-    chunkTextureArray.buffer.Delete();
+    chunkTriMaterialSSBO.buffer.Delete();
 }
 
-bool Allocator::UploadMaterialData(Material& material)
+// ============================================================
+// Atlas and materials
+// ============================================================
+
+bool Allocator::LoadAtlas(const AtlasData& atlas)
 {
-    
-    MaterialTracker* tracker = entityManager->GetMaterial(material.ID);
-    if (tracker == nullptr || !tracker->handle.IsValid())
+    if (atlas.pages.empty() || atlas.entries.empty() || atlas.entries.size() > atlasEntryCapacity)
         return false;
 
-    const MaterialHandle& h = tracker->handle;
+    const size_t pageBytes = static_cast<size_t>(atlas.pageSize) * atlas.pageSize * 4;
+    for (const auto& page : atlas.pages)
+        if (page.size() != pageBytes)
+            return false;
 
-    // -1 tells UploadMaterial "no such map, skip it".
-    auto layerOrSkip = [](const BufferRange& r) -> GLint
-    {
-        return r.IsValid() ? static_cast<GLint>(r.start) : -1;
-    };
+    if (atlasPages)
+        atlasPages->Delete();
+    atlasPages = std::make_unique<TextureArray>(atlas.pageSize, atlas.pageSize,
+                                                static_cast<GLsizei>(atlas.pages.size()),
+                                                ATLAS_MIP_LEVELS);
+    for (size_t i = 0; i < atlas.pages.size(); ++i)
+        atlasPages->UploadLayer(static_cast<GLint>(i), atlas.pages[i].data());
+    atlasPages->GenerateMipmaps();
 
-    materialTextureArray.buffer.UploadMaterial(&material,
-                                               layerOrSkip(h.albedoLayer),
-                                               layerOrSkip(h.normalLayer),
-                                               layerOrSkip(h.ormLayer));
-
-    // Absent maps get index 0 here, since the descriptor fields are plain
-    // uint32s. See the note below.
-    MaterialDescriptor descriptor;
-    descriptor.flags = 0;
-    if (h.albedoLayer.IsValid()) descriptor.flags |= MATERIAL_HAS_ALBEDO;
-    if (h.normalLayer.IsValid()) descriptor.flags |= MATERIAL_HAS_NORMAL;
-    if (h.ormLayer.IsValid())    descriptor.flags |= MATERIAL_HAS_ORM;
-    // tint stays at its default (white) for now.
-
-       descriptor.albedoTexIndex = h.albedoLayer.start;
-        descriptor.normalTexIndex = h.normalLayer.start;
-        descriptor.ormTexIndex    = h.ormLayer.start;
-
-    materialDescriptorSSBO.buffer.Upload(
-        static_cast<GLintptr>(h.descriptorRange.start) * sizeof(MaterialDescriptor),
-        &descriptor, sizeof(MaterialDescriptor));
-
-    materialMipsDirty = true;
-    
+    atlasEntrySSBO.Upload(0, atlas.entries.data(),
+                          static_cast<GLsizeiptr>(atlas.entries.size() * sizeof(AtlasEntry)));
     return true;
+}
+
+MaterialHandle Allocator::AddMaterial(const MaterialDescriptor& material)
+{
+    if (materialCount >= materialCapacity)
+    {
+        std::cerr << "Allocator: material table is full (" << materialCapacity << ")\n";
+        return MISSING_MATERIAL;
+    }
+
+    materialDescriptorSSBO.Upload(static_cast<GLintptr>(materialCount) * sizeof(MaterialDescriptor),
+                                  &material, sizeof(MaterialDescriptor));
+    return materialCount++;
+}
+
+void Allocator::BindMaterials(GLuint materialBinding)
+{
+    materialDescriptorSSBO.BindBase(materialBinding);
+    atlasEntrySSBO.BindBase(ATLAS_ENTRY_BINDING);
+    if (atlasPages)
+        atlasPages->Bind(0);
 }
 
 bool Allocator::MeshHasUser(MeshTracker& mesh)
@@ -1062,27 +858,7 @@ bool Allocator::MeshHasUser(MeshTracker& mesh)
     return mesh.users > 0;
 }
 
-bool Allocator::MaterialHasUser(MaterialTracker& material)
-{
-    return material.users > 0;
-}
-
 bool Allocator::AnimationHasUser(AnimationTracker& animation)
 {
     return animation.users > 0;
-}
-
-void Allocator::GenerateMaterialMipmaps()
-{
-    if (!materialMipsDirty)
-        return;
-    materialTextureArray.buffer.GenerateMipmaps();
-    materialMipsDirty = false;
-}
-void Allocator::GenerateChunkTextureMipmaps()
-{
-    if (!chunkMipsDirty)
-        return;
-    chunkTextureArray.buffer.GenerateMipmaps();
-    chunkMipsDirty = false;
 }

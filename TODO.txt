@@ -1,0 +1,6 @@
+TASKS:
+
+get used textures from entity and block blueprints
+atlas textures.
+
+change buffers to store atlas entries

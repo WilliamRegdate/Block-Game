@@ -363,11 +363,6 @@ CMakeFiles/MyProject.dir/src/Renderer.cpp.obj: \
  D:/apps/GitHub/Block-Game/include/glm/detail/setup.hpp \
  D:/apps/GitHub/Block-Game/include/glm/gtc/epsilon.inl \
  D:/apps/GitHub/Block-Game/include/engine/Mesh.h \
- D:/apps/GitHub/Block-Game/include/engine/Material.h \
- D:/apps/GitHub/Block-Game/include/engine/Texture.h \
- D:/apps/GitHub/Block-Game/include/stb/stb_image.h \
- C:/msys64/mingw64/include/c++/14.1.0/optional \
- C:/msys64/mingw64/include/c++/14.1.0/bits/enable_special_members.h \
  D:/apps/GitHub/Block-Game/include/engine/Skeleton.h \
  D:/apps/GitHub/Block-Game/include/glm/gtx/quaternion.hpp \
  D:/apps/GitHub/Block-Game/include/glm/ext/quaternion_exponential.hpp \
@@ -380,6 +375,7 @@ CMakeFiles/MyProject.dir/src/Renderer.cpp.obj: \
  D:/apps/GitHub/Block-Game/include/glm/gtx/quaternion.inl \
  D:/apps/GitHub/Block-Game/include/engine/Animation.h \
  D:/apps/GitHub/Block-Game/include/engine/RenderTypes.h \
+ D:/apps/GitHub/Block-Game/include/engine/AtlasData.h \
  C:/msys64/mingw64/include/c++/14.1.0/list \
  C:/msys64/mingw64/include/c++/14.1.0/bits/stl_list.h \
  C:/msys64/mingw64/include/c++/14.1.0/bits/list.tcc \
@@ -388,6 +384,7 @@ CMakeFiles/MyProject.dir/src/Renderer.cpp.obj: \
  C:/msys64/mingw64/include/c++/14.1.0/bits/unordered_map.h \
  C:/msys64/mingw64/include/c++/14.1.0/bits/hashtable.h \
  C:/msys64/mingw64/include/c++/14.1.0/bits/hashtable_policy.h \
+ C:/msys64/mingw64/include/c++/14.1.0/bits/enable_special_members.h \
  C:/msys64/mingw64/include/c++/14.1.0/bits/node_handle.h \
  C:/msys64/mingw64/include/c++/14.1.0/bits/erase_if.h \
  D:/apps/GitHub/Block-Game/include/engine/Allocator.h \

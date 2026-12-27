@@ -10,7 +10,7 @@ struct MaterialDescriptor
 {
     uint  albedoTexIndex;
     uint  normalTexIndex;
-    uint  ormTexIndex;
+    uint  emissiveTexIndex;
     uint  _pad0;
     vec4  tint;
 };
@@ -19,18 +19,39 @@ layout(std430, binding = 1) readonly buffer MaterialDescriptorBuffer
     MaterialDescriptor materialDescriptors[];
 };
 
-layout(binding = 0) uniform sampler2DArray materialTextures;
+struct AtlasEntry
+{
+    vec2 corner;   // UV of the texture's top-left in its page
+    vec2 size;     // UV size
+    uint layer;    // page
+    uint _pad;
+};
+layout(std430, binding = 5) readonly buffer AtlasEntries
+{
+    AtlasEntry atlasEntries[];
+};
+
+layout(binding = 0) uniform sampler2DArray atlasPages;
 
 const uint NO_TEXTURE = 0xFFFFFFFFu;
+
+// Samples one texture out of the atlas, repeating it for UVs outside 0..1.
+vec4 SampleAtlas(uint index, vec2 uv)
+{
+    AtlasEntry e = atlasEntries[index];
+    vec3 p = vec3(e.corner + fract(uv) * e.size, float(e.layer));
+    // Derivatives of the unwrapped uv: fract() jumps at tile edges and would pick the wrong mip.
+    return textureGrad(atlasPages, p, dFdx(uv) * e.size, dFdy(uv) * e.size);
+}
 
 uniform vec3 uSunDir;   // unit vector pointing TOWARD the sun (same value the sky and chunks use)
 
 // ---- light colour ----------------------------------------------------------
 const vec3  kSunsetColor   = vec3(1.00, 0.42, 0.18);
-const vec3  kSunNoonColor  = vec3(1.00, 0.96, 0.88);   // direct sun at midday
+const vec3  kSunNoonColor  = vec3(1.00, 0.96, 0.83);   // direct sun at midday
 const vec3  kSkyFillColor  = vec3(0.85, 0.92, 1.00);   // ambient fill by day (sky blue)
-const vec3  kMoonColor     = vec3(0.55, 0.65, 1.00);   // ambient at night
-const float kTintStrength  = 0.8;                      // 0 = white light, 1 = full tint
+const vec3  kMoonColor     = vec3(0.4, 0.5, 0.8);   // ambient at night
+const float kTintStrength  = 0.86;                      // 0 = white light, 1 = full tint
 
 // Colour of the direct sun light and of the ambient fill for the current time of day.
 // Both stay <= 1 per channel, so lighting can only darken the texture, never blow it out.
@@ -59,11 +80,11 @@ void main()
 
     vec4 albedo = mat.tint;
     if (mat.albedoTexIndex != NO_TEXTURE)
-        albedo *= texture(materialTextures, vec3(vUV, float(mat.albedoTexIndex)));
+        albedo *= SampleAtlas(mat.albedoTexIndex, vUV);
 
-    float occlusion = 1.0;
-    if (mat.ormTexIndex != NO_TEXTURE)
-        occlusion = texture(materialTextures, vec3(vUV, float(mat.ormTexIndex))).r;
+    float emissive = 0.0;
+    if (mat.emissiveTexIndex != NO_TEXTURE)
+        emissive = SampleAtlas(mat.emissiveTexIndex, vUV).r;
 
     vec3 normal = normalize(vWorldNormal);
 
@@ -76,7 +97,7 @@ void main()
     LightColors(sunColor, ambientColor);
 
     // Ambient occlusion only dims the ambient part; direct sun is unaffected
-    vec3 light = ambientColor * (ambient * occlusion) + sunColor * ((1.0 - ambient) * diffuse);
+    vec3 light = ambientColor * ambient + sunColor * diffuse;
 
-    FragColor = vec4(albedo.rgb * light, albedo.a);
+    FragColor = vec4(albedo.rgb *  mix(light, vec3(1.0), emissive), albedo.a);
 }

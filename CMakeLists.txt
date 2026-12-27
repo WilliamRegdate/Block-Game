@@ -20,7 +20,6 @@ add_executable(MyProject
     src/RenderTypes.cpp
     src/Shader.cpp
     src/stb.cpp
-    src/Texture.cpp
     src/Animation.cpp
     src/AnimationPlayer.cpp
     src/Chunk.cpp
@@ -31,6 +30,7 @@ add_executable(MyProject
     src/WorldManager.cpp
     src/BlockLoader.cpp
     src/Entity.cpp
+    src/Atlas.cpp
 
     src/editor/EntityEditor.cpp
     src/editor/ResourceEditor.cpp

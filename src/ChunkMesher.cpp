@@ -41,7 +41,7 @@ void ChunkMesher::MeshChunk(const ChunkNeighbourhood& nb, ChunkLayerMeshes& out)
     ChunkMeshData& opaque = out[size_t(RenderLayer::Opaque)];
     opaque.vertices.reserve(8192);
     opaque.indices.reserve(12288);          // 6 indices per 4 vertices
-    opaque.triangleTextures.reserve(4096);
+    opaque.triangleMaterials.reserve(4096);
 
     for (int x = 0; x < 32; x++)
     for (int y = 0; y < 32; y++)
@@ -59,7 +59,7 @@ void ChunkMesher::GetVoxelMesh(const ChunkNeighbourhood& nb, const Voxel& voxel,
     ChunkMeshData& mesh = out[size_t(LayerFor(voxel))];
 
     const VoxelType& type = GetVoxelType(voxel);
-    const BlockBlueprint* blockType = resourceController.GetOrLoadBlockBlueprint(voxel.ID);
+    const BlockBlueprint* blockType = resourceController.GetBlock(voxel.ID); // read-only: safe on workers
 
     // the voxel's rotation as an integer matrix, so no rounding is needed per vertex
     const glm::mat3& rot = voxel.GetRotationMat();
@@ -96,29 +96,27 @@ void ChunkMesher::GetVoxelMesh(const ChunkNeighbourhood& nb, const Voxel& voxel,
         for (uint8_t idx : face.indices)
             mesh.indices.push_back(base + idx);
 
-        // one texture entry per triangle
-        mesh.triangleTextures.insert(mesh.triangleTextures.end(), face.indices.size() / 3,
-                                     GetFaceTexture(blockType, face));
+        // one material per triangle
+        mesh.triangleMaterials.insert(mesh.triangleMaterials.end(), face.indices.size() / 3,
+                                      GetFaceMaterial(blockType, face));
     }
 }
 
-uint32_t ChunkMesher::GetFaceTexture(const BlockBlueprint* type, const VoxelFace& face)
+MaterialHandle ChunkMesher::GetFaceMaterial(const BlockBlueprint* type, const VoxelFace& face)
 {
-    // Read-only lookup: workers must never trigger a load (cache write = data race).
-    // All block types are preloaded on the main thread before meshing starts.
     if (type == nullptr)
-        return UINT32_MAX; // TODO: return a reserved "missing texture" layer instead
+        return MISSING_MATERIAL;
 
     switch (face.cullingFlags & FACE_DIR_MASK)
     {
-        case FACE_X_POS: return type->tex_x_plus;
-        case FACE_X_NEG: return type->tex_x_minus;
-        case FACE_Y_POS: return type->tex_y_plus;
-        case FACE_Y_NEG: return type->tex_y_minus;
-        case FACE_Z_POS: return type->tex_z_plus;
-        case FACE_Z_NEG: return type->tex_z_minus;
+        case FACE_X_POS: return type->mat_x_plus;
+        case FACE_X_NEG: return type->mat_x_minus;
+        case FACE_Y_POS: return type->mat_y_plus;
+        case FACE_Y_NEG: return type->mat_y_minus;
+        case FACE_Z_POS: return type->mat_z_plus;
+        case FACE_Z_NEG: return type->mat_z_minus;
     }
-    return UINT32_MAX;
+    return MISSING_MATERIAL;
 }
 
 bool ChunkMesher::IsSideOccluded(const ChunkNeighbourhood& nb, const Voxel& voxel,
@@ -160,7 +158,7 @@ const VoxelType& ChunkMesher::GetVoxelType(const Voxel& voxel)
 
 void ChunkMesher::GetBlockBlueprints()
 {
-    cube         = VoxelShapeloader::LoadShape("../resources/blueprints/block_shapes/Cube.json");
-    ramp         = VoxelShapeloader::LoadShape("../resources/blueprints/block_shapes/Ramp.json");
+    cube         = VoxelShapeloader::LoadShape("../resources/blueprints/block_shapes/cube.json");
+    ramp         = VoxelShapeloader::LoadShape("../resources/blueprints/block_shapes/ramp.json");
     triangleRamp = VoxelShapeloader::LoadShape("../resources/blueprints/block_shapes/RampCornerTriangle.json");
 }

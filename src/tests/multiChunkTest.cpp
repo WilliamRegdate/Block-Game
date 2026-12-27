@@ -19,7 +19,6 @@
 const unsigned int width  = 1920;
 const unsigned int height = 1080;
 
-
 int main()
 {
     glfwInit();
@@ -81,7 +80,7 @@ int main()
     double delta   = currentTime - lastFrameTime;
     lastFrameTime     = currentTime;
 
-    float dayLengthSeconds = 300.0f;   // one full day = 5 minutes
+    float dayLengthSeconds = 30.0f;   // one full day = 5 minutes
     float timeOfDay = 0.25f;           // start at noon
 
     bool mouseDown = false;

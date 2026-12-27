@@ -1,0 +1,410 @@
+{
+  "../resources/textures/Player_BaseColor.png": {
+    "corner": [
+      0.00048828125,
+      0.00048828125
+    ],
+    "index": 0,
+    "layer": 0,
+    "size": [
+      0.0625,
+      0.0625
+    ]
+  },
+  "../resources/textures/Player_MetallicRoughness.png.png": {
+    "corner": [
+      0.06396484375,
+      0.00048828125
+    ],
+    "index": 1,
+    "layer": 0,
+    "size": [
+      0.0625,
+      0.0625
+    ]
+  },
+  "../resources/textures/blocks/32_tex/grass.png": {
+    "corner": [
+      0.63525390625,
+      0.00048828125
+    ],
+    "index": 10,
+    "layer": 0,
+    "size": [
+      0.015625,
+      0.015625
+    ]
+  },
+  "../resources/textures/blocks/32_tex/grass_side.png": {
+    "corner": [
+      0.65185546875,
+      0.00048828125
+    ],
+    "index": 11,
+    "layer": 0,
+    "size": [
+      0.015625,
+      0.015625
+    ]
+  },
+  "../resources/textures/blocks/32_tex/lava.png": {
+    "corner": [
+      0.66845703125,
+      0.00048828125
+    ],
+    "index": 12,
+    "layer": 0,
+    "size": [
+      0.015625,
+      0.015625
+    ]
+  },
+  "../resources/textures/blocks/32_tex/limestone.png": {
+    "corner": [
+      0.68505859375,
+      0.00048828125
+    ],
+    "index": 13,
+    "layer": 0,
+    "size": [
+      0.015625,
+      0.015625
+    ]
+  },
+  "../resources/textures/blocks/32_tex/limestone_bricks.png": {
+    "corner": [
+      0.70166015625,
+      0.00048828125
+    ],
+    "index": 14,
+    "layer": 0,
+    "size": [
+      0.015625,
+      0.015625
+    ]
+  },
+  "../resources/textures/blocks/32_tex/limestone_cobblestone.png": {
+    "corner": [
+      0.71826171875,
+      0.00048828125
+    ],
+    "index": 15,
+    "layer": 0,
+    "size": [
+      0.015625,
+      0.015625
+    ]
+  },
+  "../resources/textures/blocks/32_tex/sand.png": {
+    "corner": [
+      0.73486328125,
+      0.00048828125
+    ],
+    "index": 16,
+    "layer": 0,
+    "size": [
+      0.015625,
+      0.015625
+    ]
+  },
+  "../resources/textures/blocks/32_tex/snow.png": {
+    "corner": [
+      0.75146484375,
+      0.00048828125
+    ],
+    "index": 17,
+    "layer": 0,
+    "size": [
+      0.015625,
+      0.015625
+    ]
+  },
+  "../resources/textures/blocks/32_tex/soil.png": {
+    "corner": [
+      0.76806640625,
+      0.00048828125
+    ],
+    "index": 18,
+    "layer": 0,
+    "size": [
+      0.015625,
+      0.015625
+    ]
+  },
+  "../resources/textures/blocks/32_tex/water.png": {
+    "corner": [
+      0.78466796875,
+      0.00048828125
+    ],
+    "index": 19,
+    "layer": 0,
+    "size": [
+      0.015625,
+      0.015625
+    ]
+  },
+  "../resources/textures/blocks/cobblestone.png": {
+    "corner": [
+      0.81787109375,
+      0.00048828125
+    ],
+    "index": 21,
+    "layer": 0,
+    "size": [
+      0.0078125,
+      0.0078125
+    ]
+  },
+  "../resources/textures/blocks/grass.png": {
+    "corner": [
+      0.82666015625,
+      0.00048828125
+    ],
+    "index": 22,
+    "layer": 0,
+    "size": [
+      0.0078125,
+      0.0078125
+    ]
+  },
+  "../resources/textures/blocks/grass_side.png": {
+    "corner": [
+      0.83544921875,
+      0.00048828125
+    ],
+    "index": 23,
+    "layer": 0,
+    "size": [
+      0.0078125,
+      0.0078125
+    ]
+  },
+  "../resources/textures/blocks/ice.png": {
+    "corner": [
+      0.84423828125,
+      0.00048828125
+    ],
+    "index": 24,
+    "layer": 0,
+    "size": [
+      0.0078125,
+      0.0078125
+    ]
+  },
+  "../resources/textures/blocks/lava.png": {
+    "corner": [
+      0.85302734375,
+      0.00048828125
+    ],
+    "index": 25,
+    "layer": 0,
+    "size": [
+      0.0078125,
+      0.0078125
+    ]
+  },
+  "../resources/textures/blocks/leaves.png": {
+    "corner": [
+      0.80126953125,
+      0.00048828125
+    ],
+    "index": 20,
+    "layer": 0,
+    "size": [
+      0.015625,
+      0.015625
+    ]
+  },
+  "../resources/textures/blocks/log.png": {
+    "corner": [
+      0.86181640625,
+      0.00048828125
+    ],
+    "index": 26,
+    "layer": 0,
+    "size": [
+      0.0078125,
+      0.0078125
+    ]
+  },
+  "../resources/textures/blocks/log_top.png": {
+    "corner": [
+      0.87060546875,
+      0.00048828125
+    ],
+    "index": 27,
+    "layer": 0,
+    "size": [
+      0.0078125,
+      0.0078125
+    ]
+  },
+  "../resources/textures/blocks/mud.png": {
+    "corner": [
+      0.87939453125,
+      0.00048828125
+    ],
+    "index": 28,
+    "layer": 0,
+    "size": [
+      0.0078125,
+      0.0078125
+    ]
+  },
+  "../resources/textures/blocks/red_sand.png": {
+    "corner": [
+      0.88818359375,
+      0.00048828125
+    ],
+    "index": 29,
+    "layer": 0,
+    "size": [
+      0.0078125,
+      0.0078125
+    ]
+  },
+  "../resources/textures/blocks/sand.png": {
+    "corner": [
+      0.89697265625,
+      0.00048828125
+    ],
+    "index": 30,
+    "layer": 0,
+    "size": [
+      0.0078125,
+      0.0078125
+    ]
+  },
+  "../resources/textures/blocks/snow.png": {
+    "corner": [
+      0.90576171875,
+      0.00048828125
+    ],
+    "index": 31,
+    "layer": 0,
+    "size": [
+      0.0078125,
+      0.0078125
+    ]
+  },
+  "../resources/textures/blocks/stone.png": {
+    "corner": [
+      0.91455078125,
+      0.00048828125
+    ],
+    "index": 32,
+    "layer": 0,
+    "size": [
+      0.0078125,
+      0.0078125
+    ]
+  },
+  "../resources/textures/blocks/water.png": {
+    "corner": [
+      0.92333984375,
+      0.00048828125
+    ],
+    "index": 33,
+    "layer": 0,
+    "size": [
+      0.0078125,
+      0.0078125
+    ]
+  },
+  "../resources/textures/chicken.png": {
+    "corner": [
+      0.12744140625,
+      0.00048828125
+    ],
+    "index": 2,
+    "layer": 0,
+    "size": [
+      0.0625,
+      0.0625
+    ]
+  },
+  "../resources/textures/chicken_white.png": {
+    "corner": [
+      0.19091796875,
+      0.00048828125
+    ],
+    "index": 3,
+    "layer": 0,
+    "size": [
+      0.0625,
+      0.0625
+    ]
+  },
+  "../resources/textures/chicken_white_normal.png": {
+    "corner": [
+      0.25439453125,
+      0.00048828125
+    ],
+    "index": 4,
+    "layer": 0,
+    "size": [
+      0.0625,
+      0.0625
+    ]
+  },
+  "../resources/textures/chicken_white_orm.png": {
+    "corner": [
+      0.31787109375,
+      0.00048828125
+    ],
+    "index": 5,
+    "layer": 0,
+    "size": [
+      0.0625,
+      0.0625
+    ]
+  },
+  "../resources/textures/maxSternum_baseColor.png": {
+    "corner": [
+      0.38134765625,
+      0.00048828125
+    ],
+    "index": 6,
+    "layer": 0,
+    "size": [
+      0.0625,
+      0.0625
+    ]
+  },
+  "../resources/textures/maxSternum_metallicRoughness0.png": {
+    "corner": [
+      0.44482421875,
+      0.00048828125
+    ],
+    "index": 7,
+    "layer": 0,
+    "size": [
+      0.0625,
+      0.0625
+    ]
+  },
+  "../resources/textures/max_roughness_1s.png": {
+    "corner": [
+      0.50830078125,
+      0.00048828125
+    ],
+    "index": 8,
+    "layer": 0,
+    "size": [
+      0.0625,
+      0.0625
+    ]
+  },
+  "../resources/textures/methaneMonster.png": {
+    "corner": [
+      0.57177734375,
+      0.00048828125
+    ],
+    "index": 9,
+    "layer": 0,
+    "size": [
+      0.0625,
+      0.0625
+    ]
+  }
+}

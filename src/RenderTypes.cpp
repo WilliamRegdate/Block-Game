@@ -1,10 +1,4 @@
 #include "RenderTypes.h"
-#include "Material.h"
-#include "Texture.h"
-
-#include <algorithm>
-#include <cmath>
-#include <iostream>
 
 // ============================================================
 // GPUBuffer
@@ -166,22 +160,20 @@ void VAO::Delete()
 // TextureArray
 // ============================================================
 
-TextureArray::TextureArray(GLsizei width, GLsizei height, GLsizei layerCount, GLenum internalFormat)
-    : m_width(width), m_height(height), m_layerCount(layerCount)
+TextureArray::TextureArray(GLsizei width, GLsizei height, GLsizei layerCount, GLsizei mipLevels,
+                           GLenum internalFormat)
+    : m_width(width), m_height(height)
 {
-    // Immutable storage (glTexStorage3D, GL 4.2+) needs the mip level
-    // count fixed up front - without allocating room for them here,
-    // GenerateMipmaps() would have nowhere to write beyond level 0.
-    const GLsizei levels = static_cast<GLsizei>(std::floor(std::log2(std::max(width, height)))) + 1;
-
+    // Immutable storage (glTexStorage3D, GL 4.2+) needs the mip level count up front.
     glGenTextures(1, &ID);
     glBindTexture(GL_TEXTURE_2D_ARRAY, ID);
-    glTexStorage3D(GL_TEXTURE_2D_ARRAY, levels, internalFormat, width, height, layerCount);
+    glTexStorage3D(GL_TEXTURE_2D_ARRAY, mipLevels, internalFormat, width, height, layerCount);
 
     glTexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_MIN_FILTER, GL_NEAREST_MIPMAP_NEAREST);
     glTexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
-    glTexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_WRAP_S, GL_REPEAT);
-    glTexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_WRAP_T, GL_REPEAT);
+    // Repeating is done in the shader (fract), since a texture is only part of a page.
+    glTexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+    glTexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
 
     glBindTexture(GL_TEXTURE_2D_ARRAY, 0);
 }
@@ -191,39 +183,6 @@ void TextureArray::UploadLayer(GLint layer, const void* pixelData, GLenum format
     glBindTexture(GL_TEXTURE_2D_ARRAY, ID);
     glTexSubImage3D(GL_TEXTURE_2D_ARRAY, 0, 0, 0, layer, m_width, m_height, 1, format, type, pixelData);
     glBindTexture(GL_TEXTURE_2D_ARRAY, 0);
-}
-
-void TextureArray::UploadMaterial(Material* material, GLint albedoLayer, GLint normalLayer, GLint ormLayer)
-{
-    // Loads, uploads and immediately frees each texture's CPU-side pixel
-    // data - per "the CPU doesn't need a permanent store of textures",
-    // nothing here is kept around after the upload.
-    auto uploadOne = [this](std::optional<Texture>& tex, GLint layer)
-    {
-        if (!tex.has_value() || layer < 0)
-            return;
-
-        int width = 0, height = 0;
-        unsigned char* pixels = tex->GetImage(width, height);
-        if (pixels == nullptr)
-            return; // Texture::GetImage already logged the failure
-
-        if (width != m_width || height != m_height)
-        {
-            std::cerr << "Texture size (" << width << "x" << height << ") doesn't match "
-                      << "material TextureArray size (" << m_width << "x" << m_height << "): "
-                      << tex->filepath << std::endl;
-            Texture::FreeImage(pixels);
-            return;
-        }
-
-        UploadLayer(layer, pixels);
-        Texture::FreeImage(pixels);
-    };
-
-    uploadOne(material->albedo, albedoLayer);
-    uploadOne(material->normal, normalLayer);
-    uploadOne(material->orm,    ormLayer);
 }
 
 void TextureArray::GenerateMipmaps()

@@ -236,26 +236,11 @@ CMakeFiles/MyProject.dir/src/stb.cpp.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/MyProject.dir/src/stb.cpp.s"
 	C:\msys64\mingw64\bin\g++.exe $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S D:\apps\GitHub\Block-Game\src\stb.cpp -o CMakeFiles\MyProject.dir\src\stb.cpp.s
 
-CMakeFiles/MyProject.dir/src/Texture.cpp.obj: CMakeFiles/MyProject.dir/flags.make
-CMakeFiles/MyProject.dir/src/Texture.cpp.obj: CMakeFiles/MyProject.dir/includes_CXX.rsp
-CMakeFiles/MyProject.dir/src/Texture.cpp.obj: D:/apps/GitHub/Block-Game/src/Texture.cpp
-CMakeFiles/MyProject.dir/src/Texture.cpp.obj: CMakeFiles/MyProject.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=D:\apps\GitHub\Block-Game\build\CMakeFiles --progress-num=$(CMAKE_PROGRESS_12) "Building CXX object CMakeFiles/MyProject.dir/src/Texture.cpp.obj"
-	C:\msys64\mingw64\bin\g++.exe $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/MyProject.dir/src/Texture.cpp.obj -MF CMakeFiles\MyProject.dir\src\Texture.cpp.obj.d -o CMakeFiles\MyProject.dir\src\Texture.cpp.obj -c D:\apps\GitHub\Block-Game\src\Texture.cpp
-
-CMakeFiles/MyProject.dir/src/Texture.cpp.i: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/MyProject.dir/src/Texture.cpp.i"
-	C:\msys64\mingw64\bin\g++.exe $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E D:\apps\GitHub\Block-Game\src\Texture.cpp > CMakeFiles\MyProject.dir\src\Texture.cpp.i
-
-CMakeFiles/MyProject.dir/src/Texture.cpp.s: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/MyProject.dir/src/Texture.cpp.s"
-	C:\msys64\mingw64\bin\g++.exe $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S D:\apps\GitHub\Block-Game\src\Texture.cpp -o CMakeFiles\MyProject.dir\src\Texture.cpp.s
-
 CMakeFiles/MyProject.dir/src/Animation.cpp.obj: CMakeFiles/MyProject.dir/flags.make
 CMakeFiles/MyProject.dir/src/Animation.cpp.obj: CMakeFiles/MyProject.dir/includes_CXX.rsp
 CMakeFiles/MyProject.dir/src/Animation.cpp.obj: D:/apps/GitHub/Block-Game/src/Animation.cpp
 CMakeFiles/MyProject.dir/src/Animation.cpp.obj: CMakeFiles/MyProject.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=D:\apps\GitHub\Block-Game\build\CMakeFiles --progress-num=$(CMAKE_PROGRESS_13) "Building CXX object CMakeFiles/MyProject.dir/src/Animation.cpp.obj"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=D:\apps\GitHub\Block-Game\build\CMakeFiles --progress-num=$(CMAKE_PROGRESS_12) "Building CXX object CMakeFiles/MyProject.dir/src/Animation.cpp.obj"
 	C:\msys64\mingw64\bin\g++.exe $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/MyProject.dir/src/Animation.cpp.obj -MF CMakeFiles\MyProject.dir\src\Animation.cpp.obj.d -o CMakeFiles\MyProject.dir\src\Animation.cpp.obj -c D:\apps\GitHub\Block-Game\src\Animation.cpp
 
 CMakeFiles/MyProject.dir/src/Animation.cpp.i: cmake_force
@@ -270,7 +255,7 @@ CMakeFiles/MyProject.dir/src/AnimationPlayer.cpp.obj: CMakeFiles/MyProject.dir/f
 CMakeFiles/MyProject.dir/src/AnimationPlayer.cpp.obj: CMakeFiles/MyProject.dir/includes_CXX.rsp
 CMakeFiles/MyProject.dir/src/AnimationPlayer.cpp.obj: D:/apps/GitHub/Block-Game/src/AnimationPlayer.cpp
 CMakeFiles/MyProject.dir/src/AnimationPlayer.cpp.obj: CMakeFiles/MyProject.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=D:\apps\GitHub\Block-Game\build\CMakeFiles --progress-num=$(CMAKE_PROGRESS_14) "Building CXX object CMakeFiles/MyProject.dir/src/AnimationPlayer.cpp.obj"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=D:\apps\GitHub\Block-Game\build\CMakeFiles --progress-num=$(CMAKE_PROGRESS_13) "Building CXX object CMakeFiles/MyProject.dir/src/AnimationPlayer.cpp.obj"
 	C:\msys64\mingw64\bin\g++.exe $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/MyProject.dir/src/AnimationPlayer.cpp.obj -MF CMakeFiles\MyProject.dir\src\AnimationPlayer.cpp.obj.d -o CMakeFiles\MyProject.dir\src\AnimationPlayer.cpp.obj -c D:\apps\GitHub\Block-Game\src\AnimationPlayer.cpp
 
 CMakeFiles/MyProject.dir/src/AnimationPlayer.cpp.i: cmake_force
@@ -285,7 +270,7 @@ CMakeFiles/MyProject.dir/src/Chunk.cpp.obj: CMakeFiles/MyProject.dir/flags.make
 CMakeFiles/MyProject.dir/src/Chunk.cpp.obj: CMakeFiles/MyProject.dir/includes_CXX.rsp
 CMakeFiles/MyProject.dir/src/Chunk.cpp.obj: D:/apps/GitHub/Block-Game/src/Chunk.cpp
 CMakeFiles/MyProject.dir/src/Chunk.cpp.obj: CMakeFiles/MyProject.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=D:\apps\GitHub\Block-Game\build\CMakeFiles --progress-num=$(CMAKE_PROGRESS_15) "Building CXX object CMakeFiles/MyProject.dir/src/Chunk.cpp.obj"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=D:\apps\GitHub\Block-Game\build\CMakeFiles --progress-num=$(CMAKE_PROGRESS_14) "Building CXX object CMakeFiles/MyProject.dir/src/Chunk.cpp.obj"
 	C:\msys64\mingw64\bin\g++.exe $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/MyProject.dir/src/Chunk.cpp.obj -MF CMakeFiles\MyProject.dir\src\Chunk.cpp.obj.d -o CMakeFiles\MyProject.dir\src\Chunk.cpp.obj -c D:\apps\GitHub\Block-Game\src\Chunk.cpp
 
 CMakeFiles/MyProject.dir/src/Chunk.cpp.i: cmake_force
@@ -300,7 +285,7 @@ CMakeFiles/MyProject.dir/src/ChunkMesher.cpp.obj: CMakeFiles/MyProject.dir/flags
 CMakeFiles/MyProject.dir/src/ChunkMesher.cpp.obj: CMakeFiles/MyProject.dir/includes_CXX.rsp
 CMakeFiles/MyProject.dir/src/ChunkMesher.cpp.obj: D:/apps/GitHub/Block-Game/src/ChunkMesher.cpp
 CMakeFiles/MyProject.dir/src/ChunkMesher.cpp.obj: CMakeFiles/MyProject.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=D:\apps\GitHub\Block-Game\build\CMakeFiles --progress-num=$(CMAKE_PROGRESS_16) "Building CXX object CMakeFiles/MyProject.dir/src/ChunkMesher.cpp.obj"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=D:\apps\GitHub\Block-Game\build\CMakeFiles --progress-num=$(CMAKE_PROGRESS_15) "Building CXX object CMakeFiles/MyProject.dir/src/ChunkMesher.cpp.obj"
 	C:\msys64\mingw64\bin\g++.exe $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/MyProject.dir/src/ChunkMesher.cpp.obj -MF CMakeFiles\MyProject.dir\src\ChunkMesher.cpp.obj.d -o CMakeFiles\MyProject.dir\src\ChunkMesher.cpp.obj -c D:\apps\GitHub\Block-Game\src\ChunkMesher.cpp
 
 CMakeFiles/MyProject.dir/src/ChunkMesher.cpp.i: cmake_force
@@ -315,7 +300,7 @@ CMakeFiles/MyProject.dir/src/VoxelTypes.cpp.obj: CMakeFiles/MyProject.dir/flags.
 CMakeFiles/MyProject.dir/src/VoxelTypes.cpp.obj: CMakeFiles/MyProject.dir/includes_CXX.rsp
 CMakeFiles/MyProject.dir/src/VoxelTypes.cpp.obj: D:/apps/GitHub/Block-Game/src/VoxelTypes.cpp
 CMakeFiles/MyProject.dir/src/VoxelTypes.cpp.obj: CMakeFiles/MyProject.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=D:\apps\GitHub\Block-Game\build\CMakeFiles --progress-num=$(CMAKE_PROGRESS_17) "Building CXX object CMakeFiles/MyProject.dir/src/VoxelTypes.cpp.obj"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=D:\apps\GitHub\Block-Game\build\CMakeFiles --progress-num=$(CMAKE_PROGRESS_16) "Building CXX object CMakeFiles/MyProject.dir/src/VoxelTypes.cpp.obj"
 	C:\msys64\mingw64\bin\g++.exe $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/MyProject.dir/src/VoxelTypes.cpp.obj -MF CMakeFiles\MyProject.dir\src\VoxelTypes.cpp.obj.d -o CMakeFiles\MyProject.dir\src\VoxelTypes.cpp.obj -c D:\apps\GitHub\Block-Game\src\VoxelTypes.cpp
 
 CMakeFiles/MyProject.dir/src/VoxelTypes.cpp.i: cmake_force
@@ -330,7 +315,7 @@ CMakeFiles/MyProject.dir/src/WorldGenerator.cpp.obj: CMakeFiles/MyProject.dir/fl
 CMakeFiles/MyProject.dir/src/WorldGenerator.cpp.obj: CMakeFiles/MyProject.dir/includes_CXX.rsp
 CMakeFiles/MyProject.dir/src/WorldGenerator.cpp.obj: D:/apps/GitHub/Block-Game/src/WorldGenerator.cpp
 CMakeFiles/MyProject.dir/src/WorldGenerator.cpp.obj: CMakeFiles/MyProject.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=D:\apps\GitHub\Block-Game\build\CMakeFiles --progress-num=$(CMAKE_PROGRESS_18) "Building CXX object CMakeFiles/MyProject.dir/src/WorldGenerator.cpp.obj"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=D:\apps\GitHub\Block-Game\build\CMakeFiles --progress-num=$(CMAKE_PROGRESS_17) "Building CXX object CMakeFiles/MyProject.dir/src/WorldGenerator.cpp.obj"
 	C:\msys64\mingw64\bin\g++.exe $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/MyProject.dir/src/WorldGenerator.cpp.obj -MF CMakeFiles\MyProject.dir\src\WorldGenerator.cpp.obj.d -o CMakeFiles\MyProject.dir\src\WorldGenerator.cpp.obj -c D:\apps\GitHub\Block-Game\src\WorldGenerator.cpp
 
 CMakeFiles/MyProject.dir/src/WorldGenerator.cpp.i: cmake_force
@@ -345,7 +330,7 @@ CMakeFiles/MyProject.dir/src/ResourceController.cpp.obj: CMakeFiles/MyProject.di
 CMakeFiles/MyProject.dir/src/ResourceController.cpp.obj: CMakeFiles/MyProject.dir/includes_CXX.rsp
 CMakeFiles/MyProject.dir/src/ResourceController.cpp.obj: D:/apps/GitHub/Block-Game/src/ResourceController.cpp
 CMakeFiles/MyProject.dir/src/ResourceController.cpp.obj: CMakeFiles/MyProject.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=D:\apps\GitHub\Block-Game\build\CMakeFiles --progress-num=$(CMAKE_PROGRESS_19) "Building CXX object CMakeFiles/MyProject.dir/src/ResourceController.cpp.obj"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=D:\apps\GitHub\Block-Game\build\CMakeFiles --progress-num=$(CMAKE_PROGRESS_18) "Building CXX object CMakeFiles/MyProject.dir/src/ResourceController.cpp.obj"
 	C:\msys64\mingw64\bin\g++.exe $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/MyProject.dir/src/ResourceController.cpp.obj -MF CMakeFiles\MyProject.dir\src\ResourceController.cpp.obj.d -o CMakeFiles\MyProject.dir\src\ResourceController.cpp.obj -c D:\apps\GitHub\Block-Game\src\ResourceController.cpp
 
 CMakeFiles/MyProject.dir/src/ResourceController.cpp.i: cmake_force
@@ -360,7 +345,7 @@ CMakeFiles/MyProject.dir/src/WorldManager.cpp.obj: CMakeFiles/MyProject.dir/flag
 CMakeFiles/MyProject.dir/src/WorldManager.cpp.obj: CMakeFiles/MyProject.dir/includes_CXX.rsp
 CMakeFiles/MyProject.dir/src/WorldManager.cpp.obj: D:/apps/GitHub/Block-Game/src/WorldManager.cpp
 CMakeFiles/MyProject.dir/src/WorldManager.cpp.obj: CMakeFiles/MyProject.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=D:\apps\GitHub\Block-Game\build\CMakeFiles --progress-num=$(CMAKE_PROGRESS_20) "Building CXX object CMakeFiles/MyProject.dir/src/WorldManager.cpp.obj"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=D:\apps\GitHub\Block-Game\build\CMakeFiles --progress-num=$(CMAKE_PROGRESS_19) "Building CXX object CMakeFiles/MyProject.dir/src/WorldManager.cpp.obj"
 	C:\msys64\mingw64\bin\g++.exe $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/MyProject.dir/src/WorldManager.cpp.obj -MF CMakeFiles\MyProject.dir\src\WorldManager.cpp.obj.d -o CMakeFiles\MyProject.dir\src\WorldManager.cpp.obj -c D:\apps\GitHub\Block-Game\src\WorldManager.cpp
 
 CMakeFiles/MyProject.dir/src/WorldManager.cpp.i: cmake_force
@@ -375,7 +360,7 @@ CMakeFiles/MyProject.dir/src/BlockLoader.cpp.obj: CMakeFiles/MyProject.dir/flags
 CMakeFiles/MyProject.dir/src/BlockLoader.cpp.obj: CMakeFiles/MyProject.dir/includes_CXX.rsp
 CMakeFiles/MyProject.dir/src/BlockLoader.cpp.obj: D:/apps/GitHub/Block-Game/src/BlockLoader.cpp
 CMakeFiles/MyProject.dir/src/BlockLoader.cpp.obj: CMakeFiles/MyProject.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=D:\apps\GitHub\Block-Game\build\CMakeFiles --progress-num=$(CMAKE_PROGRESS_21) "Building CXX object CMakeFiles/MyProject.dir/src/BlockLoader.cpp.obj"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=D:\apps\GitHub\Block-Game\build\CMakeFiles --progress-num=$(CMAKE_PROGRESS_20) "Building CXX object CMakeFiles/MyProject.dir/src/BlockLoader.cpp.obj"
 	C:\msys64\mingw64\bin\g++.exe $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/MyProject.dir/src/BlockLoader.cpp.obj -MF CMakeFiles\MyProject.dir\src\BlockLoader.cpp.obj.d -o CMakeFiles\MyProject.dir\src\BlockLoader.cpp.obj -c D:\apps\GitHub\Block-Game\src\BlockLoader.cpp
 
 CMakeFiles/MyProject.dir/src/BlockLoader.cpp.i: cmake_force
@@ -390,7 +375,7 @@ CMakeFiles/MyProject.dir/src/Entity.cpp.obj: CMakeFiles/MyProject.dir/flags.make
 CMakeFiles/MyProject.dir/src/Entity.cpp.obj: CMakeFiles/MyProject.dir/includes_CXX.rsp
 CMakeFiles/MyProject.dir/src/Entity.cpp.obj: D:/apps/GitHub/Block-Game/src/Entity.cpp
 CMakeFiles/MyProject.dir/src/Entity.cpp.obj: CMakeFiles/MyProject.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=D:\apps\GitHub\Block-Game\build\CMakeFiles --progress-num=$(CMAKE_PROGRESS_22) "Building CXX object CMakeFiles/MyProject.dir/src/Entity.cpp.obj"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=D:\apps\GitHub\Block-Game\build\CMakeFiles --progress-num=$(CMAKE_PROGRESS_21) "Building CXX object CMakeFiles/MyProject.dir/src/Entity.cpp.obj"
 	C:\msys64\mingw64\bin\g++.exe $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/MyProject.dir/src/Entity.cpp.obj -MF CMakeFiles\MyProject.dir\src\Entity.cpp.obj.d -o CMakeFiles\MyProject.dir\src\Entity.cpp.obj -c D:\apps\GitHub\Block-Game\src\Entity.cpp
 
 CMakeFiles/MyProject.dir/src/Entity.cpp.i: cmake_force
@@ -400,6 +385,21 @@ CMakeFiles/MyProject.dir/src/Entity.cpp.i: cmake_force
 CMakeFiles/MyProject.dir/src/Entity.cpp.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/MyProject.dir/src/Entity.cpp.s"
 	C:\msys64\mingw64\bin\g++.exe $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S D:\apps\GitHub\Block-Game\src\Entity.cpp -o CMakeFiles\MyProject.dir\src\Entity.cpp.s
+
+CMakeFiles/MyProject.dir/src/Atlas.cpp.obj: CMakeFiles/MyProject.dir/flags.make
+CMakeFiles/MyProject.dir/src/Atlas.cpp.obj: CMakeFiles/MyProject.dir/includes_CXX.rsp
+CMakeFiles/MyProject.dir/src/Atlas.cpp.obj: D:/apps/GitHub/Block-Game/src/Atlas.cpp
+CMakeFiles/MyProject.dir/src/Atlas.cpp.obj: CMakeFiles/MyProject.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=D:\apps\GitHub\Block-Game\build\CMakeFiles --progress-num=$(CMAKE_PROGRESS_22) "Building CXX object CMakeFiles/MyProject.dir/src/Atlas.cpp.obj"
+	C:\msys64\mingw64\bin\g++.exe $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/MyProject.dir/src/Atlas.cpp.obj -MF CMakeFiles\MyProject.dir\src\Atlas.cpp.obj.d -o CMakeFiles\MyProject.dir\src\Atlas.cpp.obj -c D:\apps\GitHub\Block-Game\src\Atlas.cpp
+
+CMakeFiles/MyProject.dir/src/Atlas.cpp.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/MyProject.dir/src/Atlas.cpp.i"
+	C:\msys64\mingw64\bin\g++.exe $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E D:\apps\GitHub\Block-Game\src\Atlas.cpp > CMakeFiles\MyProject.dir\src\Atlas.cpp.i
+
+CMakeFiles/MyProject.dir/src/Atlas.cpp.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/MyProject.dir/src/Atlas.cpp.s"
+	C:\msys64\mingw64\bin\g++.exe $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S D:\apps\GitHub\Block-Game\src\Atlas.cpp -o CMakeFiles\MyProject.dir\src\Atlas.cpp.s
 
 CMakeFiles/MyProject.dir/src/editor/EntityEditor.cpp.obj: CMakeFiles/MyProject.dir/flags.make
 CMakeFiles/MyProject.dir/src/editor/EntityEditor.cpp.obj: CMakeFiles/MyProject.dir/includes_CXX.rsp
@@ -594,7 +594,6 @@ MyProject_OBJECTS = \
 "CMakeFiles/MyProject.dir/src/RenderTypes.cpp.obj" \
 "CMakeFiles/MyProject.dir/src/Shader.cpp.obj" \
 "CMakeFiles/MyProject.dir/src/stb.cpp.obj" \
-"CMakeFiles/MyProject.dir/src/Texture.cpp.obj" \
 "CMakeFiles/MyProject.dir/src/Animation.cpp.obj" \
 "CMakeFiles/MyProject.dir/src/AnimationPlayer.cpp.obj" \
 "CMakeFiles/MyProject.dir/src/Chunk.cpp.obj" \
@@ -605,6 +604,7 @@ MyProject_OBJECTS = \
 "CMakeFiles/MyProject.dir/src/WorldManager.cpp.obj" \
 "CMakeFiles/MyProject.dir/src/BlockLoader.cpp.obj" \
 "CMakeFiles/MyProject.dir/src/Entity.cpp.obj" \
+"CMakeFiles/MyProject.dir/src/Atlas.cpp.obj" \
 "CMakeFiles/MyProject.dir/src/editor/EntityEditor.cpp.obj" \
 "CMakeFiles/MyProject.dir/src/editor/ResourceEditor.cpp.obj" \
 "CMakeFiles/MyProject.dir/src/Collision.cpp.obj" \
@@ -632,7 +632,6 @@ D:/apps/GitHub/Block-Game/bin/MyProject.exe: CMakeFiles/MyProject.dir/src/Render
 D:/apps/GitHub/Block-Game/bin/MyProject.exe: CMakeFiles/MyProject.dir/src/RenderTypes.cpp.obj
 D:/apps/GitHub/Block-Game/bin/MyProject.exe: CMakeFiles/MyProject.dir/src/Shader.cpp.obj
 D:/apps/GitHub/Block-Game/bin/MyProject.exe: CMakeFiles/MyProject.dir/src/stb.cpp.obj
-D:/apps/GitHub/Block-Game/bin/MyProject.exe: CMakeFiles/MyProject.dir/src/Texture.cpp.obj
 D:/apps/GitHub/Block-Game/bin/MyProject.exe: CMakeFiles/MyProject.dir/src/Animation.cpp.obj
 D:/apps/GitHub/Block-Game/bin/MyProject.exe: CMakeFiles/MyProject.dir/src/AnimationPlayer.cpp.obj
 D:/apps/GitHub/Block-Game/bin/MyProject.exe: CMakeFiles/MyProject.dir/src/Chunk.cpp.obj
@@ -643,6 +642,7 @@ D:/apps/GitHub/Block-Game/bin/MyProject.exe: CMakeFiles/MyProject.dir/src/Resour
 D:/apps/GitHub/Block-Game/bin/MyProject.exe: CMakeFiles/MyProject.dir/src/WorldManager.cpp.obj
 D:/apps/GitHub/Block-Game/bin/MyProject.exe: CMakeFiles/MyProject.dir/src/BlockLoader.cpp.obj
 D:/apps/GitHub/Block-Game/bin/MyProject.exe: CMakeFiles/MyProject.dir/src/Entity.cpp.obj
+D:/apps/GitHub/Block-Game/bin/MyProject.exe: CMakeFiles/MyProject.dir/src/Atlas.cpp.obj
 D:/apps/GitHub/Block-Game/bin/MyProject.exe: CMakeFiles/MyProject.dir/src/editor/EntityEditor.cpp.obj
 D:/apps/GitHub/Block-Game/bin/MyProject.exe: CMakeFiles/MyProject.dir/src/editor/ResourceEditor.cpp.obj
 D:/apps/GitHub/Block-Game/bin/MyProject.exe: CMakeFiles/MyProject.dir/src/Collision.cpp.obj

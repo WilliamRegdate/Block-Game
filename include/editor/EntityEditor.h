@@ -77,7 +77,7 @@ class EntityEditor
         EntityBlueprint m_saved;
         char m_idBuffer[64] = "";
 
-        // material editing (materials.json)
+        // material editing (materials/<id>.json)
         std::vector<std::string> m_textureFiles;   // image files under textures/
         MaterialBlueprint m_matEdit;
         MaterialBlueprint m_matSaved;

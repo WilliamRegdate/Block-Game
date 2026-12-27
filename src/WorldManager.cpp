@@ -6,16 +6,6 @@
 WorldManager::WorldManager(Renderer &renderer, ResourceController& manager)
     : renderer(renderer), resourceController(manager), mesher(manager)
 {
-    //TODO: need more robust block type preloading to keep thread safety
-    resourceController.GetOrLoadBlockBlueprint(generator.stone.ID);
-    resourceController.GetOrLoadBlockBlueprint(generator.cobblestone.ID);
-    resourceController.GetOrLoadBlockBlueprint(generator.log.ID);
-    resourceController.GetOrLoadBlockBlueprint(generator.mud.ID);
-    resourceController.GetOrLoadBlockBlueprint(generator.water.ID);
-    resourceController.GetOrLoadBlockBlueprint(generator.snow.ID);
-    resourceController.GetOrLoadBlockBlueprint(generator.sand.ID);
-    resourceController.GetOrLoadBlockBlueprint(generator.grass.ID);
-    resourceController.GetOrLoadBlockBlueprint(generator.redSand.ID);
 }
 
 WorldManager::~WorldManager()

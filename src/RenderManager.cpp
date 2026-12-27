@@ -2,7 +2,6 @@
 
 #include "VisualInstance.h"
 #include "Mesh.h"
-#include "Material.h"
 #include "Animation.h"
 
 bool RenderManager::AddInstance(VisualInstance& instance, InstanceTracker& tracker)
@@ -39,23 +38,6 @@ MeshTracker* RenderManager::GetMesh(uint32_t assetID)
     return it != m_meshes.end() ? &it->second : nullptr;
 }
 
-bool RenderManager::AddMaterial(Material& material, MaterialTracker& tracker)
-{
-    auto result = m_materials.emplace(material.ID, tracker);
-    return result.second; // false if this asset ID is already registered
-}
-
-void RenderManager::RemoveMaterial(uint32_t assetID)
-{
-    m_materials.erase(assetID);
-}
-
-MaterialTracker* RenderManager::GetMaterial(uint32_t assetID)
-{
-    auto it = m_materials.find(assetID);
-    return it != m_materials.end() ? &it->second : nullptr;
-}
-
 bool RenderManager::AddAnimation(BakedAnimationClip& clip, AnimationTracker& tracker)
 {
     auto result = m_animations.emplace(clip.ID, tracker);
@@ -88,20 +70,4 @@ ChunkTracker* RenderManager::GetChunk(RenderLayer layer, int64_t chunkID)
     auto& map = m_chunks[size_t(layer)];
     auto it = map.find(chunkID);
     return it != map.end() ? &it->second : nullptr;
-}
-bool RenderManager::AddChunkTexture(const std::string& path, ChunkTextureTracker& tracker)
-{
-    auto result = m_chunkTextures.emplace(path, tracker);
-    return result.second; // false if this path is already registered
-}
-
-void RenderManager::RemoveChunkTexture(const std::string& path)
-{
-    m_chunkTextures.erase(path);
-}
-
-ChunkTextureTracker* RenderManager::GetChunkTexture(const std::string& path)
-{
-    auto it = m_chunkTextures.find(path);
-    return it != m_chunkTextures.end() ? &it->second : nullptr;
 }

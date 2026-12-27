@@ -440,10 +440,6 @@ CMakeFiles/MyProject.dir/src/MeshLoader.cpp.obj: \
  C:/msys64/mingw64/include/c++/14.1.0/any \
  D:/apps/GitHub/Block-Game/include/engine/Mesh.h \
  D:/apps/GitHub/Block-Game/include/engine/Transform.h \
- D:/apps/GitHub/Block-Game/include/engine/Material.h \
- D:/apps/GitHub/Block-Game/include/engine/Texture.h \
- D:/apps/GitHub/Block-Game/include/stb/stb_image.h \
- C:/msys64/mingw64/include/c++/14.1.0/optional \
  D:/apps/GitHub/Block-Game/include/engine/Skeleton.h \
  D:/apps/GitHub/Block-Game/include/glm/gtx/quaternion.hpp \
  D:/apps/GitHub/Block-Game/include/glm/ext/quaternion_exponential.hpp \
@@ -456,6 +452,7 @@ CMakeFiles/MyProject.dir/src/MeshLoader.cpp.obj: \
  D:/apps/GitHub/Block-Game/include/glm/gtx/quaternion.inl \
  D:/apps/GitHub/Block-Game/include/engine/Animation.h \
  D:/apps/GitHub/Block-Game/include/engine/RenderTypes.h \
+ D:/apps/GitHub/Block-Game/include/engine/AtlasData.h \
  C:/msys64/mingw64/include/c++/14.1.0/list \
  C:/msys64/mingw64/include/c++/14.1.0/bits/stl_list.h \
  C:/msys64/mingw64/include/c++/14.1.0/bits/list.tcc \
