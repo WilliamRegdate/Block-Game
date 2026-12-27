@@ -7,6 +7,7 @@
 #include<vector>
 #include<cstdint>
 #include <array>
+#include <cmath>
 #include <glm/gtc/constants.hpp>
 
 #include "VisualInstance.h"
@@ -72,6 +73,9 @@ class Renderer
         void DrawChunkRange(uint32_t first, uint32_t count);
 
     private:
+        static constexpr float kNear = 0.1f;
+        static constexpr float kFar  = 5000.0f;
+
         // ---------------- Bookkeeping ----------------
 
         std::unique_ptr<Shader>        m_staticShader; // shader program for the static entity draws
@@ -143,12 +147,34 @@ class Renderer
         int    m_width = 0, m_height = 0;
 
         std::unique_ptr<Shader> m_ssaoShader;
-        std::unique_ptr<Shader> m_compositeShader;
         std::unique_ptr<SSBO> m_kernelSSBO;
 
         float m_aoRadius   = 0.5f;   // world units (blocks)
         float m_aoBias     = 0.03f;
         float m_aoStrength = 0.9f;
+
+        // ---------------- Bloom + godrays ----------------
+        void InitPostFX();
+        void ShutdownPostFX();
+        void DrawBloom();
+        void DrawGodrays();
+        void DrawComposite();
+
+        static constexpr int kBloomLevels = 6;
+
+        GLuint m_godrayFBO = 0, m_godrayTex = 0;
+        std::array<GLuint, kBloomLevels>     m_bloomFBO{};
+        std::array<GLuint, kBloomLevels>     m_bloomTex{};
+        std::array<glm::ivec2, kBloomLevels> m_bloomSize{};
+
+        std::unique_ptr<Shader> m_bloomShader;
+        std::unique_ptr<Shader> m_godrayShader;
+        std::unique_ptr<Shader> m_compositeShader;
+
+        float m_bloomThreshold  = 0.8f;
+        float m_bloomKnee       = 0.1f;
+        float m_bloomStrength   = 0.5f;
+        float m_godrayIntensity = 0.8f;
 };
 
 
