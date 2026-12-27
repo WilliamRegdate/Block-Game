@@ -36,6 +36,7 @@ Chunk WorldManager::LoadChunk(glm::ivec3 chunkPos)
 
 void WorldManager::Update(const glm::ivec3& center)
 {
+    ApplyRenderDistance();
     LoadChunks(center);
     SubmitSaves(center);
     DrainSaved();
@@ -44,6 +45,24 @@ void WorldManager::Update(const glm::ivec3& center)
     ScheduleMeshing(center);
     DrainMeshed();
     UploadMeshed();
+}
+
+// Tells the renderer how far apart chunk meshes can be. A change resizes its chunk
+// ring, which drops every mesh, so they're all marked to be meshed again.
+void WorldManager::ApplyRenderDistance()
+{
+    if (KeepRadius() == appliedKeepRadius)
+        return;
+    appliedKeepRadius = KeepRadius();
+
+    renderer.SetChunkRadius(appliedKeepRadius);
+    storage.ForEach([&](const glm::ivec3&, ChunkEntry& entry)
+    {
+        entry.onGPU = false;
+        if (entry.state == ChunkState::Uploaded)
+            entry.state = ChunkState::Generated;
+    });
+    lastCenter = glm::ivec3(INT_MAX);   // reload around the new distance
 }
 
 void WorldManager::SubmitGeneration()
@@ -112,6 +131,8 @@ void WorldManager::ScheduleMeshing(const glm::ivec3& center)
             meshResults.Push(std::move(res));
         });
     }
+    // neighbours weren't ready: keep them queued, or the edit is never meshed
+    dirtyChunks.insert(dirtyChunks.end(), deferred.begin(), deferred.end());
 
     const int r = static_cast<int>(renderDistance);
 
@@ -184,6 +205,16 @@ void WorldManager::UploadMeshed()
         ChunkEntry* e = storage.Find(c);
         if (e == nullptr || e->state != ChunkState::Meshed || !e->pendingMesh)
             continue;
+
+        // The centre can move while a mesh is being built. Uploading one that's now
+        // too far away could land it in the same ring slot as a near chunk.
+        const glm::ivec3 d = c - lastCenter;
+        if (d.x * d.x + d.y * d.y + d.z * d.z > KeepRadius() * KeepRadius())
+        {
+            e->pendingMesh.reset();
+            e->state = ChunkState::Generated;
+            continue;
+        }
 
         bool allOk = true, anyOk = false;
         for (size_t l = 0; l < RENDER_LAYER_COUNT; ++l)
@@ -293,7 +324,7 @@ void WorldManager::LoadChunks(const glm::ivec3& center)
         if (e.onGPU) renderer.RemoveChunk(coord);
     });
 
-    const int demoteSq = (r + 1) * (r + 1);
+    const int demoteSq = KeepRadius() * KeepRadius();
 
     //demote chunks that are not rendered but still need to be stored
     storage.ForEach([&](const glm::ivec3& coord, ChunkEntry& entry)

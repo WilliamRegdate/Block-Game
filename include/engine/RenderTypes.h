@@ -88,36 +88,24 @@ struct MeshHandle
 // ============================================================
 // Chunk constants
 // ============================================================
-// Chunk geometry is built from quads drawn as GL_TRIANGLES: 4 vertices per
-// quad, 6 indices per quad (0,1,2, 2,1,3 offset by 4 per quad).
+// Chunk meshes are indexed triangles. Most faces are quads, but ramps have triangles.
 constexpr uint32_t CHUNK_INDICES_PER_TRI = 3;
 
-// Everything needed to find and upload one chunk's GPU data.
-//
-// Unlike MeshHandle, a chunk's mesh ranges are not fixed for its lifetime -
-// they are re-reserved whenever the chunk is remeshed and its quad count
-// changes. So the handle has two parts with different lifetimes:
-//   - instanceRange: reserved when the chunk is registered, held until it's
-//     removed. This is what IsValid() checks.
-//   - vertexRange / indexRange: reserved by the latest mesh upload. Invalid
-//     while the chunk has no mesh (not meshed yet, or an empty chunk).
-//
-// The chunk quad SSBO has no range of its own: it mirrors the chunk EBO's
-// address space, so quad slot N belongs to indices [N*6, N*6+6).
-// QuadStart() is that mapping. This only holds because every index
-// allocation in the chunk EBO is a whole number of quads.
+// Everything needed to find one chunk layer's GPU data. Its two parts have
+// different lifetimes:
+//   - instanceRange: the chunk's slot in the instance ring, set when the chunk is
+//     registered. This is what IsValid() checks.
+//   - page / vertexRange / indexRange: where the latest mesh upload put it (see
+//     ChunkPages). Invalid while the chunk has no mesh. Offsets are within the page.
 struct ChunkHandle
 {
     BufferRange instanceRange; // in the chunk InstanceData SSBO; size is always 1
-    BufferRange vertexRange;   // in the chunk VBO, in vertices (quadCount * 4)
-    BufferRange indexRange;    // in the chunk EBO, in indices (quadCount * 6, start is a multiple of 6)
+    uint32_t    page = 0;      // only meaningful when HasMesh()
+    BufferRange vertexRange;   // in that page's VBO, in vertices
+    BufferRange indexRange;    // in that page's EBO, in indices (start is a multiple of 3)
 
     bool IsValid() const { return instanceRange.IsValid(); }
     bool HasMesh() const { return indexRange.IsValid(); }
-
-    // Only meaningful when HasMesh().
-    uint32_t QuadStart() const { return indexRange.start / CHUNK_INDICES_PER_TRI; }
-    uint32_t QuadCount() const { return indexRange.size  / CHUNK_INDICES_PER_TRI; }
 };
 
 
@@ -285,7 +273,7 @@ struct InstanceData
 struct ChunkInstanceData
 {
     glm::vec3 position = glm::vec3(0);
-    uint32_t firstIndex = 0;   // in indices, always a multiple of 6 (or 0 when indexCount is 0)
+    uint32_t firstIndex = 0;   // in indices within the page, a multiple of 3 (0 when indexCount is 0)
     uint32_t indexCount = 0;   // 0 means the chunk draws nothing
     uint32_t _pad[3]    = { 0, 0, 0 }; // pads to 32 bytes to match the std430 stride
 };
@@ -324,10 +312,15 @@ class GPUBuffer
         // persistent mapping.
         void Upload(GLintptr offsetBytes, const void* data, GLsizeiptr sizeBytes);
 
+        // Changes the size and throws the contents away. ID stays the same, so
+        // VAOs that point at this buffer stay valid.
+        void Reallocate(GLsizeiptr capacityBytes);
+
         void Delete();
 
     protected:
         GLenum m_target;
+        GLenum m_usage;
 };
 
 // Global vertex buffer - one for StaticVertex, one for

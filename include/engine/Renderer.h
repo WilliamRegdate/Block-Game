@@ -48,6 +48,11 @@ class Renderer
         void RemoveChunkMesh(const glm::ivec3& chunkCoord, RenderLayer layer);
         void RemoveChunk(const glm::ivec3& chunkCoord);   // every layer
 
+        // All chunks with a mesh must be within `radius` chunks of one centre (see
+        // ChunkRing). Changing it removes every chunk mesh.
+        void SetChunkRadius(int radius);
+        uint32_t ChunkPageCount() const;
+
         // ---------------- Per-frame ----------------
         void Render();
 
@@ -70,6 +75,8 @@ class Renderer
         void BuildChunkDrawList();  // one command per chunk that has a mesh; only does work when m_chunkListDirty
 
         void DrawChunkRange(uint32_t first, uint32_t count);
+        void CreateChunkVAOs();     // one for any page that doesn't have one yet
+        void ResizeChunkLists();    // command buffers, to match the number of ring slots
 
     private:
         // ---------------- Bookkeeping ----------------
@@ -91,12 +98,18 @@ class Renderer
         std::unique_ptr<SSBO>          m_animatedVisibleIndices; // uint32 instance slots, maxEntities long
         uint32_t                       m_animatedDrawCount = 0;  // commands to issue; set by whatever fills the buffers
 
-        std::unique_ptr<VAO>           m_chunkVAO;
-        std::unique_ptr<IndirectBuffer> m_chunkIndirect;      // DrawIndexedIndirectCommand[chunkCapacity], one per drawn chunk, packed from index 0
-        std::unique_ptr<SSBO>          m_chunkVisibleIndices; // uint32 chunk instance slots, chunkCapacity long; entry i belongs to command i
+        std::vector<std::unique_ptr<VAO>> m_chunkVAOs; // one per chunk page
+        std::unique_ptr<IndirectBuffer> m_chunkIndirect;      // DrawIndexedIndirectCommand per ring slot, one per drawn chunk, packed from index 0
+        std::unique_ptr<SSBO>          m_chunkVisibleIndices; // uint32 chunk instance slot per command; entry i belongs to command i
 
-        std::array<uint32_t, RENDER_LAYER_COUNT> m_chunkLayerFirst{};
-        std::array<uint32_t, RENDER_LAYER_COUNT> m_chunkLayerCount{};
+        // A run of commands that can go in one multi-draw: same layer, same page.
+        struct ChunkBatch
+        {
+            uint32_t page;
+            uint32_t first;
+            uint32_t count;
+        };
+        std::array<std::vector<ChunkBatch>, RENDER_LAYER_COUNT> m_chunkBatches;
         glm::vec3 m_lastSortPos{ 0.0f };
         std::vector<std::pair<float, const ChunkTracker*>> m_sortScratch;
 
@@ -110,8 +123,8 @@ class Renderer
         std::vector<uint32_t>                   m_animatedCursor;    // scratch, maxMeshTypes long
         std::vector<uint32_t>                   m_animatedVisible;   // CPU copy, maxEntities long
 
-        std::vector<DrawIndexedIndirectCommand> m_chunkCommands;  // CPU copy, chunkCapacity long
-        std::vector<uint32_t>                   m_chunkVisible;   // CPU copy, chunkCapacity long
+        std::vector<DrawIndexedIndirectCommand> m_chunkCommands;  // CPU copy, one per ring slot
+        std::vector<uint32_t>                   m_chunkVisible;   // CPU copy, one per ring slot
 
         bool                                    m_listsDirty = true;
         bool                                    m_chunkListDirty = true; // set by Add/Update/RemoveChunk

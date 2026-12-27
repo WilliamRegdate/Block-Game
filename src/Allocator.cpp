@@ -6,9 +6,8 @@
 #include <cfloat>
 #include <iostream>
 #include "AABB.h"
+#include "world/ChunkHelpers.h"
 
-// Everything in this block is file-local: the free-list logic has no GL
-// dependency and can be tested on its own.
 namespace
 {
 
@@ -23,69 +22,6 @@ namespace
             mx = glm::max(mx, v.position);
         }
         return AABB{ mn, mx };
-    }
-
-    constexpr uint32_t INVALID_RANGE = 0xFFFFFFFFu;
-
-    void SeedSlots(std::vector<EmptySlot>& slots, uint32_t count)
-    {
-        if (count > 0)
-            slots.push_back(EmptySlot{ 0, count });
-    }
-
-    // First-fit. Returns the start of a free range of `size` elements,
-    // or INVALID_RANGE if no free range is big enough.
-    uint32_t AllocRange(std::vector<EmptySlot>& slots, uint32_t size)
-    {
-        for (size_t i = 0; i < slots.size(); ++i)
-        {
-            if (slots[i].size < size)
-                continue;
-
-            const uint32_t start = slots[i].start;
-            slots[i].start += size;
-            slots[i].size  -= size;
-
-            if (slots[i].size == 0)
-                slots.erase(slots.begin() + i);
-            return start;
-        }
-        return INVALID_RANGE;
-    }
-
-    // Returns a range to the free list, keeping the list sorted by start
-    // and merging with any free neighbours so space doesn't fragment.
-    void FreeRange(std::vector<EmptySlot>& slots, uint32_t start, uint32_t size)
-    {
-        auto it = std::lower_bound(slots.begin(), slots.end(), start,
-            [](const EmptySlot& s, uint32_t value) { return s.start < value; });
-
-        size_t i = static_cast<size_t>(it - slots.begin());
-        slots.insert(it, EmptySlot{ start, size });
-
-        // merge with the slot after
-        if (i + 1 < slots.size() && slots[i].start + slots[i].size == slots[i + 1].start)
-        {
-            slots[i].size += slots[i + 1].size;
-            slots.erase(slots.begin() + i + 1);
-        }
-
-        // merge with the slot before
-        if (i > 0 && slots[i - 1].start + slots[i - 1].size == slots[i].start)
-        {
-            slots[i - 1].size += slots[i].size;
-            slots.erase(slots.begin() + i);
-        }
-    }
-
-    // How many whole quads the chunk EBO can hold. The EBO free list is seeded
-    // with exactly quads * 6 indices and every chunk allocation is a multiple of
-    // 6, so every firstIndex is a multiple of 6 and firstIndex / 6 is a valid
-    // slot in the quad SSBO. The quad SSBO is sized from this same number.
-    uint32_t ChunkTriCapacity(const RenderConfig& config)
-    {
-        const uint32_t indexCapacity = static_cast<uint32_t>(config.chunkIndexCapacityBytes / sizeof(uint32_t));
-        return indexCapacity / CHUNK_INDICES_PER_TRI;
     }
 
 } // namespace
@@ -113,11 +49,10 @@ Allocator::Allocator(RenderConfig config, RenderManager* manager)
     atlasEntrySSBO(config.maxAtlasEntries * sizeof(AtlasEntry)),
     atlasEntryCapacity(config.maxAtlasEntries),
     animationDescriptorSSBO(config.maxAnimations * sizeof(AnimationDescriptor)),
-    // Chunk meshes are rewritten on every remesh, so they're dynamic, not static.
-    chunkVBO(config.chunkVertexCapacityBytes, GL_DYNAMIC_DRAW),
-    chunkEBO(config.chunkIndexCapacityBytes, GL_DYNAMIC_DRAW),
-    chunkInstanceDataSSBO(static_cast<GLsizeiptr>(config.chunkCapacity * sizeof(ChunkInstanceData))),
-    chunkTriMaterialSSBO(static_cast<GLsizeiptr>(ChunkTriCapacity(config) * sizeof(uint32_t)))
+    chunkPages(config.chunkPages),
+    chunkRing{ config.chunkRadius },
+    chunkInstanceSSBO(static_cast<GLsizeiptr>(chunkRing.SlotCount() * sizeof(ChunkInstanceData))),
+    chunkSlotOwner(chunkRing.SlotCount())
 {
     // Start every buffer as one big empty range.
     SeedSlots(staticVBO.emptySlots, static_cast<uint32_t>(config.staticVertexCapacityBytes / sizeof(StaticVertex)));
@@ -135,13 +70,6 @@ Allocator::Allocator(RenderConfig config, RenderManager* manager)
 
     SeedSlots(animationDescriptorSSBO.emptySlots, config.maxAnimations);
 
-    // ---- chunks ----
-    SeedSlots(chunkVBO.emptySlots, static_cast<uint32_t>(config.chunkVertexCapacityBytes / sizeof(ChunkVertex)));
-    // Seeded in whole quads (see ChunkQuadCapacity), so every index range handed out
-    // starts on a multiple of 6.
-    SeedSlots(chunkEBO.emptySlots, ChunkTriCapacity(config) * CHUNK_INDICES_PER_TRI);
-    SeedSlots(chunkInstanceDataSSBO.emptySlots, static_cast<uint32_t>(config.chunkCapacity));
-    // chunkTriMaterialSSBO is deliberately NOT seeded: it has no free list, it mirrors the EBO's.
 }
 
 // ============================================================
@@ -607,30 +535,39 @@ bool Allocator::UploadInstanceData(VisualInstance& instance)
 }
 
 
-ChunkTracker Allocator::AllocateChunk(RenderLayer layer, uint64_t chunkID, const glm::vec3& worldPosition)
+// ============================================================
+// Chunks
+// ============================================================
+
+ChunkTracker Allocator::AllocateChunk(RenderLayer layer, const glm::ivec3& coord)
 {
-    ChunkTracker tracker{};
+    const uint64_t chunkID = ChunkCoord::ToID(coord);
     if (entityManager->GetChunk(layer, chunkID) != nullptr)
-        return tracker;
-
-    const uint32_t slot = AllocRange(chunkInstanceDataSSBO.emptySlots, 1);
-    if (slot == INVALID_RANGE)
-        return tracker;
-
-    tracker.chunkID                  = chunkID;
-    tracker.handle.instanceRange     = BufferRange{ slot, 1 };
-    tracker.center                   = worldPosition + glm::vec3(float(Chunk::SIZE) * 0.5f);
-
-    if (!entityManager->AddChunk(layer, chunkID, tracker))
-    {
-        FreeRange(chunkInstanceDataSSBO.emptySlots, slot, 1);
         return ChunkTracker{};
+
+    const uint32_t slot = chunkRing.Slot(layer, coord);
+
+    // Only happens if the caller keeps chunks further apart than the ring allows.
+    // The new chunk wins, as the one already there is the one left behind.
+    if (chunkSlotOwner[slot])
+    {
+        std::cerr << "Allocator: chunk ring collision, is the chunk radius too small?\n";
+        DeallocateChunk(layer, *chunkSlotOwner[slot]);
     }
 
-    UploadChunkInstanceData(layer, worldPosition, chunkID);
+    ChunkTracker tracker{};
+    tracker.chunkID              = chunkID;
+    tracker.coord                = coord;
+    tracker.center               = (glm::vec3(coord) + 0.5f) * float(Chunk::SIZE);
+    tracker.handle.instanceRange = BufferRange{ slot, 1 };
+
+    if (!entityManager->AddChunk(layer, chunkID, tracker))
+        return ChunkTracker{};
+
+    chunkSlotOwner[slot] = chunkID;
+    UploadChunkInstanceData(tracker);
     return tracker;
 }
-
 
 void Allocator::DeallocateChunk(RenderLayer layer, uint64_t chunkID)
 {
@@ -638,38 +575,23 @@ void Allocator::DeallocateChunk(RenderLayer layer, uint64_t chunkID)
     if (tracker == nullptr || !tracker->handle.IsValid())
         return;
 
-    FreeChunkMeshRanges(tracker->handle);
+    chunkPages.Free(tracker->handle);
 
     // Zero the GPU slot first so a stale indirect command that still points at it
     // draws nothing instead of the old chunk.
+    const uint32_t slot = tracker->handle.instanceRange.start;
     const ChunkInstanceData empty{};
-    chunkInstanceDataSSBO.buffer.Upload(
-        static_cast<GLintptr>(tracker->handle.instanceRange.start) * sizeof(ChunkInstanceData),
-        &empty, sizeof(ChunkInstanceData));
-
-    FreeRange(chunkInstanceDataSSBO.emptySlots,
-              tracker->handle.instanceRange.start, tracker->handle.instanceRange.size);
+    chunkInstanceSSBO.Upload(static_cast<GLintptr>(slot) * sizeof(ChunkInstanceData),
+                             &empty, sizeof(ChunkInstanceData));
+    chunkSlotOwner[slot].reset();
 
     entityManager->RemoveChunk(layer, chunkID);
 }
 
-// Frees just the vertex and index ranges and marks them invalid in the handle.
-// The quad SSBO needs nothing: it has no free list, its slots go free with the EBO range.
-void Allocator::FreeChunkMeshRanges(ChunkHandle& handle)
-{
-    if (handle.vertexRange.IsValid())
-        FreeRange(chunkVBO.emptySlots, handle.vertexRange.start, handle.vertexRange.size);
-    if (handle.indexRange.IsValid())
-        FreeRange(chunkEBO.emptySlots, handle.indexRange.start, handle.indexRange.size);
-
-    handle.vertexRange = BufferRange{};
-    handle.indexRange  = BufferRange{};
-}
-
-bool Allocator::UploadChunkMesh(RenderLayer layer, uint64_t chunkID, const glm::vec3& worldPosition,
-                                    const std::vector<ChunkVertex>& vertices,
-                                    const std::vector<uint32_t>& indices,
-                                    const std::vector<uint32_t>& triangleMaterials)
+bool Allocator::UploadChunkMesh(RenderLayer layer, uint64_t chunkID,
+                                const std::vector<ChunkVertex>& vertices,
+                                const std::vector<uint32_t>& indices,
+                                const std::vector<uint32_t>& triangleMaterials)
 {
     ChunkTracker* tracker = entityManager->GetChunk(layer, chunkID);
     if (tracker == nullptr || !tracker->handle.IsValid())
@@ -679,101 +601,64 @@ bool Allocator::UploadChunkMesh(RenderLayer layer, uint64_t chunkID, const glm::
 
     if (indices.empty())
     {
-        FreeChunkMeshRanges(h);
-        return UploadChunkInstanceData(layer, worldPosition, chunkID);
+        chunkPages.Free(h);
+        UploadChunkInstanceData(*tracker);
+        return true;
     }
 
     const uint32_t vertexCount = static_cast<uint32_t>(vertices.size());
     const uint32_t indexCount  = static_cast<uint32_t>(indices.size());
-    const uint32_t triCount    = indexCount / CHUNK_INDICES_PER_TRI;
 
-    // These replace the old vertices.size() check. They guard what actually matters:
-    if (indexCount % CHUNK_INDICES_PER_TRI != 0) return false;   // whole triangles only
-    if (triangleMaterials.size() != triCount)    return false;   // one material per triangle
-    // (optional, debug only) every index must point inside this chunk's vertices:
-    // assert(*std::max_element(indices.begin(), indices.end()) < vertexCount);
+    if (indexCount % CHUNK_INDICES_PER_TRI != 0) return false;                   // whole triangles only
+    if (triangleMaterials.size() != indexCount / CHUNK_INDICES_PER_TRI) return false; // one material per triangle
 
     const bool reuseRanges = h.HasMesh()
                           && h.indexRange.size  == indexCount
-                          && h.vertexRange.size == vertexCount;   // vertex count now varies independently
+                          && h.vertexRange.size == vertexCount;
     if (!reuseRanges)
     {
-        const uint32_t vertexStart = AllocRange(chunkVBO.emptySlots, vertexCount);
-        if (vertexStart == INVALID_RANGE)
+        // Reserve the new space before freeing the old, so a failure keeps the old mesh.
+        // The new space may be in a different page.
+        ChunkHandle moved = h;
+        if (!chunkPages.Allocate(vertexCount, indexCount, moved))
             return false;
 
-        const uint32_t indexStart = AllocRange(chunkEBO.emptySlots, indexCount);
-        if (indexStart == INVALID_RANGE)
-        {
-            FreeRange(chunkVBO.emptySlots, vertexStart, vertexCount);
-            return false;
-        }
-
-        FreeChunkMeshRanges(h);
-        h.vertexRange = BufferRange{ vertexStart, vertexCount };
-        h.indexRange  = BufferRange{ indexStart,  indexCount };
+        chunkPages.Free(h);
+        h = moved;
     }
 
-    assert(h.indexRange.start % CHUNK_INDICES_PER_TRI == 0);
-
-    chunkVBO.buffer.Upload(static_cast<GLintptr>(h.vertexRange.start) * sizeof(ChunkVertex),
-                           vertices.data(), vertexCount * sizeof(ChunkVertex));
-
-    chunkEBO.buffer.Upload(static_cast<GLintptr>(h.indexRange.start) * sizeof(uint32_t),
-                           indices.data(), indexCount * sizeof(uint32_t));
-
-    chunkTriMaterialSSBO.buffer.Upload(
-        static_cast<GLintptr>(h.indexRange.start / CHUNK_INDICES_PER_TRI) * sizeof(uint32_t),
-        triangleMaterials.data(), triCount * sizeof(uint32_t));
-
-    return UploadChunkInstanceData(layer,worldPosition, chunkID);
-}
-
-bool Allocator::BuildChunkInstanceData(RenderLayer layer, const glm::ivec3& chunkPosition, uint64_t chunkID, ChunkInstanceData& out, ChunkHandle& handle)
-{
-    ChunkTracker* tracker = entityManager->GetChunk(layer, chunkID);
-    if (tracker == nullptr || !tracker->handle.IsValid())
-        return false;
-
-    handle = tracker->handle;
-
-    out = ChunkInstanceData{};   // zeroes the padding too
-    out.position   = chunkPosition;
-    out.firstIndex = handle.HasMesh() ? handle.indexRange.start : 0;
-    out.indexCount = handle.HasMesh() ? handle.indexRange.size  : 0;
+    chunkPages.Upload(h, vertices.data(), indices.data(), triangleMaterials.data());
+    UploadChunkInstanceData(*tracker);
     return true;
 }
 
-bool Allocator::UploadChunkInstanceData(RenderLayer layer, const glm::ivec3& chunkPosition, uint64_t chunkID)
+void Allocator::UploadChunkInstanceData(const ChunkTracker& chunk)
 {
-    ChunkInstanceData data;
-    ChunkHandle handle;
-    if (!BuildChunkInstanceData(layer, chunkPosition ,chunkID, data, handle))
-        return false;
+    const ChunkHandle& h = chunk.handle;
 
-    chunkInstanceDataSSBO.buffer.Upload(
-        static_cast<GLintptr>(handle.instanceRange.start) * sizeof(ChunkInstanceData),
-        &data, sizeof(ChunkInstanceData));
-    return true;
+    ChunkInstanceData data{};   // zeroes the padding too
+    data.position   = glm::vec3(chunk.coord);
+    data.firstIndex = h.HasMesh() ? h.indexRange.start : 0;
+    data.indexCount = h.HasMesh() ? h.indexRange.size  : 0;
+
+    chunkInstanceSSBO.Upload(static_cast<GLintptr>(h.instanceRange.start) * sizeof(ChunkInstanceData),
+                             &data, sizeof(ChunkInstanceData));
 }
 
-bool Allocator::BuildChunkDrawCommand(RenderLayer layer, uint64_t chunkID, DrawIndexedIndirectCommand& out)
+void Allocator::SetChunkRadius(int radius)
 {
-    ChunkTracker* tracker = entityManager->GetChunk(layer, chunkID);
-    if (tracker == nullptr || !tracker->handle.IsValid() || !tracker->handle.HasMesh())
-        return false;
+    for (size_t l = 0; l < RENDER_LAYER_COUNT; ++l)
+    {
+        const RenderLayer layer = static_cast<RenderLayer>(l);
+        std::vector<uint64_t> live; // collected first: removing while iterating isn't safe
+        entityManager->ForEachChunk(layer, [&](const ChunkTracker& t) { live.push_back(t.chunkID); });
+        for (uint64_t id : live)
+            DeallocateChunk(layer, id);
+    }
 
-    const ChunkHandle& h = tracker->handle;
-
-    // Indices are chunk-local, so baseVertex moves them to this chunk's vertices.
-    // baseInstance is the instance slot: the vertex shader reads gl_BaseInstance
-    // to find this chunk's ChunkInstanceData (and from there, its triangle materials).
-    out.indexCount    = h.indexRange.size;
-    out.instanceCount = 1;
-    out.firstIndex    = h.indexRange.start;
-    out.baseVertex    = static_cast<int32_t>(h.vertexRange.start);
-    out.baseInstance  = h.instanceRange.start;
-    return true;
+    chunkRing.radius = radius;
+    chunkSlotOwner.assign(chunkRing.SlotCount(), std::nullopt);
+    chunkInstanceSSBO.Reallocate(static_cast<GLsizeiptr>(chunkRing.SlotCount() * sizeof(ChunkInstanceData)));
 }
 
 
@@ -798,10 +683,8 @@ void Allocator::Shutdown()
 
     animationDescriptorSSBO.buffer.Delete();
 
-    chunkVBO.buffer.Delete();
-    chunkEBO.buffer.Delete();
-    chunkInstanceDataSSBO.buffer.Delete();
-    chunkTriMaterialSSBO.buffer.Delete();
+    chunkPages.Delete();
+    chunkInstanceSSBO.Delete();
 }
 
 // ============================================================

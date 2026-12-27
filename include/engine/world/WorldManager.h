@@ -17,7 +17,7 @@
 class WorldManager
 {
     public:
-        uint32_t renderDistance = 16;
+        uint32_t renderDistance = 32;
         
         explicit WorldManager(Renderer& renderer, ResourceController& manager);
         ~WorldManager();
@@ -71,6 +71,12 @@ class WorldManager
         };
         
         
+        // Chunk meshes are only kept within this distance (in chunks) of the centre.
+        // The renderer's chunk ring relies on it.
+        int KeepRadius() const { return static_cast<int>(renderDistance) + 1; }
+        int appliedKeepRadius = 0;   // what the renderer was last told
+        void ApplyRenderDistance();
+
         ChunkNeighbourhood BuildNeighbourhood(const glm::ivec3& c);
         void LoadChunks(const glm::ivec3& center);
         void DrainGenerated();

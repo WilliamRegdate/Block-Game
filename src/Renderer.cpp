@@ -33,13 +33,15 @@ void Renderer::Init()
     config.maxMeshTypes = 1024;
     config.maxMaterials = 600;
 
-    config.chunkCapacity  = 65536;
+    // Chunk geometry comes in pages, created as needed. Per page: 2M vertices (16 MiB),
+    // 3M indices (12 MiB, the 1.5 indices per vertex that quads use) and one material
+    // per triangle (4 MiB), so 32 MiB a page and up to 1 GiB in all.
+    config.chunkPages.vertices = 2 * 1024 * 1024;
+    config.chunkPages.indices  = 3 * 1024 * 1024;
+    config.chunkPages.maxPages = 32;
 
-    // Chunk geometry: 8-byte vertices, 4 per quad, so 128 MiB = 16M vertices = 4M quads.
-    // The index buffer has to hold 6 indices per quad (4M * 6 * 4 bytes = 96 MiB). The quad
-    // SSBO is sized from the index buffer, so keep these two in this ratio or one runs out first.
-    config.chunkVertexCapacityBytes = 128 * 1024 * 1024;
-    config.chunkIndexCapacityBytes  =  96 * 1024 * 1024;
+    // WorldManager changes this to suit its render distance.
+    config.chunkRadius = 17;
 
     config.maxAtlasEntries = 4096;
 
@@ -65,9 +67,10 @@ void Renderer::Init()
     m_animatedVisibleIndices = std::make_unique<SSBO>(config.maxEntities * sizeof(uint32_t));
     m_animatedVAO            = std::make_unique<VAO>();
 
-    m_chunkIndirect     = std::make_unique<IndirectBuffer>(config.chunkCapacity * sizeof(DrawIndexedIndirectCommand));
-    m_chunkVisibleIndices = std::make_unique<SSBO>(config.chunkCapacity * sizeof(uint32_t));
-    m_chunkVAO            = std::make_unique<VAO>();
+    // Sized by ResizeChunkLists below. The VAOs are made per page, as pages appear.
+    m_chunkIndirect       = std::make_unique<IndirectBuffer>(0);
+    m_chunkVisibleIndices = std::make_unique<SSBO>(0);
+    ResizeChunkLists();
 
     VBO& staticVbo = m_allocator->StaticVBO();
     GLsizeiptr staticStride = sizeof(StaticVertex);
@@ -105,28 +108,6 @@ void Renderer::Init()
     m_animatedVisible.assign(config.maxEntities, 0);
 
 
-    // Chunk vertex attributes. ChunkVertex is 8 packed bytes, so every attribute is read as
-    // unsigned BYTES (a GL_UNSIGNED_INT read here would pull 4 bytes per component from the
-    // wrong offsets). The shader declares them as uint / uint / uvec3 / uvec3, so LinkAttrib
-    // must use glVertexAttribIPointer for integer types - the float path would convert them.
-    VBO& chunkVbo = m_allocator->ChunkVBO();
-    GLsizeiptr chunkStride = sizeof(ChunkVertex);
-
-    m_chunkVAO->LinkAttrib(chunkVbo, 0, 1, GL_UNSIGNED_BYTE,chunkStride, (void*)offsetof(ChunkVertex, normalLight));
-    m_chunkVAO->LinkAttrib(chunkVbo, 1, 1, GL_UNSIGNED_BYTE,chunkStride, (void*)offsetof(ChunkVertex, uvLight));
-    m_chunkVAO->LinkAttrib(chunkVbo, 2, 3, GL_UNSIGNED_BYTE,chunkStride, (void*)offsetof(ChunkVertex, position));
-    m_chunkVAO->LinkAttrib(chunkVbo, 3, 3, GL_UNSIGNED_BYTE,chunkStride, (void*)offsetof(ChunkVertex, color));
-    // Per-instance: the chunk's slot in the chunk instance SSBO. Each command draws one
-    // instance, and its baseInstance indexes this list.
-    m_chunkVAO->LinkAttrib(*m_chunkVisibleIndices, 4, 1, GL_UNSIGNED_INT,sizeof(uint32_t), (void*)0, 1);
-
-    m_chunkVAO->Bind();
-    m_allocator->ChunkEBO().Bind();
-    m_chunkVAO->Unbind();
-
-    m_chunkCommands.assign(config.chunkCapacity, DrawIndexedIndirectCommand{});
-    m_chunkVisible.assign(config.chunkCapacity, 0);
-
     m_skyShader = std::make_unique<Shader>("../resources/shaders/sky.vert", "../resources/shaders/sky.frag");
     m_skyVAO    = std::make_unique<VAO>();  
 
@@ -153,7 +134,8 @@ void Renderer::Shutdown()
     if (m_animatedIndirect)       m_animatedIndirect->Delete();
     if (m_animatedVisibleIndices) m_animatedVisibleIndices->Delete();
 
-    if (m_chunkVAO)            m_chunkVAO->Delete();
+    for (auto& vao : m_chunkVAOs) vao->Delete();
+    m_chunkVAOs.clear();
     if (m_chunkIndirect)       m_chunkIndirect->Delete();
     if (m_chunkVisibleIndices) m_chunkVisibleIndices->Delete();
 
@@ -257,9 +239,8 @@ bool Renderer::SetChunkMesh(const glm::ivec3& coord, RenderLayer layer, const Ch
 {
     if (!m_allocator) return false;
 
-    const uint64_t  id  = ChunkCoord::ToID(coord);
-    const glm::vec3 pos = glm::vec3(coord) * float(Chunk::SIZE);
-    const bool has = m_renderManager->GetChunk(layer, id) != nullptr;
+    const uint64_t id  = ChunkCoord::ToID(coord);
+    const bool     has = m_renderManager->GetChunk(layer, id) != nullptr;
 
     if (mesh.indices.empty())
     {
@@ -267,10 +248,14 @@ bool Renderer::SetChunkMesh(const glm::ivec3& coord, RenderLayer layer, const Ch
         return true;
     }
 
-    if (!has && !m_allocator->AllocateChunk(layer, id, pos).handle.IsValid())
-        return false;
+    if (!has)
+    {
+        if (!m_allocator->AllocateChunk(layer, coord).handle.IsValid())
+            return false;
+        m_chunkListDirty = true;
+    }
 
-    if (!m_allocator->UploadChunkMesh(layer, id, coord, mesh.vertices, mesh.indices, mesh.triangleMaterials))
+    if (!m_allocator->UploadChunkMesh(layer, id, mesh.vertices, mesh.indices, mesh.triangleMaterials))
     {
         if (!has) m_allocator->DeallocateChunk(layer, id);   // nothing half-registered
         return false;
@@ -290,6 +275,65 @@ void Renderer::RemoveChunk(const glm::ivec3& coord)
 {
     for (size_t l = 0; l < RENDER_LAYER_COUNT; ++l)
         RemoveChunkMesh(coord, static_cast<RenderLayer>(l));
+}
+
+void Renderer::SetChunkRadius(int radius)
+{
+    if (!m_allocator || radius == m_allocator->ChunkRadius())
+        return;
+
+    m_allocator->SetChunkRadius(radius);
+    ResizeChunkLists();
+}
+
+uint32_t Renderer::ChunkPageCount() const
+{
+    return m_allocator ? m_allocator->Chunks().Count() : 0;
+}
+
+void Renderer::ResizeChunkLists()
+{
+    const uint32_t slots = m_allocator->ChunkSlotCount();
+
+    m_chunkIndirect->Reallocate(static_cast<GLsizeiptr>(slots) * sizeof(DrawIndexedIndirectCommand));
+    m_chunkVisibleIndices->Reallocate(static_cast<GLsizeiptr>(slots) * sizeof(uint32_t));
+    m_chunkCommands.assign(slots, DrawIndexedIndirectCommand{});
+    m_chunkVisible.assign(slots, 0);
+
+    for (auto& batches : m_chunkBatches)
+        batches.clear();
+    m_chunkListDirty = true;
+}
+
+// ChunkVertex is 8 packed bytes, so every attribute is read as unsigned BYTES (a
+// GL_UNSIGNED_INT read here would pull 4 bytes per component from the wrong offsets).
+// The shader declares them as uint / uint / uvec3 / uvec3, so LinkAttrib must use
+// glVertexAttribIPointer for integer types - the float path would convert them.
+void Renderer::CreateChunkVAOs()
+{
+    ChunkPages& pages = m_allocator->Chunks();
+    while (m_chunkVAOs.size() < pages.Count())
+    {
+        const uint32_t page = static_cast<uint32_t>(m_chunkVAOs.size());
+        VBO& vbo = pages.Vertices(page);
+        const GLsizeiptr stride = sizeof(ChunkVertex);
+
+        auto vao = std::make_unique<VAO>();
+        vao->LinkAttrib(vbo, 0, 1, GL_UNSIGNED_BYTE, stride, (void*)offsetof(ChunkVertex, normalLight));
+        vao->LinkAttrib(vbo, 1, 1, GL_UNSIGNED_BYTE, stride, (void*)offsetof(ChunkVertex, uvLight));
+        vao->LinkAttrib(vbo, 2, 3, GL_UNSIGNED_BYTE, stride, (void*)offsetof(ChunkVertex, position));
+        vao->LinkAttrib(vbo, 3, 3, GL_UNSIGNED_BYTE, stride, (void*)offsetof(ChunkVertex, color));
+        // Per-instance: the chunk's slot in the chunk instance SSBO. Each command draws one
+        // instance, and its baseInstance indexes this list.
+        vao->LinkAttrib(*m_chunkVisibleIndices, 4, 1, GL_UNSIGNED_INT, sizeof(uint32_t), (void*)0, 1);
+
+        // The element buffer binding is VAO state, and LinkAttrib doesn't set it.
+        vao->Bind();
+        pages.Indices(page).Bind();
+        vao->Unbind();   // unbind the VAO first, so EBO::Unbind() can't clear this binding
+
+        m_chunkVAOs.push_back(std::move(vao));
+    }
 }
 
 // ============================================================
@@ -421,9 +465,11 @@ void Renderer::DrawAnimated()
 
 void Renderer::DrawChunks()
 {
-    uint32_t total = 0;
-    for (uint32_t c : m_chunkLayerCount) total += c;
-    if (!m_chunkShader || !m_allocator || !m_chunkVAO || total == 0) return;
+    bool anything = false;
+    for (const auto& batches : m_chunkBatches) anything = anything || !batches.empty();
+    if (!m_chunkShader || !m_allocator || !anything) return;
+
+    CreateChunkVAOs();
 
     m_chunkShader->Activate();
     UploadCameraMatrix(*m_chunkShader);                         // needs the program active
@@ -432,13 +478,11 @@ void Renderer::DrawChunks()
 
     // optional fog
     m_chunkShader->SetVec3("uCameraPos", m_camera->position);   // use whatever your Camera calls its position
-    m_chunkShader->SetFloat("uFogEnd", 480.0f);                 // your view distance in blocks, or less
+    m_chunkShader->SetFloat("uFogEnd", 2000.0f);                 // your view distance in blocks, or less
 
     m_allocator->ChunkInstanceSSBO().BindBase(0);       // layout(std430, binding = 0) in the vert shader
-    m_allocator->ChunkTriMaterialSSBO().BindBase(1);    // layout(std430, binding = 1) in the frag shader
     m_allocator->BindMaterials(2);                      // materials at 2, atlas entries at 5, pages on unit 0
 
-    m_chunkVAO->Bind();          // chunk VBO + EBO + visible-index attribute
     m_chunkIndirect->Bind();     // GL_DRAW_INDIRECT_BUFFER is global state, not VAO state
 
     const GLboolean blendWasOn = glIsEnabled(GL_BLEND);
@@ -446,7 +490,7 @@ void Renderer::DrawChunks()
 
     for (size_t l = 0; l < RENDER_LAYER_COUNT; ++l)
     {
-        if (m_chunkLayerCount[l] == 0) continue;
+        if (m_chunkBatches[l].empty()) continue;
         const LayerState& s = LAYER_STATE[l];
 
         if (s.blend) { glEnable(GL_BLEND); glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA); }
@@ -454,7 +498,12 @@ void Renderer::DrawChunks()
         glDepthMask(s.depthWrite ? GL_TRUE : GL_FALSE);
         if (s.cullFaces) glEnable(GL_CULL_FACE); else glDisable(GL_CULL_FACE);
 
-        DrawChunkRange(m_chunkLayerFirst[l], m_chunkLayerCount[l]);
+        for (const ChunkBatch& batch : m_chunkBatches[l])
+        {
+            m_chunkVAOs[batch.page]->Bind();   // the page's vertices, indices and the visible-index attribute
+            m_allocator->Chunks().Materials(batch.page).BindBase(1); // layout(std430, binding = 1) in the frag shader
+            DrawChunkRange(batch.first, batch.count);
+        }
     }
 
     glDepthMask(GL_TRUE);
@@ -462,7 +511,7 @@ void Renderer::DrawChunks()
     if (cullWasOn)  glEnable(GL_CULL_FACE); else glDisable(GL_CULL_FACE);
 
     m_chunkIndirect->Unbind();
-    m_chunkVAO->Unbind();
+    glBindVertexArray(0);
 }
 
 void Renderer::DrawChunkRange(uint32_t first, uint32_t count)
@@ -567,6 +616,10 @@ void Renderer::BuildDrawLists()
 // Unlike entities there's no instancing to count, since every chunk is its own mesh, so there's
 // no prefix sum: command i simply draws instance i, and m_chunkVisible[i] says which chunk.
 //
+// Commands are grouped into batches by page. Opaque chunks are sorted by page, giving one
+// batch per page. Transparent chunks have to stay back to front, so a new batch starts
+// whenever the page changes.
+//
 // TODO: CHUNK - this is where culling goes. CullPass would filter this list (frustum, then the
 // occlusion/face-connectivity work) instead of every chunk with a mesh being added.
 void Renderer::BuildChunkDrawList()
@@ -575,7 +628,7 @@ void Renderer::BuildChunkDrawList()
 
     constexpr float kResortDistance = 8.0f;   // blocks the camera may move before re-sorting
     const glm::vec3 camPos = m_camera->position;
-    const bool needResort = m_chunkLayerCount[size_t(RenderLayer::Transparent)] > 0 &&
+    const bool needResort = !m_chunkBatches[size_t(RenderLayer::Transparent)].empty() &&
                             glm::distance(camPos, m_lastSortPos) > kResortDistance;
 
     if (!m_chunkListDirty && !needResort) return;
@@ -583,47 +636,43 @@ void Renderer::BuildChunkDrawList()
     m_lastSortPos    = camPos;
 
     uint32_t count = 0;
-    auto emit = [&](const ChunkTracker& t)
-    {
-        const ChunkHandle& h = t.handle;
-        if (!h.IsValid() || !h.HasMesh() || count >= m_chunkCommands.size())
-            return;
-
-        DrawIndexedIndirectCommand& cmd = m_chunkCommands[count];
-        cmd.indexCount    = h.indexRange.size;
-        cmd.instanceCount = 1;
-        cmd.firstIndex    = h.indexRange.start;
-        cmd.baseVertex    = static_cast<int32_t>(h.vertexRange.start);
-        cmd.baseInstance  = count;               // position in m_chunkVisible, across all layers
-        m_chunkVisible[count] = h.instanceRange.start;
-        ++count;
-    };
-
     for (size_t l = 0; l < RENDER_LAYER_COUNT; ++l)
     {
-        const RenderLayer layer = static_cast<RenderLayer>(l);
-        m_chunkLayerFirst[l] = count;
+        const bool backToFront = LAYER_STATE[l].sortBackToFront;
 
-        if (layer == RenderLayer::Transparent)
+        m_sortScratch.clear();
+        m_renderManager->ForEachChunk(static_cast<RenderLayer>(l), [&](const ChunkTracker& t)
         {
-            m_sortScratch.clear();
-            m_renderManager->ForEachChunk(layer, [&](const ChunkTracker& t)
-            {
-                if (!t.handle.IsValid() || !t.handle.HasMesh()) return;
-                const glm::vec3 d = t.center - camPos;
-                m_sortScratch.emplace_back(glm::dot(d, d), &t);
-            });
-            std::sort(m_sortScratch.begin(), m_sortScratch.end(),
-                      [](const auto& a, const auto& b) { return a.first > b.first; });   // farthest first
-            for (const auto& entry : m_sortScratch)
-                emit(*entry.second);
-        }
-        else
-        {
-            m_renderManager->ForEachChunk(layer, emit);
-        }
+            if (!t.handle.IsValid() || !t.handle.HasMesh()) return;
 
-        m_chunkLayerCount[l] = count - m_chunkLayerFirst[l];
+            const glm::vec3 d = t.center - camPos;
+            const float key = backToFront ? -glm::dot(d, d)                      // farthest first
+                                          : static_cast<float>(t.handle.page);   // by page
+            m_sortScratch.emplace_back(key, &t);
+        });
+        std::sort(m_sortScratch.begin(), m_sortScratch.end(),
+                  [](const auto& a, const auto& b) { return a.first < b.first; });
+
+        std::vector<ChunkBatch>& batches = m_chunkBatches[l];
+        batches.clear();
+
+        for (const auto& entry : m_sortScratch)
+        {
+            const ChunkHandle& h = entry.second->handle;
+
+            DrawIndexedIndirectCommand& cmd = m_chunkCommands[count];
+            cmd.indexCount    = h.indexRange.size;
+            cmd.instanceCount = 1;
+            cmd.firstIndex    = h.indexRange.start;
+            cmd.baseVertex    = static_cast<int32_t>(h.vertexRange.start);
+            cmd.baseInstance  = count;               // position in m_chunkVisible, across all layers
+            m_chunkVisible[count] = h.instanceRange.start;
+
+            if (batches.empty() || batches.back().page != h.page)
+                batches.push_back(ChunkBatch{ h.page, count, 0 });
+            ++batches.back().count;
+            ++count;
+        }
     }
 
     if (count > 0)

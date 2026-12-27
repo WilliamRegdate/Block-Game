@@ -471,6 +471,9 @@ CMakeFiles/MyProject.dir/src/ChunkMesher.cpp.obj: \
  D:/apps/GitHub/Block-Game/include/engine/Renderer.h \
  D:/apps/GitHub/Block-Game/include/engine/Allocator.h \
  D:/apps/GitHub/Block-Game/include/engine/RenderManager.h \
+ D:/apps/GitHub/Block-Game/include/engine/ChunkPages.h \
+ D:/apps/GitHub/Block-Game/include/engine/FreeList.h \
+ D:/apps/GitHub/Block-Game/include/engine/ChunkRing.h \
  D:/apps/GitHub/Block-Game/include/engine/world/Chunk.h \
  D:/apps/GitHub/Block-Game/include/engine/Shader.h \
  D:/apps/GitHub/Block-Game/include/Camera.h \

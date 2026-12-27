@@ -2,12 +2,16 @@
 #define ALLOCATOR_H
 
 #include <memory>
+#include <optional>
 #include <vector>
 #include <utility>
 #include "VisualInstance.h"
 #include "RenderTypes.h"
 #include "RenderManager.h"
 #include "Animation.h"
+#include "ChunkPages.h"
+#include "ChunkRing.h"
+#include "FreeList.h"
 
 #include "world/Chunk.h" // only for chunk size
 
@@ -20,11 +24,8 @@ struct RenderConfig
     GLsizeiptr poseBufferCapacityBytes    = 0;
 
     // ---- chunks ----
-    GLsizeiptr chunkVertexCapacityBytes = 0;
-    // The chunk quad SSBO is sized from this: one uint32 per 6 indices.
-    // The usable index count is rounded down to a whole number of quads.
-    GLsizeiptr chunkIndexCapacityBytes  = 0;
-    GLsizeiptr chunkCapacity = 0; // max live chunks (instance slots)
+    ChunkPageConfig chunkPages;  // geometry, see ChunkPages
+    int chunkRadius = 0;         // live chunks are all within this of one centre, see ChunkRing
 
     uint32_t maxEntities  = 0;
     uint32_t maxMeshTypes = 0;
@@ -35,11 +36,6 @@ struct RenderConfig
     uint32_t maxAnimations = 0;
 };
 
-struct EmptySlot
-{
-    uint32_t start;
-    uint32_t size;
-};
 template<typename BufferT>
 struct BufferTracker
 {
@@ -84,16 +80,20 @@ class Allocator
         bool UploadAnimationData(BakedAnimationClip& clip); //uploads a single animation
 
 
-        ChunkTracker AllocateChunk(RenderLayer layer, uint64_t chunkID, const glm::vec3& worldPosition);
+        // ---- chunks ----
+        // Registers one layer of the chunk at `coord` in its ring slot. Fails if that
+        // chunk layer already exists.
+        ChunkTracker AllocateChunk(RenderLayer layer, const glm::ivec3& coord);
         void         DeallocateChunk(RenderLayer layer, uint64_t chunkID);
-        bool         UploadChunkMesh(RenderLayer layer, uint64_t chunkID, const glm::vec3& worldPosition,
-                                    const std::vector<ChunkVertex>& vertices,
-                                    const std::vector<uint32_t>& indices,
-                                    const std::vector<uint32_t>& triangleMaterials);
-        bool         UploadChunkInstanceData(RenderLayer layer, const glm::ivec3& chunkPosition, uint64_t chunkID);
-        bool         BuildChunkInstanceData(RenderLayer layer, const glm::ivec3& chunkPosition, uint64_t chunkID,
-                                            ChunkInstanceData& out, ChunkHandle& handle);
-        bool         BuildChunkDrawCommand(RenderLayer layer, uint64_t chunkID, DrawIndexedIndirectCommand& out);
+        bool         UploadChunkMesh(RenderLayer layer, uint64_t chunkID,
+                                     const std::vector<ChunkVertex>& vertices,
+                                     const std::vector<uint32_t>& indices,
+                                     const std::vector<uint32_t>& triangleMaterials);
+
+        // Resizes the instance ring. Removes every chunk, so they need uploading again.
+        void SetChunkRadius(int radius);
+        int      ChunkRadius() const    { return chunkRing.radius; }
+        uint32_t ChunkSlotCount() const { return chunkRing.SlotCount(); }
 
         // public buffer object accessors:
         VBO&          StaticVBO()               { return staticVBO.buffer; }
@@ -108,10 +108,8 @@ class Allocator
         SSBO&         AnimationDescriptorSSBO() { return animationDescriptorSSBO.buffer; }
 
         //chunk buffers
-        VBO&          ChunkVBO()                { return chunkVBO.buffer; }
-        EBO&          ChunkEBO()                { return chunkEBO.buffer; }
-        SSBO&         ChunkInstanceSSBO()       { return chunkInstanceDataSSBO.buffer; }
-        SSBO&         ChunkTriMaterialSSBO()    { return chunkTriMaterialSSBO.buffer; }
+        ChunkPages&   Chunks()                  { return chunkPages; }
+        SSBO&         ChunkInstanceSSBO()       { return chunkInstanceSSBO; }
 
 
         bool BuildInstanceData(VisualInstance& entity, InstanceData& out, InstanceHandle& handle);
@@ -144,18 +142,14 @@ class Allocator
 
         BufferTracker<SSBO> animationDescriptorSSBO; // stores pose-buffer location + frame/duration info for every animation
 
-        //chunk buffers - declared after the animation buffers; the constructor's init list matches this order
-        BufferTracker<VBO> chunkVBO; // stores chunk vertices (4 per quad)
-        BufferTracker<EBO> chunkEBO; // stores chunk indices (6 per quad, chunk-local, allocated in whole quads)
-        BufferTracker<SSBO> chunkInstanceDataSSBO; // stores per chunk data
-        // One uint32 per triangle. Has NO free list of its own: it mirrors chunkEBO's
-        // address space, so a chunk's triangles live at indexRange.start / 3.
-        BufferTracker<SSBO> chunkTriMaterialSSBO; // one MaterialHandle per triangle
+        // chunks - declared after the animation buffers; the constructor's init list matches this order
+        ChunkPages chunkPages;       // chunk geometry and triangle materials
+        ChunkRing  chunkRing;        // decides each chunk's instance slot
+        SSBO       chunkInstanceSSBO; // one ChunkInstanceData per ring slot
+        std::vector<std::optional<uint64_t>> chunkSlotOwner; // chunk ID in each ring slot
 
-        // 0,1,2, 2,1,3, 4,5,6, 6,5,7, ... Every chunk's indices are chunk-local, so a
-        // chunk with N quads uses the first N*6 entries. Grown on demand by UploadChunkMesh.
-        std::vector<uint32_t> chunkIndexPattern;
-
+        // Writes a chunk's ChunkInstanceData into its ring slot.
+        void UploadChunkInstanceData(const ChunkTracker& chunk);
 
         // Reserves vertex, index and descriptor space for a mesh and fills `out`.
         // Takes nothing on failure.
@@ -177,11 +171,6 @@ class Allocator
         void DeallocateAnimation(AnimationTracker& animation); // frees pose range + descriptor, unregisters the animation
         void FreeAnimationRanges(AnimationTracker& animation); // buffer-side free only, same reasoning as FreeMeshRanges
         bool AnimationHasUser(AnimationTracker& animation);
-
-        // Frees only the chunk's mesh ranges (vertices + indices) and marks them
-        // invalid in the handle. The instance slot and the tracker are untouched.
-        // Used by remesh (when the size changes), by empty meshes, and by DeallocateChunk.
-        void FreeChunkMeshRanges(ChunkHandle& handle);
 
 };
 

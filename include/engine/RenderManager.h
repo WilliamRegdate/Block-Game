@@ -57,13 +57,14 @@ struct AnimationTracker
 //   - the mesh ranges inside `handle` change when the chunk is remeshed;
 //     the instance slot does not.
 //
-// worldPosition is kept here so the chunk's instance data can be rewritten
+// coord is kept here so the chunk's instance data can be rewritten
 // (after a remesh moves its ranges) without asking the world for it again.
 // ------------------------------------------------------------
 struct ChunkTracker
 {
     ChunkHandle handle;
     uint64_t    chunkID = 0;
+    glm::ivec3  coord{ 0 };       // position in chunks
     glm::vec3   center{ 0.0f };   // world-space chunk centre, used to sort the transparent layer
 };
 class RenderManager
