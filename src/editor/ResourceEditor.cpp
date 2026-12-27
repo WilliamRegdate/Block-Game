@@ -134,38 +134,15 @@ bool ResourceEditor::SaveBlueprint(const EntityBlueprint& blueprint)
 }
 
 // ============================================================
-// materials.json
+// materials/<id>.json
 // ============================================================
 
 bool ResourceEditor::GetMaterialBlueprint(const std::string& ID, MaterialBlueprint& out)
 {
-    json root;
-    if (!ReadJsonFile(MaterialFilePath(), root))
-    {
-        std::cerr << "MaterialLoader: could not read " << MaterialFilePath() << "\n";
+    if (!MaterialLoader().Load(MaterialFilePath(ID), out))
         return false;
-    }
-
-    if (!root.contains("materials") || !root["materials"].is_array())
-    {
-        std::cerr << "MaterialLoader: no \"materials\" array in " << MaterialFilePath() << "\n";
-        return false;
-    }
-
-    for (const auto& entry : root["materials"])
-    {
-        if (StringField(entry, "id") != ID)
-            continue;
-
-        out.id         = ID;
-        out.albedoPath = StringField(entry, "albedoPath");
-        out.normalPath = StringField(entry, "normalPath");
-        out.ormPath    = StringField(entry, "ormPath");
-        return true;
-    }
-
-    std::cerr << "MaterialLoader: no material found with id: " << ID << "\n";
-    return false;
+    out.id = ID;
+    return true;
 }
 
 bool ResourceEditor::SaveMaterialBlueprint(const MaterialBlueprint& material)
@@ -176,18 +153,18 @@ bool ResourceEditor::SaveMaterialBlueprint(const MaterialBlueprint& material)
         return false;
     }
 
-    const std::string file = MaterialFilePath();
+    const std::string file = MaterialFilePath(material.id);
 
     ojson root;
     if (!OpenForEdit(file, root))
         return false;
 
-    ojson& entry = FindOrAddEntry(root, "materials", material.id);
-    entry["id"] = material.id;
-    SetOrErase(entry, "albedoPath", material.albedoPath);
-    SetOrErase(entry, "normalPath", material.normalPath);
-    SetOrErase(entry, "ormPath",    material.ormPath);
+    SetOrErase(root, "albedoPath", material.albedoPath);
+    SetOrErase(root, "normalPath", material.normalPath);
+    SetOrErase(root, "ormPath",    material.emissivePath);
 
+    std::error_code ec; // WriteJson reports the failure
+    std::filesystem::create_directories(std::filesystem::path(file).parent_path(), ec);
     return WriteJson(file, root);
 }
 
@@ -212,20 +189,18 @@ std::vector<std::string> ResourceEditor::ListMeshIDs()
 
 std::vector<std::string> ResourceEditor::ListMaterialIDs()
 {
+    namespace fs = std::filesystem;
+
     std::vector<std::string> ids;
+    const fs::path root(resourcePath + materialPath);
 
-    json root;
-    if (!ReadJsonFile(MaterialFilePath(), root))
-        return ids;
-    if (!root.contains("materials") || !root["materials"].is_array())
-        return ids;
-
-    for (const auto& entry : root["materials"])
+    std::error_code ec;
+    for (const auto& entry : fs::recursive_directory_iterator(root, ec))
     {
-        const std::string id = StringField(entry, "id");
-        if (!id.empty())
-            ids.push_back(id);
+        if (entry.is_regular_file(ec) && entry.path().extension() == ".json")
+            ids.push_back(entry.path().lexically_relative(root).replace_extension().generic_string());
     }
+    std::sort(ids.begin(), ids.end());
     return ids;
 }
 

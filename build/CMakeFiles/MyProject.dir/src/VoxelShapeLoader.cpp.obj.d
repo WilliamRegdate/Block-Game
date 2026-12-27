@@ -391,6 +391,7 @@ CMakeFiles/MyProject.dir/src/VoxelShapeLoader.cpp.obj: \
  D:/apps/GitHub/Block-Game/include/engine/RenderTypes.h \
  D:/apps/GitHub/Block-Game/include/glad/glad.h \
  D:/apps/GitHub/Block-Game/include/KHR/khrplatform.h \
+ D:/apps/GitHub/Block-Game/include/engine/AtlasData.h \
  D:/apps/GitHub/Block-Game/include/engine/world/Chunk.h \
  C:/msys64/mingw64/include/c++/14.1.0/iostream \
  D:/apps/GitHub/Block-Game/include/engine/utils/FileHelpers.h \

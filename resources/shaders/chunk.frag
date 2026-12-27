@@ -8,8 +8,45 @@ flat in uint vFirstIndex;
 
 out vec4 fragColor;
 
-layout(binding = 0) uniform sampler2DArray materialTextures;
-layout(std430, binding = 1) readonly buffer TriMaterials { uint triTex[]; };  // one uint per triangle
+layout(std430, binding = 1) readonly buffer TriMaterials { uint triMaterial[]; };  // one material per triangle
+
+struct MaterialDescriptor
+{
+    uint  albedoTexIndex;
+    uint  normalTexIndex;
+    uint  emissiveTexIndex;
+    uint  _pad0;
+    vec4  tint;
+};
+layout(std430, binding = 2) readonly buffer MaterialDescriptorBuffer
+{
+    MaterialDescriptor materialDescriptors[];
+};
+
+struct AtlasEntry
+{
+    vec2 corner;   // UV of the texture's top-left in its page
+    vec2 size;     // UV size
+    uint layer;    // page
+    uint _pad;
+};
+layout(std430, binding = 5) readonly buffer AtlasEntries
+{
+    AtlasEntry atlasEntries[];
+};
+
+layout(binding = 0) uniform sampler2DArray atlasPages;
+
+const uint NO_TEXTURE = 0xFFFFFFFFu;
+
+// Samples one texture out of the atlas, repeating it for UVs outside 0..1.
+vec4 SampleAtlas(uint index, vec2 uv)
+{
+    AtlasEntry e = atlasEntries[index];
+    vec3 p = vec3(e.corner + fract(uv) * e.size, float(e.layer));
+    // Derivatives of the unwrapped uv: fract() jumps at tile edges and would pick the wrong mip.
+    return textureGrad(atlasPages, p, dFdx(uv) * e.size, dFdy(uv) * e.size);
+}
 
 uniform vec3  uSunDir;      // unit vector pointing TOWARD the sun (same value the sky uses)
 uniform vec3  uCameraPos;   // only needed for fog
@@ -69,8 +106,8 @@ const float kAmbientNight = 0.15;   // ... and at night
 
 void main()
 {
-    uint tri   = vFirstIndex / 3u + uint(gl_PrimitiveID);
-    uint layer = triTex[tri];
+    uint tri = vFirstIndex / 3u + uint(gl_PrimitiveID);
+    MaterialDescriptor mat = materialDescriptors[triMaterial[tri]];
 
     // Same day/night value as the sky: 0 = night, 1 = day
     float day = smoothstep(-0.12, 0.20, uSunDir.y);
@@ -84,8 +121,13 @@ void main()
     LightColors(sunColor, ambientColor);
     vec3 light = ambientColor * ambient + sunColor * ((1.0 - ambient) * diffuse);
 
-    vec4 albedo = texture(materialTextures, vec3(vUV, float(layer)));
-    vec3 color  = albedo.rgb * vLight.rgb * vLight.a * light;
+    vec4 albedo = mat.tint;
+    if (mat.albedoTexIndex != NO_TEXTURE)
+        albedo *= SampleAtlas(mat.albedoTexIndex, vUV);
+    float emissive = 0.0;
+    if (mat.emissiveTexIndex != NO_TEXTURE)
+        emissive = SampleAtlas(mat.emissiveTexIndex, vUV).r;
+    vec3 color  = albedo.rgb * vLight.rgb * vLight.a * mix(light, vec3(1.0), emissive);
 
     // Optional distance fog: fades to the sky colour in this fragment's view direction
     if (uFogEnd > 0.0)

@@ -67,12 +67,6 @@
 },
 {
   "directory": "D:/apps/GitHub/Block-Game/build",
-  "command": "C:\\msys64\\mingw64\\bin\\g++.exe  @CMakeFiles/MyProject.dir/includes_CXX.rsp -g -std=gnu++17 -o CMakeFiles\\MyProject.dir\\src\\Texture.cpp.obj -c D:\\apps\\GitHub\\Block-Game\\src\\Texture.cpp",
-  "file": "D:/apps/GitHub/Block-Game/src/Texture.cpp",
-  "output": "CMakeFiles/MyProject.dir/src/Texture.cpp.obj"
-},
-{
-  "directory": "D:/apps/GitHub/Block-Game/build",
   "command": "C:\\msys64\\mingw64\\bin\\g++.exe  @CMakeFiles/MyProject.dir/includes_CXX.rsp -g -std=gnu++17 -o CMakeFiles\\MyProject.dir\\src\\Animation.cpp.obj -c D:\\apps\\GitHub\\Block-Game\\src\\Animation.cpp",
   "file": "D:/apps/GitHub/Block-Game/src/Animation.cpp",
   "output": "CMakeFiles/MyProject.dir/src/Animation.cpp.obj"

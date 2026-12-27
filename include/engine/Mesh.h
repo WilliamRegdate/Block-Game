@@ -2,7 +2,6 @@
 #define MESH_H
 
 #include "Transform.h"
-#include "Material.h"
 #include "Skeleton.h"
 #include "Animation.h"
 

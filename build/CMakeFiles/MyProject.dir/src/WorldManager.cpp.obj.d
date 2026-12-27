@@ -290,7 +290,10 @@ CMakeFiles/MyProject.dir/src/WorldManager.cpp.obj: \
  D:/apps/GitHub/Block-Game/include/engine/RenderTypes.h \
  D:/apps/GitHub/Block-Game/include/glad/glad.h \
  D:/apps/GitHub/Block-Game/include/KHR/khrplatform.h \
+ D:/apps/GitHub/Block-Game/include/engine/AtlasData.h \
  D:/apps/GitHub/Block-Game/include/engine/ResourceController.h \
+ C:/msys64/mingw64/include/c++/14.1.0/optional \
+ C:/msys64/mingw64/include/c++/14.1.0/bits/enable_special_members.h \
  C:/msys64/mingw64/include/c++/14.1.0/string \
  C:/msys64/mingw64/include/c++/14.1.0/bits/char_traits.h \
  C:/msys64/mingw64/include/c++/14.1.0/bits/localefwd.h \
@@ -314,7 +317,6 @@ CMakeFiles/MyProject.dir/src/WorldManager.cpp.obj: \
  C:/msys64/mingw64/include/c++/14.1.0/bits/unordered_map.h \
  C:/msys64/mingw64/include/c++/14.1.0/bits/hashtable.h \
  C:/msys64/mingw64/include/c++/14.1.0/bits/hashtable_policy.h \
- C:/msys64/mingw64/include/c++/14.1.0/bits/enable_special_members.h \
  C:/msys64/mingw64/include/c++/14.1.0/bits/node_handle.h \
  C:/msys64/mingw64/include/c++/14.1.0/bits/erase_if.h \
  D:/apps/GitHub/Block-Game/include/engine/Entity.h \
@@ -357,10 +359,6 @@ CMakeFiles/MyProject.dir/src/WorldManager.cpp.obj: \
  D:/apps/GitHub/Block-Game/include/glm/detail/setup.hpp \
  D:/apps/GitHub/Block-Game/include/glm/gtc/epsilon.inl \
  D:/apps/GitHub/Block-Game/include/engine/Mesh.h \
- D:/apps/GitHub/Block-Game/include/engine/Material.h \
- D:/apps/GitHub/Block-Game/include/engine/Texture.h \
- D:/apps/GitHub/Block-Game/include/stb/stb_image.h \
- C:/msys64/mingw64/include/c++/14.1.0/optional \
  D:/apps/GitHub/Block-Game/include/engine/Skeleton.h \
  D:/apps/GitHub/Block-Game/include/glm/gtx/quaternion.hpp \
  D:/apps/GitHub/Block-Game/include/glm/ext/quaternion_exponential.hpp \
@@ -489,6 +487,7 @@ CMakeFiles/MyProject.dir/src/WorldManager.cpp.obj: \
  D:/apps/GitHub/Block-Game/include/glm/gtx/vector_angle.hpp \
  D:/apps/GitHub/Block-Game/include/glm/gtx/vector_angle.inl \
  D:/apps/GitHub/Block-Game/include/engine/world/ChunkMeshes.h \
+ D:/apps/GitHub/Block-Game/include/engine/Atlas.h \
  D:/apps/GitHub/Block-Game/include/engine/world/VoxelShapeLoader.h \
  D:/apps/GitHub/Block-Game/include/engine/world/ChunkStorage.h \
  D:/apps/GitHub/Block-Game/include/engine/world/ChunkHelpers.h \

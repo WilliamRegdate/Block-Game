@@ -20,7 +20,6 @@ add_executable(MyProject
     src/RenderTypes.cpp
     src/Shader.cpp
     src/stb.cpp
-    src/Texture.cpp
     src/Animation.cpp
     src/AnimationPlayer.cpp
     src/Chunk.cpp

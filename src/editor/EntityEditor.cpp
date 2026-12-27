@@ -42,19 +42,15 @@ namespace
     bool Same(const MaterialBlueprint& a, const MaterialBlueprint& b)
     {
         return a.id == b.id && a.albedoPath == b.albedoPath
-            && a.normalPath == b.normalPath && a.ormPath == b.ormPath;
+            && a.normalPath == b.normalPath && a.emissivePath == b.emissivePath;
     }
 
     // One optional texture slot. Lists the image files under textures/ and
-    // stores the full relative path in the same format the JSON uses
-    // ("../resources/textures/chicken.png"). "<none>" leaves the slot empty.
-    void TextureSlot(const char* label, std::string& path,
-                     const std::string& textureDir, const std::vector<std::string>& files)
+    // stores the path relative to it, as the material files do
+    // ("chicken.png", "items/pickaxe.png"). "<none>" leaves the slot empty.
+    void TextureSlot(const char* label, std::string& path, const std::vector<std::string>& files)
     {
-        const bool inDir = !path.empty() && path.rfind(textureDir, 0) == 0;
-        const std::string shortName = inDir ? path.substr(textureDir.size()) : path;
-
-        const char* preview = path.empty() ? "<none>" : shortName.c_str();
+        const char* preview = path.empty() ? "<none>" : path.c_str();
         if (ImGui::BeginCombo(label, preview))
         {
             if (ImGui::Selectable("<none>", path.empty()))
@@ -62,17 +58,15 @@ namespace
 
             for (size_t i = 0; i < files.size(); ++i)
             {
-                const std::string full = textureDir + files[i];
                 ImGui::PushID(static_cast<int>(i));
-                if (ImGui::Selectable(files[i].c_str(), full == path))
-                    path = full;
+                if (ImGui::Selectable(files[i].c_str(), files[i] == path))
+                    path = files[i];
                 ImGui::PopID();
             }
             ImGui::EndCombo();
         }
 
-        // A path that points outside textures/, or at a file that is gone.
-        if (!path.empty() && (!inDir || !Contains(files, shortName)))
+        if (!path.empty() && !Contains(files, path))
             ImGui::TextColored(kRed, "File not found: %s", path.c_str());
     }
 
@@ -267,7 +261,7 @@ void EntityEditor::DrawEntityTab()
     if (!meshOk)
         ImGui::TextColored(kRed, "Mesh \"%s\" not found in models/", m_edit.meshID.c_str());
     if (!materialOk)
-        ImGui::TextColored(kRed, "Material \"%s\" not found in materials.json", m_edit.materialID.c_str());
+        ImGui::TextColored(kRed, "Material \"%s\" not found in materials/", m_edit.materialID.c_str());
 
     if (rebuild)
         RespawnPreview();
@@ -366,17 +360,17 @@ void EntityEditor::DrawMaterialTab()
         m_matEdit.id = m_matIdBuffer;
 
     const bool idExists = Contains(m_materialIDs, m_matEdit.id);
-    ImGui::TextDisabled("%s", idExists ? "Saving overwrites this entry in materials.json"
-                                       : "Saving adds a new entry to materials.json");
+    ImGui::TextDisabled("%s", idExists ? "Saving overwrites this material file"
+                                       : "Saving creates a new material file");
 
     // ---- textures (each one optional) ----
     ImGui::Separator();
     ImGui::TextUnformatted("Textures (all optional)");
 
     const std::string textureDir = m_resources.TextureDir();
-    TextureSlot("Albedo", m_matEdit.albedoPath, textureDir, m_textureFiles);
-    TextureSlot("Normal", m_matEdit.normalPath, textureDir, m_textureFiles);
-    TextureSlot("ORM",    m_matEdit.ormPath,    textureDir, m_textureFiles);
+    TextureSlot("Albedo", m_matEdit.albedoPath, m_textureFiles);
+    TextureSlot("Normal", m_matEdit.normalPath, m_textureFiles);
+    TextureSlot("ORM",    m_matEdit.emissivePath,    m_textureFiles);
 
     if (m_textureFiles.empty())
         ImGui::TextColored(kYellow, "No images found in %s", textureDir.c_str());
@@ -388,7 +382,7 @@ void EntityEditor::DrawMaterialTab()
     const bool dirty   = !Same(m_matEdit, m_matSaved);
 
     ImGui::BeginDisabled(!canSave);
-    if (ImGui::Button("Save to materials.json"))
+    if (ImGui::Button("Save material"))
         SaveMaterial();
     ImGui::EndDisabled();
 
@@ -514,7 +508,7 @@ void EntityEditor::SaveMaterial()
     {
         m_matSaved = m_matEdit;
         m_materialIDs = m_resources.ListMaterialIDs();
-        SetStatus(true, "Saved material \"" + m_matEdit.id + "\" to " + m_resources.MaterialFilePath());
+        SetStatus(true, "Saved material \"" + m_matEdit.id + "\" to " + m_resources.MaterialFilePath(m_matEdit.id));
     }
     else
     {

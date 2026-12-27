@@ -10,7 +10,7 @@ struct MaterialDescriptor
 {
     uint  albedoTexIndex;
     uint  normalTexIndex;
-    uint  ormTexIndex;
+    uint  emissiveTexIndex;
     uint  _pad0;
     vec4  tint;
 };
@@ -19,9 +19,30 @@ layout(std430, binding = 1) readonly buffer MaterialDescriptorBuffer
     MaterialDescriptor materialDescriptors[];
 };
 
-layout(binding = 0) uniform sampler2DArray materialTextures;
+struct AtlasEntry
+{
+    vec2 corner;   // UV of the texture's top-left in its page
+    vec2 size;     // UV size
+    uint layer;    // page
+    uint _pad;
+};
+layout(std430, binding = 5) readonly buffer AtlasEntries
+{
+    AtlasEntry atlasEntries[];
+};
+
+layout(binding = 0) uniform sampler2DArray atlasPages;
 
 const uint NO_TEXTURE = 0xFFFFFFFFu;
+
+// Samples one texture out of the atlas, repeating it for UVs outside 0..1.
+vec4 SampleAtlas(uint index, vec2 uv)
+{
+    AtlasEntry e = atlasEntries[index];
+    vec3 p = vec3(e.corner + fract(uv) * e.size, float(e.layer));
+    // Derivatives of the unwrapped uv: fract() jumps at tile edges and would pick the wrong mip.
+    return textureGrad(atlasPages, p, dFdx(uv) * e.size, dFdy(uv) * e.size);
+}
 
 uniform vec3 uSunDir;   // unit vector pointing TOWARD the sun (same value the sky and chunks use)
 
@@ -59,24 +80,24 @@ void main()
 
     vec4 albedo = mat.tint;
     if (mat.albedoTexIndex != NO_TEXTURE)
-        albedo *= texture(materialTextures, vec3(vUV, float(mat.albedoTexIndex)));
+        albedo *= SampleAtlas(mat.albedoTexIndex, vUV);
 
-    float occlusion = 1.0;
-    if (mat.ormTexIndex != NO_TEXTURE)
-        occlusion = texture(materialTextures, vec3(vUV, float(mat.ormTexIndex))).r;
+    float emissive = 0.0;
+    if (mat.emissiveTexIndex != NO_TEXTURE)
+        emissive = SampleAtlas(mat.emissiveTexIndex, vUV).r;
 
     vec3 normal = normalize(vWorldNormal);
 
     // Same day/night value as the sky and chunk shaders: 0 = night, 1 = day
     float day     = smoothstep(-0.12, 0.20, uSunDir.y);
-    float ambient = mix(kAmbientNight, kAmbientDay, day);
+    float ambient = max(mix(kAmbientNight, kAmbientDay, day), emissive);
     float diffuse = max(dot(normal, uSunDir), 0.0) * day;
 
     vec3 sunColor, ambientColor;
     LightColors(sunColor, ambientColor);
 
     // Ambient occlusion only dims the ambient part; direct sun is unaffected
-    vec3 light = ambientColor * (ambient * occlusion) + sunColor * ((1.0 - ambient) * diffuse);
+    vec3 light = ambientColor * ambient + sunColor * diffuse;
 
     FragColor = vec4(albedo.rgb * light, albedo.a);
 }

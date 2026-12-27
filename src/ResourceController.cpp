@@ -1,5 +1,7 @@
 #include "ResourceController.h"
 
+#include <algorithm>
+#include <filesystem>
 #include <functional>
 #include <iostream>
 
@@ -20,6 +22,8 @@ namespace
 ResourceController::ResourceController(Renderer &renderer)
     : renderer(renderer)
 {
+    LoadAtlas();
+    LoadBlocks();
 }
 
 ResourceController::~ResourceController()
@@ -68,21 +72,8 @@ Entity ResourceController::CreateEntity(const EntityBlueprint& blueprint, bool& 
     }
     entity.instance.mesh = mesh;
 
-    //load/ find material
-    Material* material = GetMaterial(Hash(blueprint.materialID.c_str()));
-    if (material == nullptr)
-    {
-        AddMaterial(materialLoader.LoadByID(MaterialFilePath().c_str(), blueprint.materialID.c_str()));
-        material = GetMaterial(Hash(blueprint.materialID.c_str()));
-
-        if (material == nullptr)
-        {
-            std::cerr << "EntityLoader: material \"" << blueprint.materialID << "\" failed to load\n";
-            failed = true;
-            return Entity();
-        }
-    }
-    entity.instance.material = material;
+    //load/ find material (an unknown one is logged and drawn magenta)
+    entity.instance.material = GetMaterial(blueprint.materialID);
 
     //load animation clips from mesh
     if (mesh->isSkinned)
@@ -138,80 +129,117 @@ Mesh* ResourceController::GetMesh(uint32_t ID)
     auto it = meshContainer.find(ID);
     return it != meshContainer.end() ? it->second : nullptr;
 }
-Material* ResourceController::GetMaterial(uint32_t ID)
+// ============================================================
+// Atlas, materials and blocks
+// ============================================================
+
+void ResourceController::LoadAtlas()
 {
-    auto it = materialContainer.find(ID);
-    return it != materialContainer.end() ? &it->second : nullptr;
+    if (!atlas.Build(resourcePath + texturePath) || !renderer.LoadAtlas(atlas.Data()))
+        std::cerr << "ResourceController: no texture atlas, nothing will be textured\n";
+    atlas.ReleasePixels();
 }
 
-BlockBlueprint* ResourceController::GetOrLoadBlockBlueprint(uint32_t ID)
+uint32_t ResourceController::TextureIndex(const std::string& path) const
 {
-    auto it = blockTypeContainer.find(ID);
-    if (it != blockTypeContainer.end())
-    {
-        //does exist dont need anything else
-        return &it->second;
-    } 
-    //try to load block
-    std::vector<std::string> textures;
-    BlockBlueprint block = blockLoader.Load((resourcePath + blockPath + std::to_string(ID) + ".json").c_str(), textures);
+    return path.empty() ? NO_TEXTURE : atlas.Find(path);
+}
 
-    //check if textures exist already
-    //if not store them
-    for (size_t i = 0; i < textures.size(); i++)
+MaterialHandle ResourceController::Register(const std::string& name, const MaterialDescriptor& descriptor)
+{
+    const MaterialHandle handle = renderer.RegisterMaterial(descriptor);
+    materials.emplace(name, handle);
+    return handle;
+}
+
+MaterialHandle ResourceController::GetMaterial(const std::string& name)
+{
+    auto it = materials.find(name);
+    if (it != materials.end())
+        return it->second;
+
+    // Failures aren't remembered, so a file added while running is still found.
+    MaterialBlueprint blueprint;
+    if (!materialLoader.Load(MaterialFilePath(name), blueprint))
+        return MISSING_MATERIAL;
+
+    MaterialDescriptor descriptor;
+    descriptor.albedoTexIndex = TextureIndex(blueprint.albedoPath);
+    descriptor.normalTexIndex = TextureIndex(blueprint.normalPath);
+    descriptor.emissiveTexIndex    = TextureIndex(blueprint.emissivePath);
+    descriptor.flags = (blueprint.albedoPath.empty() ? 0 : MATERIAL_HAS_ALBEDO)
+                     | (blueprint.normalPath.empty() ? 0 : MATERIAL_HAS_NORMAL)
+                     | (blueprint.emissivePath.empty()    ? 0 : MATERIAL_HAS_ORM);
+    return Register(name, descriptor);
+}
+
+MaterialHandle ResourceController::BlockMaterial(const std::string& name)
+{
+    auto it = materials.find(name);
+    if (it != materials.end())
+        return it->second;
+
+    if (std::filesystem::exists(MaterialFilePath(name)))
+        return GetMaterial(name);
+
+    MaterialDescriptor descriptor;
+    descriptor.albedoTexIndex = atlas.Find("blocks/" + name + ".png");
+    return Register(name, descriptor);
+}
+
+void ResourceController::LoadBlocks()
+{
+    namespace fs = std::filesystem;
+    const fs::path folder = resourcePath + blockPath;
+    if (!fs::is_directory(folder))
     {
-        uint32_t layer = GetChunkTexture(textures[i]);
-        if (layer == UINT32_MAX)
-        {
-            renderer.AddChunkTexture((resourcePath + blockTexturePath + textures[i] + ".png").c_str(), layer);
-            AddChunkTexture(textures[i], layer);
-            
-        }
-        //set the layers of this block
-        if (block.tex_x_plus == i)
-            block.tex_x_plus = layer;
-        if (block.tex_x_minus == i)
-            block.tex_x_minus = layer;
-        if (block.tex_y_plus == i)
-            block.tex_y_plus = layer;
-        if (block.tex_y_minus == i)
-            block.tex_y_minus = layer;
-        if (block.tex_z_plus == i)
-            block.tex_z_plus = layer;
-        if (block.tex_z_minus == i)
-            block.tex_z_minus = layer;
+        std::cerr << "ResourceController: no block folder: " << folder << "\n";
+        return;
     }
-    AddBlockBlueprint(block);
 
-    return nullptr;
+    std::vector<fs::path> files;
+    for (const auto& entry : fs::directory_iterator(folder))
+        if (entry.is_regular_file() && entry.path().extension() == ".json")
+            files.push_back(entry.path());
+    std::sort(files.begin(), files.end()); // same material slots every run
+
+    constexpr uint32_t MAX_BLOCK_ID = 0xFFFF; // the table is indexed by ID
+
+    for (const fs::path& file : files)
+    {
+        BlockBlueprint block;
+        std::vector<std::string> textures;
+        if (!blockLoader.Load(file.string(), block, textures))
+            continue;
+        if (block.id > MAX_BLOCK_ID)
+        {
+            std::cerr << "ResourceController: block id too large: " << file << "\n";
+            continue;
+        }
+
+        std::vector<MaterialHandle> handles;
+        for (const std::string& name : textures)
+            handles.push_back(BlockMaterial(name));
+
+        // each face is converted exactly once, from "index into textureIDs" to material
+        for (uint32_t* face : { &block.mat_x_plus, &block.mat_x_minus, &block.mat_y_plus,
+                                &block.mat_y_minus, &block.mat_z_plus, &block.mat_z_minus })
+            *face = handles[*face];
+
+        if (block.id >= blocks.size())
+            blocks.resize(block.id + 1);
+        blocks[block.id] = block;
+    }
 }
-uint32_t ResourceController::GetChunkTexture(std::string name)
+
+const BlockBlueprint* ResourceController::GetBlock(uint32_t ID) const
 {
-    auto it = chunkTextureContainer.find(Hash(name.c_str()));
-    return it != chunkTextureContainer.end() ? it->second : UINT32_MAX;
+    return ID < blocks.size() && blocks[ID] ? &*blocks[ID] : nullptr;
 }
 
 bool ResourceController::AddMesh(Mesh* mesh)
 {
     if (mesh == nullptr) return false;
     auto pair = meshContainer.emplace(mesh->ID, mesh);
-    return pair.second;
-}
-bool ResourceController::AddMaterial(Material material)
-{
-    if (!material.ID) return false;
-    auto pair = materialContainer.emplace(material.ID, material);
-    return pair.second;
-}
-
-bool ResourceController::AddBlockBlueprint(BlockBlueprint type)
-{
-    auto pair = blockTypeContainer.emplace(type.id, type);
-    return pair.second;
-}
-
-bool ResourceController::AddChunkTexture(std::string name, uint32_t layer)
-{
-    auto pair = chunkTextureContainer.emplace(Hash(name.c_str()), layer);
     return pair.second;
 }

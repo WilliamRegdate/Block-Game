@@ -19,18 +19,8 @@
 const unsigned int width  = 1920;
 const unsigned int height = 1080;
 
-#include "Atlas.h"
-
 int main()
 {
-
-    /*
-    TEST CODE CAN BE REMOVED LATER
-    */
-    AtlasLibrary lib;
-    lib.BuildAtlas("../resources/textures","../resources/atlas", 2048);
-    /*
-    */
     glfwInit();
     glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 4);
     glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
@@ -90,7 +80,7 @@ int main()
     double delta   = currentTime - lastFrameTime;
     lastFrameTime     = currentTime;
 
-    float dayLengthSeconds = 300.0f;   // one full day = 5 minutes
+    float dayLengthSeconds = 30.0f;   // one full day = 5 minutes
     float timeOfDay = 0.25f;           // start at noon
 
     bool mouseDown = false;

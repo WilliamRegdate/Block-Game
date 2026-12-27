@@ -7,6 +7,8 @@
 
 #include <array>
 
+#include "AtlasData.h"
+
 enum class RenderLayer : uint8_t { Opaque, Transparent, Count };
 constexpr size_t RENDER_LAYER_COUNT = size_t(RenderLayer::Count);
 
@@ -229,14 +231,24 @@ constexpr uint32_t MATERIAL_HAS_ALBEDO = 1u << 0;
 constexpr uint32_t MATERIAL_HAS_NORMAL = 1u << 1;
 constexpr uint32_t MATERIAL_HAS_ORM    = 1u << 2;
 
+constexpr uint32_t NO_TEXTURE = 0xFFFFFFFFu; // this material doesn't have that map
+
+// What the shaders read for one material. The *TexIndex fields index the atlas
+// entry table (or are NO_TEXTURE). The default is the magenta "missing" material.
 struct MaterialDescriptor
 {
-    uint32_t  albedoTexIndex = 0; //index in the atlas entry
-    uint32_t  normalTexIndex = 0;
-    uint32_t  ormTexIndex    = 0;
-    uint32_t  flags          = 0; // MATERIAL_HAS_* bits - which maps are actually present
+    uint32_t  albedoTexIndex = ATLAS_MISSING;
+    uint32_t  normalTexIndex = NO_TEXTURE;
+    uint32_t  emissiveTexIndex    = NO_TEXTURE;
+    uint32_t  flags          = MATERIAL_HAS_ALBEDO; // MATERIAL_HAS_* bits
     glm::vec4 tint{ 1.0f };
 };
+static_assert(sizeof(MaterialDescriptor) == 32, "MaterialDescriptor must match the std430 layout in the shaders");
+
+// A material's slot in the MaterialDescriptor SSBO. Only the renderer hands these
+// out. They can differ between runs, so never save one to disk.
+using MaterialHandle = uint32_t;
+constexpr MaterialHandle MISSING_MATERIAL = 0;
 
 
 struct AnimationDescriptor
@@ -247,25 +259,9 @@ struct AnimationDescriptor
     float    duration       = 0.0f; // seconds, matches BakedAnimationClip::duration
 };
 
-//forward declaration of material
-class Material;
-
-// Everything needed to find a material's GPU data: its three texture-array
-// layers (any of which may be absent - IsValid() on the individual
-// BufferRange tells you) and its slot in the MaterialDescriptor SSBO.
-struct MaterialHandle
-{
-    BufferRange albedoLayer;     // in the material TextureArray; invalid if this material has no albedo map
-    BufferRange normalLayer;     // in the material TextureArray; invalid if this material has no normal map
-    BufferRange ormLayer;        // in the material TextureArray; invalid if this material has no orm map
-    BufferRange descriptorRange; // in the MaterialDescriptor SSBO; size is always 1
-
-    bool IsValid() const { return descriptorRange.IsValid(); }
-};
-
 // Everything needed to find an animation's GPU data: its range of baked
 // pose matrices in bonePoseSSBO, and its slot in the AnimationDescriptor
-// SSBO. Mirrors MeshHandle/MaterialHandle's shape.
+// SSBO. Mirrors MeshHandle's shape.
 struct AnimationHandle
 {
     BufferRange poseRange;       // in bonePoseSSBO, counted in mat4s (frameCount * boneCount of them)
@@ -411,34 +407,19 @@ class VAO
         void Delete();
 };
 
-// Holds every material's albedo/normal/orm textures as layers of one
-// GL_TEXTURE_2D_ARRAY, so materials can be swapped by index at draw time
-// instead of rebinding a different texture per material. Every layer
-// shares width, height and internalFormat, fixed at construction - an
-// image uploaded into a layer must already match those dimensions exactly.
-//
-// This class doesn't decide which layer a given texture goes into - same
-// as VBO/EBO/SSBO, that's Allocator's job via a BufferTracker<TextureArray>
-// and its emptySlots free list. UploadLayer/UploadMaterial just write
-// pixels into whichever layer they're told to.
+// A GL_TEXTURE_2D_ARRAY with immutable storage. Used for the atlas pages:
+// one layer per page.
 class TextureArray
 {
     public:
         GLuint ID = 0;
 
-        TextureArray(GLsizei width, GLsizei height, GLsizei layerCount,
+        TextureArray(GLsizei width, GLsizei height, GLsizei layerCount, GLsizei mipLevels,
                      GLenum internalFormat = GL_RGBA8);
 
-        // Uploads one already-decoded image into one layer. pixelData must
-        // already be width x height, matching this array's fixed size - no
-        // resizing happens here.
+        // Uploads one already-decoded image (width x height) into level 0 of one layer.
         void UploadLayer(GLint layer, const void* pixelData,
                           GLenum format = GL_RGBA, GLenum type = GL_UNSIGNED_BYTE);
-
-        // Loads material's up-to-three textures from disk (via
-        // Texture::GetImage) and uploads each into the given layer -
-        // -1 for any layer means "this material has no such map, skip it".
-        void UploadMaterial(Material* material, GLint albedoLayer, GLint normalLayer, GLint ormLayer);
 
         void GenerateMipmaps();
         void Bind(GLuint unit);
@@ -446,9 +427,8 @@ class TextureArray
         void Delete();
 
     private:
-        GLsizei m_width      = 0;
-        GLsizei m_height     = 0;
-        GLsizei m_layerCount = 0;
+        GLsizei m_width  = 0;
+        GLsizei m_height = 0;
 };
 
 #endif

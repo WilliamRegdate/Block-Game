@@ -32,9 +32,6 @@ void Renderer::Init()
     config.maxEntities  = 65536;
     config.maxMeshTypes = 1024;
     config.maxMaterials = 600;
-    config.materialTextureWidth  = 128;
-    config.materialTextureHeight = 128;
-    config.materialTextureFormat = GL_RGBA8;
 
     config.chunkCapacity  = 65536;
 
@@ -44,14 +41,16 @@ void Renderer::Init()
     config.chunkVertexCapacityBytes = 128 * 1024 * 1024;
     config.chunkIndexCapacityBytes  =  96 * 1024 * 1024;
 
-    //good enough for now
-    config.maxChunkMaterials = 256;
+    config.maxAtlasEntries = 4096;
 
     config.maxAnimations = 1024;
 
     // Manager first: the Allocator keeps a pointer to it.
     m_renderManager = std::make_unique<RenderManager>();
     m_allocator     = std::make_unique<Allocator>(config, m_renderManager.get());
+
+    // Slot 0, so anything with an unknown material shows up magenta.
+    m_allocator->AddMaterial(MaterialDescriptor{});
 
     // setup shaders
     m_staticShader = std::make_unique<Shader>("../resources/shaders/static.vert", "../resources/shaders/static.frag");
@@ -182,6 +181,20 @@ void Renderer::Shutdown()
 }
 
 // ============================================================
+// Materials
+// ============================================================
+
+bool Renderer::LoadAtlas(const AtlasData& atlas)
+{
+    return m_allocator && m_allocator->LoadAtlas(atlas);
+}
+
+MaterialHandle Renderer::RegisterMaterial(const MaterialDescriptor& material)
+{
+    return m_allocator ? m_allocator->AddMaterial(material) : MISSING_MATERIAL;
+}
+
+// ============================================================
 // Entities
 // ============================================================
 
@@ -191,8 +204,6 @@ bool Renderer::AddInstance(VisualInstance& instance)
         return false;
 
     const bool meshIsNew = (m_renderManager->GetMesh(instance.mesh->ID) == nullptr);
-    const bool materialIsNew = (instance.material != nullptr) &&
-                               (m_renderManager->GetMaterial(instance.material->ID) == nullptr);
     std::vector<bool> areAnimationsNew;
     std::vector<BakedAnimationClip*> animations = instance.animationPlayer.GetClips();
     for (unsigned int i = 0; i < animations.size(); i++)
@@ -206,7 +217,6 @@ bool Renderer::AddInstance(VisualInstance& instance)
 
     bool ok = true;
     if (meshIsNew)     ok = ok && m_allocator->UploadMeshData(*instance.mesh);
-    if (materialIsNew) ok = ok && m_allocator->UploadMaterialData(*instance.material);
     for (unsigned int i = 0; i < animations.size(); i++)
     {
         if (areAnimationsNew[i]) ok = ok && m_allocator->UploadAnimationData(*animations[i]);
@@ -216,7 +226,7 @@ bool Renderer::AddInstance(VisualInstance& instance)
 
     if (!ok)
     {
-        // Deallocate drops the user counts and frees the new mesh/material,
+        // Deallocate drops the user counts and frees the new mesh,
         // since this entity was their only user.
         m_allocator->Deallocate(instance);
         return false;
@@ -260,7 +270,7 @@ bool Renderer::SetChunkMesh(const glm::ivec3& coord, RenderLayer layer, const Ch
     if (!has && !m_allocator->AllocateChunk(layer, id, pos).handle.IsValid())
         return false;
 
-    if (!m_allocator->UploadChunkMesh(layer, id, coord, mesh.vertices, mesh.indices, mesh.triangleTextures))
+    if (!m_allocator->UploadChunkMesh(layer, id, coord, mesh.vertices, mesh.indices, mesh.triangleMaterials))
     {
         if (!has) m_allocator->DeallocateChunk(layer, id);   // nothing half-registered
         return false;
@@ -280,18 +290,6 @@ void Renderer::RemoveChunk(const glm::ivec3& coord)
 {
     for (size_t l = 0; l < RENDER_LAYER_COUNT; ++l)
         RemoveChunkMesh(coord, static_cast<RenderLayer>(l));
-}
-
-bool Renderer::AddChunkTexture(Texture texture, uint32_t& layer)
-{
-    layer = Allocator::INVALID_CHUNK_TEXTURE; // what the caller sees if anything below fails
-    if (!m_allocator)
-    return false;
-    layer = m_allocator->AddChunkTexture(texture);
-    m_allocator->GenerateChunkTextureMipmaps();
-    if (layer == Allocator::INVALID_CHUNK_TEXTURE)
-        return false;
-    return true;
 }
 
 // ============================================================
@@ -369,9 +367,6 @@ void Renderer::DrawStatic()
     if (!m_staticShader || !m_allocator || !m_staticVAO || m_staticDrawCount == 0)
         return;
 
-    // Cheap flag check; only does work if a material was uploaded since last draw.
-    m_allocator->GenerateMaterialMipmaps();
-
     m_staticShader->Activate();
     UploadCameraMatrix(*m_staticShader);                         // needs the program active
 
@@ -379,8 +374,7 @@ void Renderer::DrawStatic()
 
     // Shared by every draw - bound once, not per mesh/material.
     m_allocator->StaticInstanceSSBO().BindBase(0);      // layout(std430, binding = 0) in the vert shader
-    m_allocator->MaterialDescriptorSSBO().BindBase(1);  // layout(std430, binding = 1) in the frag shader
-    m_allocator->MaterialTextures().Bind(0);            // layout(binding = 0) sampler2DArray
+    m_allocator->BindMaterials(1);                      // materials at 1, atlas entries at 5, pages on unit 0
 
     m_staticVAO->Bind();          // static VBO + EBO + visible-index attribute
     m_staticIndirect->Bind();     // GL_DRAW_INDIRECT_BUFFER is global state, not VAO state
@@ -400,8 +394,6 @@ void Renderer::DrawAnimated()
     if (!m_animatedShader || !m_allocator || !m_animatedVAO || m_animatedDrawCount == 0)
         return;
 
-    m_allocator->GenerateMaterialMipmaps();
-
     m_animatedShader->Activate();
     UploadCameraMatrix(*m_animatedShader);
 
@@ -409,11 +401,9 @@ void Renderer::DrawAnimated()
 
     // Shared by every draw - bound once, not per mesh/material.
     m_allocator->AnimatedInstanceSSBO().BindBase(0);      // layout(std430, binding = 0) in the vert shader
-    m_allocator->MaterialDescriptorSSBO().BindBase(1);    // layout(std430, binding = 1) in the frag shader
+    m_allocator->BindMaterials(1);                        // materials at 1, atlas entries at 5, pages on unit 0
     m_allocator->AnimationDescriptorSSBO().BindBase(2);   // layout(std430, binding = 2) in the vert shader
     m_allocator->BonePoseSSBO().BindBase(3);              // layout(std430, binding = 3) in the vert shader
-
-    m_allocator->MaterialTextures().Bind(0);            // layout(binding = 0) sampler2DArray
 
     m_animatedVAO->Bind();
     m_animatedIndirect->Bind();
@@ -435,7 +425,6 @@ void Renderer::DrawChunks()
     for (uint32_t c : m_chunkLayerCount) total += c;
     if (!m_chunkShader || !m_allocator || !m_chunkVAO || total == 0) return;
 
-    m_allocator->GenerateChunkTextureMipmaps();
     m_chunkShader->Activate();
     UploadCameraMatrix(*m_chunkShader);                         // needs the program active
 
@@ -446,9 +435,8 @@ void Renderer::DrawChunks()
     m_chunkShader->SetFloat("uFogEnd", 480.0f);                 // your view distance in blocks, or less
 
     m_allocator->ChunkInstanceSSBO().BindBase(0);       // layout(std430, binding = 0) in the vert shader
-    m_allocator->ChunkTriTextureSSBO().BindBase(1);    // layout(std430, binding = 1) in the vert shader
-    //m_allocator->MaterialTextures().Bind(0);
-    m_allocator->ChunkTextureArray().Bind(0);           // layout(binding = 0) sampler2DArray
+    m_allocator->ChunkTriMaterialSSBO().BindBase(1);    // layout(std430, binding = 1) in the frag shader
+    m_allocator->BindMaterials(2);                      // materials at 2, atlas entries at 5, pages on unit 0
 
     m_chunkVAO->Bind();          // chunk VBO + EBO + visible-index attribute
     m_chunkIndirect->Bind();     // GL_DRAW_INDIRECT_BUFFER is global state, not VAO state
