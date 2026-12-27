@@ -6,8 +6,42 @@
 #include "Renderer.h"
 #include "world/ChunkHelpers.h"
 
-static constexpr float kNear = 0.1f;
-static constexpr float kFar  = 5000.0f;
+// ---------------- File-local GL helpers ----------------
+
+// Uniform location in whichever program is currently active.
+static GLint Loc(const char* name)
+{
+    GLint program = 0;
+    glGetIntegerv(GL_CURRENT_PROGRAM, &program);
+    return glGetUniformLocation(static_cast<GLuint>(program), name);
+}
+
+static void BindTex(int unit, GLuint tex)
+{
+    glActiveTexture(GL_TEXTURE0 + unit);
+    glBindTexture(GL_TEXTURE_2D, tex);
+}
+
+static void MakeTex(GLuint& tex, int w, int h, GLint internal, GLenum fmt, GLenum type, GLint filter)
+{
+    glGenTextures(1, &tex);
+    glBindTexture(GL_TEXTURE_2D, tex);
+    glTexImage2D(GL_TEXTURE_2D, 0, internal, w, h, 0, fmt, type, nullptr);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, filter);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, filter);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+}
+
+// Framebuffer with one colour texture. Leaves the framebuffer bound.
+static void MakeTarget(GLuint& fbo, GLuint& tex, int w, int h,
+                       GLint internal, GLenum fmt, GLenum type, GLint filter)
+{
+    MakeTex(tex, w, h, internal, fmt, type, filter);
+    glGenFramebuffers(1, &fbo);
+    glBindFramebuffer(GL_FRAMEBUFFER, fbo);
+    glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, tex, 0);
+}
 
 Renderer::Renderer(Camera* camera)
     : m_camera(camera)
@@ -113,6 +147,7 @@ void Renderer::Init()
 
     // SSAO shaders + noise texture. Needs m_skyVAO (reused as the empty VAO for fullscreen passes).
     InitSSAO();
+    InitPostFX();
 
     // A fresh GL context's viewport is the window's framebuffer size, so use it to create the
     // offscreen targets now. Call Resize() again later if the window can change size.
@@ -158,8 +193,8 @@ void Renderer::Shutdown()
     // SSAO. Each of these is safe to run twice (Shutdown is called from the destructor too).
     DestroyTargets();
     if (m_ssaoShader)      m_ssaoShader->Delete();
-    if (m_compositeShader) m_compositeShader->Delete();
     if (m_kernelSSBO) m_kernelSSBO->Delete();
+    ShutdownPostFX();
 }
 
 // ============================================================
@@ -357,11 +392,15 @@ void Renderer::Render()
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
     DrawSky();
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    glDepthMask(GL_TRUE);
+    glEnable(GL_DEPTH_TEST);
     DrawStatic();
     DrawAnimated();
     DrawChunks();
 
-    DrawPostProcess();   // SSAO + composite; leaves the default framebuffer bound
+    DrawPostProcess();   // SSAO, bloom, godrays; leaves the default framebuffer bound
 }
 void Renderer::UploadCameraMatrix(Shader& shader)
 {
@@ -741,13 +780,12 @@ void Renderer::FlushDirty()
 }
 
 // ============================================================
-// SSAO
+// Post processing: setup
 // ============================================================
 
 void Renderer::InitSSAO()
 {
     m_ssaoShader      = std::make_unique<Shader>("../resources/shaders/post.vert", "../resources/shaders/ssao.frag");
-    m_compositeShader = std::make_unique<Shader>("../resources/shaders/post.vert", "../resources/shaders/ssao_composite.frag");
 
     // 4x4 tile of random rotation angles (0..1), R8. The sample kernel itself lives in ssao.frag.
     std::mt19937 rng(1337);
@@ -770,6 +808,21 @@ void Renderer::InitSSAO()
     m_kernelSSBO->Upload(0, kernel.data(), kernel.size() * sizeof(glm::vec4));
 }
 
+void Renderer::InitPostFX()
+{
+    const char* vert = "../resources/shaders/post.vert";
+    m_bloomShader  = std::make_unique<Shader>(vert, "../resources/shaders/bloom.frag");
+    m_godrayShader = std::make_unique<Shader>(vert, "../resources/shaders/godrays.frag");
+    m_compositeShader  = std::make_unique<Shader>(vert, "../resources/shaders/composite.frag");
+}
+
+void Renderer::ShutdownPostFX()
+{
+    if (m_bloomShader)  m_bloomShader->Delete();
+    if (m_godrayShader) m_godrayShader->Delete();
+    if (m_compositeShader)  m_compositeShader->Delete();
+}
+
 void Renderer::Resize(int w, int h)
 {
     if (w <= 0 || h <= 0 || (w == m_width && h == m_height))
@@ -779,13 +832,20 @@ void Renderer::Resize(int w, int h)
 
 void Renderer::DestroyTargets()
 {
-    if (m_sceneFBO)   glDeleteFramebuffers(1, &m_sceneFBO);
-    if (m_ssaoFBO)    glDeleteFramebuffers(1, &m_ssaoFBO);
-    if (m_sceneColor) glDeleteTextures(1, &m_sceneColor);
-    if (m_sceneDepth) glDeleteTextures(1, &m_sceneDepth);
-    if (m_ssaoTex)    glDeleteTextures(1, &m_ssaoTex);
-    m_sceneFBO = m_ssaoFBO = 0;
-    m_sceneColor = m_sceneDepth = m_ssaoTex = 0;
+    // glDelete* ignores zeros, so this is safe to run twice.
+    const GLuint fbos[] = { m_sceneFBO, m_ssaoFBO, m_godrayFBO };
+    const GLuint texs[] = { m_sceneColor, m_sceneDepth, m_ssaoTex, m_godrayTex };
+    if (m_sceneFBO)
+    {
+        glDeleteFramebuffers(3, fbos);
+        glDeleteTextures(4, texs);
+        glDeleteFramebuffers(kBloomLevels, m_bloomFBO.data());
+        glDeleteTextures(kBloomLevels, m_bloomTex.data());
+    }
+    m_sceneFBO = m_ssaoFBO = m_godrayFBO = 0;
+    m_sceneColor = m_sceneDepth = m_ssaoTex = m_godrayTex = 0;
+    m_bloomFBO.fill(0);
+    m_bloomTex.fill(0);
 }
 
 void Renderer::CreateTargets(int w, int h)
@@ -794,37 +854,38 @@ void Renderer::CreateTargets(int w, int h)
     m_width  = w;
     m_height = h;
 
-    auto makeTex = [&](GLuint& tex, GLint internal, GLenum fmt, GLenum type)
+    // Scene: color + depth texture (the depth texture is what SSAO and godrays read)
+    MakeTarget(m_sceneFBO, m_sceneColor, w, h, GL_RGBA8, GL_RGBA, GL_UNSIGNED_BYTE, GL_LINEAR);
+    MakeTex(m_sceneDepth, w, h, GL_DEPTH_COMPONENT32F, GL_DEPTH_COMPONENT, GL_FLOAT, GL_NEAREST);
+    glFramebufferTexture2D(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_TEXTURE_2D, m_sceneDepth, 0);
+
+    // Raw SSAO output
+    MakeTarget(m_ssaoFBO, m_ssaoTex, w, h, GL_R8, GL_RED, GL_UNSIGNED_BYTE, GL_NEAREST);
+
+    // Bloom chain: 1/2, 1/4, 1/8 ...
+    glm::ivec2 size(w, h);
+    for (int i = 0; i < kBloomLevels; ++i)
     {
-        glGenTextures(1, &tex);
-        glBindTexture(GL_TEXTURE_2D, tex);
-        glTexImage2D(GL_TEXTURE_2D, 0, internal, w, h, 0, fmt, type, nullptr);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-    };
+        size = glm::max(size / 2, glm::ivec2(1));
+        m_bloomSize[i] = size;
+        MakeTarget(m_bloomFBO[i], m_bloomTex[i], size.x, size.y, GL_RGBA16F, GL_RGBA, GL_FLOAT, GL_LINEAR);
+    }
 
-    // Scene: color + depth texture (the depth texture is what SSAO reads)
-    makeTex(m_sceneColor, GL_RGBA8, GL_RGBA, GL_UNSIGNED_BYTE);
-    makeTex(m_sceneDepth, GL_DEPTH_COMPONENT32F, GL_DEPTH_COMPONENT, GL_FLOAT);
-    glGenFramebuffers(1, &m_sceneFBO);
-    glBindFramebuffer(GL_FRAMEBUFFER, m_sceneFBO);
-    glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, m_sceneColor, 0);
-    glFramebufferTexture2D(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT,  GL_TEXTURE_2D, m_sceneDepth, 0);
-
-    // Raw SSAO output, single channel
-    makeTex(m_ssaoTex, GL_R8, GL_RED, GL_UNSIGNED_BYTE);
-    glGenFramebuffers(1, &m_ssaoFBO);
-    glBindFramebuffer(GL_FRAMEBUFFER, m_ssaoFBO);
-    glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, m_ssaoTex, 0);
+    // Godrays at half res
+    MakeTarget(m_godrayFBO, m_godrayTex, m_bloomSize[0].x, m_bloomSize[0].y,
+               GL_RGBA16F, GL_RGBA, GL_FLOAT, GL_LINEAR);
 
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
 }
 
+// ============================================================
+// Post processing: per-frame
+// ============================================================
+
 void Renderer::DrawPostProcess()
 {
-    if (!m_ssaoShader || !m_compositeShader || !m_skyVAO || !m_camera || m_sceneFBO == 0)
+    if (!m_ssaoShader || !m_bloomShader || !m_godrayShader ||
+        !m_compositeShader || !m_skyVAO || !m_camera || m_sceneFBO == 0)
         return;
 
     const GLboolean depthWasOn = glIsEnabled(GL_DEPTH_TEST);
@@ -839,7 +900,6 @@ void Renderer::DrawPostProcess()
     // --- SSAO ---
     glBindFramebuffer(GL_FRAMEBUFFER, m_ssaoFBO);
     glViewport(0, 0, m_width, m_height);
-    
 
     m_ssaoShader->Activate();
     m_ssaoShader->SetMat4("uViewProj",    m_camera->cameraMatrix);
@@ -853,31 +913,105 @@ void Renderer::DrawPostProcess()
     m_ssaoShader->SetFloat("uFadeEnd",    480.0f);
     m_kernelSSBO->BindBase(4);
 
-    glActiveTexture(GL_TEXTURE0); glBindTexture(GL_TEXTURE_2D, m_sceneDepth);
+    BindTex(0, m_sceneDepth);
     glDrawArrays(GL_TRIANGLES, 0, 3);
 
-    // --- blur + composite onto the screen ---
-    glBindFramebuffer(GL_FRAMEBUFFER, 0);
-    glViewport(0, 0, m_width, m_height);
-
-    m_compositeShader->Activate();
-    m_compositeShader->SetFloat("uStrength", m_aoStrength);
-    m_compositeShader->SetFloat("uNear", kNear);
-    m_compositeShader->SetFloat("uFar",  kFar);
-
-    glActiveTexture(GL_TEXTURE0); glBindTexture(GL_TEXTURE_2D, m_sceneColor);
-    glActiveTexture(GL_TEXTURE1); glBindTexture(GL_TEXTURE_2D, m_ssaoTex);
-    glActiveTexture(GL_TEXTURE2); glBindTexture(GL_TEXTURE_2D, m_sceneDepth);
-    glDrawArrays(GL_TRIANGLES, 0, 3);
-
-    glActiveTexture(GL_TEXTURE0); glBindTexture(GL_TEXTURE_2D, m_sceneColor);
-    glActiveTexture(GL_TEXTURE1); glBindTexture(GL_TEXTURE_2D, m_ssaoTex);
-    glDrawArrays(GL_TRIANGLES, 0, 3);
+    DrawBloom();
+    DrawGodrays();
+    DrawComposite();        // leaves the default framebuffer bound
 
     m_skyVAO->Unbind();
     glActiveTexture(GL_TEXTURE0);
 
     if (depthWasOn) glEnable(GL_DEPTH_TEST);
     if (cullWasOn)  glEnable(GL_CULL_FACE);
-    if (blendWasOn) glEnable(GL_BLEND);
+    if (blendWasOn) glEnable(GL_BLEND); else glDisable(GL_BLEND);
+}
+
+void Renderer::DrawBloom()
+{
+    m_bloomShader->Activate();
+    m_bloomShader->SetFloat("uThreshold", m_bloomThreshold);
+    m_bloomShader->SetFloat("uKnee",      m_bloomKnee);
+    const GLint mode = Loc("uMode");
+
+    // Down
+    for (int i = 0; i < kBloomLevels; ++i)
+    {
+        glBindFramebuffer(GL_FRAMEBUFFER, m_bloomFBO[i]);
+        glViewport(0, 0, m_bloomSize[i].x, m_bloomSize[i].y);
+        glUniform1i(mode, i == 0 ? 0 : 1);
+        BindTex(0, i == 0 ? m_sceneColor : m_bloomTex[i - 1]);
+        glDrawArrays(GL_TRIANGLES, 0, 3);
+    }
+
+    // Up, adding each level onto the next larger one
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_ONE, GL_ONE);
+    glUniform1i(mode, 2);
+    for (int i = kBloomLevels - 2; i >= 0; --i)
+    {
+        glBindFramebuffer(GL_FRAMEBUFFER, m_bloomFBO[i]);
+        glViewport(0, 0, m_bloomSize[i].x, m_bloomSize[i].y);
+        BindTex(0, m_bloomTex[i + 1]);
+        glDrawArrays(GL_TRIANGLES, 0, 3);
+    }
+    glDisable(GL_BLEND);
+    glDisable(GL_BLEND);
+}
+
+void Renderer::DrawGodrays()
+{
+    glBindFramebuffer(GL_FRAMEBUFFER, m_godrayFBO);
+    glViewport(0, 0, m_bloomSize[0].x, m_bloomSize[0].y);
+
+    const glm::vec3 sun  = GetSunDirection();
+    const glm::vec4 clip = m_camera->cameraMatrix * glm::vec4(sun, 0.0f);
+
+    // Fade out as the sun sets or moves behind the camera.
+    const float fade = glm::smoothstep(0.0f, 0.3f, clip.w)
+                     * glm::smoothstep(-0.05f, 0.15f, sun.y);
+    if (fade <= 0.0f)
+    {
+        const float black[4] = { 0.0f, 0.0f, 0.0f, 1.0f };
+        glClearBufferfv(GL_COLOR, 0, black);   // composite.frag still samples this texture
+        return;
+    }
+
+    const glm::vec2 sunUV = glm::vec2(clip.x, clip.y) / clip.w * 0.5f + 0.5f;
+    const glm::vec3 color = glm::mix(glm::vec3(1.0f, 0.5f, 0.25f), glm::vec3(1.0f, 0.93f, 0.8f),
+                                     glm::smoothstep(0.0f, 0.4f, sun.y));
+
+    m_godrayShader->Activate();
+    glUniform2f(Loc("uSunUV"), sunUV.x, sunUV.y);
+    m_godrayShader->SetVec3("uSunColor",   color);
+    m_godrayShader->SetFloat("uIntensity", m_godrayIntensity * fade);
+    m_godrayShader->SetFloat("uAspect",    float(m_width) / float(m_height));
+    m_godrayShader->SetFloat("uDensity",   0.9f);
+    m_godrayShader->SetFloat("uDecay",     0.97f);
+    m_godrayShader->SetFloat("uSunRadius", 0.3f);
+
+    BindTex(0, m_sceneDepth);
+    glDrawArrays(GL_TRIANGLES, 0, 3);
+}
+
+void Renderer::DrawComposite()
+{
+    glBindFramebuffer(GL_FRAMEBUFFER, 0);
+    glViewport(0, 0, m_width, m_height);
+
+    m_compositeShader->Activate();
+    m_compositeShader->SetFloat("uAOStrength", m_aoStrength);
+    m_compositeShader->SetFloat("uNear", kNear);
+    m_compositeShader->SetFloat("uFar",  kFar);
+    // Divided by the level count because the upsample sums every level.
+    m_compositeShader->SetFloat("uBloomStrength", m_bloomStrength / float(kBloomLevels));
+    // uTonemap is left at its default (false): the scene is LDR.
+
+    BindTex(0, m_sceneColor);
+    BindTex(1, m_ssaoTex);
+    BindTex(2, m_sceneDepth);
+    BindTex(3, m_bloomTex[0]);
+    BindTex(4, m_godrayTex);
+    glDrawArrays(GL_TRIANGLES, 0, 3);
 }

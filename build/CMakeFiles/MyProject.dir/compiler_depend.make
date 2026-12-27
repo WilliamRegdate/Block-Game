@@ -1470,7 +1470,10 @@ CMakeFiles/MyProject.dir/src/Allocator.cpp.obj: D:/apps/GitHub/Block-Game/src/Al
   C:/msys64/mingw64/include/c++/14.1.0/list \
   C:/msys64/mingw64/include/c++/14.1.0/memory \
   C:/msys64/mingw64/include/c++/14.1.0/new \
+<<<<<<< HEAD
   C:/msys64/mingw64/include/c++/14.1.0/optional \
+=======
+>>>>>>> Bloom,-Godrays
   C:/msys64/mingw64/include/c++/14.1.0/ostream \
   C:/msys64/mingw64/include/c++/14.1.0/pstl/execution_defs.h \
   C:/msys64/mingw64/include/c++/14.1.0/pstl/glue_algorithm_defs.h \
@@ -1559,9 +1562,12 @@ CMakeFiles/MyProject.dir/src/Allocator.cpp.obj: D:/apps/GitHub/Block-Game/src/Al
   D:/apps/GitHub/Block-Game/include/engine/Animation.h \
   D:/apps/GitHub/Block-Game/include/engine/AnimationPlayer.h \
   D:/apps/GitHub/Block-Game/include/engine/AtlasData.h \
+<<<<<<< HEAD
   D:/apps/GitHub/Block-Game/include/engine/ChunkPages.h \
   D:/apps/GitHub/Block-Game/include/engine/ChunkRing.h \
   D:/apps/GitHub/Block-Game/include/engine/FreeList.h \
+=======
+>>>>>>> Bloom,-Godrays
   D:/apps/GitHub/Block-Game/include/engine/Mesh.h \
   D:/apps/GitHub/Block-Game/include/engine/RenderManager.h \
   D:/apps/GitHub/Block-Game/include/engine/RenderTypes.h \
@@ -1569,7 +1575,10 @@ CMakeFiles/MyProject.dir/src/Allocator.cpp.obj: D:/apps/GitHub/Block-Game/src/Al
   D:/apps/GitHub/Block-Game/include/engine/Transform.h \
   D:/apps/GitHub/Block-Game/include/engine/VisualInstance.h \
   D:/apps/GitHub/Block-Game/include/engine/world/Chunk.h \
+<<<<<<< HEAD
   D:/apps/GitHub/Block-Game/include/engine/world/ChunkHelpers.h \
+=======
+>>>>>>> Bloom,-Godrays
   D:/apps/GitHub/Block-Game/include/glad/glad.h \
   D:/apps/GitHub/Block-Game/include/glm/common.hpp \
   D:/apps/GitHub/Block-Game/include/glm/detail/_fixes.hpp \
@@ -3054,7 +3063,11 @@ CMakeFiles/MyProject.dir/src/BlockLoader.cpp.obj: D:/apps/GitHub/Block-Game/src/
   C:/msys64/mingw64/lib/gcc/x86_64-w64-mingw32/14.1.0/include/stddef.h \
   C:/msys64/mingw64/lib/gcc/x86_64-w64-mingw32/14.1.0/include/stdint.h \
   C:/msys64/mingw64/lib/gcc/x86_64-w64-mingw32/14.1.0/include/syslimits.h \
+<<<<<<< HEAD
   D:/apps/GitHub/Block-Game/include/engine/Resourcejson.h \
+=======
+  D:/apps/GitHub/Block-Game/include/engine/ResourceJson.h \
+>>>>>>> Bloom,-Godrays
   D:/apps/GitHub/Block-Game/include/engine/world/Block.h \
   D:/apps/GitHub/Block-Game/include/engine/world/BlockLoader.h \
   D:/apps/GitHub/Block-Game/include/json/json.h
@@ -4198,10 +4211,14 @@ CMakeFiles/MyProject.dir/src/ChunkMesher.cpp.obj: D:/apps/GitHub/Block-Game/src/
   D:/apps/GitHub/Block-Game/include/engine/AnimationPlayer.h \
   D:/apps/GitHub/Block-Game/include/engine/Atlas.h \
   D:/apps/GitHub/Block-Game/include/engine/AtlasData.h \
+<<<<<<< HEAD
   D:/apps/GitHub/Block-Game/include/engine/ChunkPages.h \
   D:/apps/GitHub/Block-Game/include/engine/ChunkRing.h \
   D:/apps/GitHub/Block-Game/include/engine/Entity.h \
   D:/apps/GitHub/Block-Game/include/engine/FreeList.h \
+=======
+  D:/apps/GitHub/Block-Game/include/engine/Entity.h \
+>>>>>>> Bloom,-Godrays
   D:/apps/GitHub/Block-Game/include/engine/MaterialLoader.h \
   D:/apps/GitHub/Block-Game/include/engine/Mesh.h \
   D:/apps/GitHub/Block-Game/include/engine/MeshLoader.h \
@@ -4417,6 +4434,7 @@ CMakeFiles/MyProject.dir/src/ChunkMesher.cpp.obj: D:/apps/GitHub/Block-Game/src/
   D:/apps/GitHub/Block-Game/include/glm/vector_relational.hpp \
   D:/apps/GitHub/Block-Game/include/json/json.h
 
+<<<<<<< HEAD
 CMakeFiles/MyProject.dir/src/ChunkPages.cpp.obj: D:/apps/GitHub/Block-Game/src/ChunkPages.cpp \
   C:/msys64/mingw64/include/_mingw.h \
   C:/msys64/mingw64/include/_mingw_mac.h \
@@ -4754,6 +4772,8 @@ CMakeFiles/MyProject.dir/src/ChunkPages.cpp.obj: D:/apps/GitHub/Block-Game/src/C
   D:/apps/GitHub/Block-Game/include/glm/vec4.hpp \
   D:/apps/GitHub/Block-Game/include/glm/vector_relational.hpp
 
+=======
+>>>>>>> Bloom,-Godrays
 CMakeFiles/MyProject.dir/src/Collision.cpp.obj: D:/apps/GitHub/Block-Game/src/Collision.cpp \
   C:/msys64/mingw64/include/_mingw.h \
   C:/msys64/mingw64/include/_mingw_mac.h \
@@ -5040,11 +5060,16 @@ CMakeFiles/MyProject.dir/src/Collision.cpp.obj: D:/apps/GitHub/Block-Game/src/Co
   D:/apps/GitHub/Block-Game/include/engine/AnimationPlayer.h \
   D:/apps/GitHub/Block-Game/include/engine/Atlas.h \
   D:/apps/GitHub/Block-Game/include/engine/AtlasData.h \
+<<<<<<< HEAD
   D:/apps/GitHub/Block-Game/include/engine/ChunkPages.h \
   D:/apps/GitHub/Block-Game/include/engine/ChunkRing.h \
   D:/apps/GitHub/Block-Game/include/engine/Collision.h \
   D:/apps/GitHub/Block-Game/include/engine/Entity.h \
   D:/apps/GitHub/Block-Game/include/engine/FreeList.h \
+=======
+  D:/apps/GitHub/Block-Game/include/engine/Collision.h \
+  D:/apps/GitHub/Block-Game/include/engine/Entity.h \
+>>>>>>> Bloom,-Godrays
   D:/apps/GitHub/Block-Game/include/engine/Generation/WorldGenerator.h \
   D:/apps/GitHub/Block-Game/include/engine/JobSystem.h \
   D:/apps/GitHub/Block-Game/include/engine/MaterialLoader.h \
@@ -5855,7 +5880,11 @@ CMakeFiles/MyProject.dir/src/MaterialLoader.cpp.obj: D:/apps/GitHub/Block-Game/s
   C:/msys64/mingw64/lib/gcc/x86_64-w64-mingw32/14.1.0/include/stdint.h \
   C:/msys64/mingw64/lib/gcc/x86_64-w64-mingw32/14.1.0/include/syslimits.h \
   D:/apps/GitHub/Block-Game/include/engine/MaterialLoader.h \
+<<<<<<< HEAD
   D:/apps/GitHub/Block-Game/include/engine/Resourcejson.h \
+=======
+  D:/apps/GitHub/Block-Game/include/engine/ResourceJson.h \
+>>>>>>> Bloom,-Godrays
   D:/apps/GitHub/Block-Game/include/json/json.h
 
 CMakeFiles/MyProject.dir/src/Mesh.cpp.obj: D:/apps/GitHub/Block-Game/src/Mesh.cpp \
@@ -7340,7 +7369,10 @@ CMakeFiles/MyProject.dir/src/Renderer.cpp.obj: D:/apps/GitHub/Block-Game/src/Ren
   C:/msys64/mingw64/include/c++/14.1.0/memory \
   C:/msys64/mingw64/include/c++/14.1.0/new \
   C:/msys64/mingw64/include/c++/14.1.0/numeric \
+<<<<<<< HEAD
   C:/msys64/mingw64/include/c++/14.1.0/optional \
+=======
+>>>>>>> Bloom,-Godrays
   C:/msys64/mingw64/include/c++/14.1.0/pstl/execution_defs.h \
   C:/msys64/mingw64/include/c++/14.1.0/pstl/glue_algorithm_defs.h \
   C:/msys64/mingw64/include/c++/14.1.0/pstl/glue_memory_defs.h \
@@ -7432,9 +7464,12 @@ CMakeFiles/MyProject.dir/src/Renderer.cpp.obj: D:/apps/GitHub/Block-Game/src/Ren
   D:/apps/GitHub/Block-Game/include/engine/Animation.h \
   D:/apps/GitHub/Block-Game/include/engine/AnimationPlayer.h \
   D:/apps/GitHub/Block-Game/include/engine/AtlasData.h \
+<<<<<<< HEAD
   D:/apps/GitHub/Block-Game/include/engine/ChunkPages.h \
   D:/apps/GitHub/Block-Game/include/engine/ChunkRing.h \
   D:/apps/GitHub/Block-Game/include/engine/FreeList.h \
+=======
+>>>>>>> Bloom,-Godrays
   D:/apps/GitHub/Block-Game/include/engine/Mesh.h \
   D:/apps/GitHub/Block-Game/include/engine/RenderManager.h \
   D:/apps/GitHub/Block-Game/include/engine/RenderTypes.h \
@@ -7915,10 +7950,14 @@ CMakeFiles/MyProject.dir/src/ResourceController.cpp.obj: D:/apps/GitHub/Block-Ga
   D:/apps/GitHub/Block-Game/include/engine/AnimationPlayer.h \
   D:/apps/GitHub/Block-Game/include/engine/Atlas.h \
   D:/apps/GitHub/Block-Game/include/engine/AtlasData.h \
+<<<<<<< HEAD
   D:/apps/GitHub/Block-Game/include/engine/ChunkPages.h \
   D:/apps/GitHub/Block-Game/include/engine/ChunkRing.h \
   D:/apps/GitHub/Block-Game/include/engine/Entity.h \
   D:/apps/GitHub/Block-Game/include/engine/FreeList.h \
+=======
+  D:/apps/GitHub/Block-Game/include/engine/Entity.h \
+>>>>>>> Bloom,-Godrays
   D:/apps/GitHub/Block-Game/include/engine/MaterialLoader.h \
   D:/apps/GitHub/Block-Game/include/engine/Mesh.h \
   D:/apps/GitHub/Block-Game/include/engine/MeshLoader.h \
@@ -7926,7 +7965,11 @@ CMakeFiles/MyProject.dir/src/ResourceController.cpp.obj: D:/apps/GitHub/Block-Ga
   D:/apps/GitHub/Block-Game/include/engine/RenderTypes.h \
   D:/apps/GitHub/Block-Game/include/engine/Renderer.h \
   D:/apps/GitHub/Block-Game/include/engine/ResourceController.h \
+<<<<<<< HEAD
   D:/apps/GitHub/Block-Game/include/engine/Resourcejson.h \
+=======
+  D:/apps/GitHub/Block-Game/include/engine/ResourceJson.h \
+>>>>>>> Bloom,-Godrays
   D:/apps/GitHub/Block-Game/include/engine/Shader.h \
   D:/apps/GitHub/Block-Game/include/engine/Skeleton.h \
   D:/apps/GitHub/Block-Game/include/engine/Transform.h \
@@ -9707,10 +9750,14 @@ CMakeFiles/MyProject.dir/src/WorldManager.cpp.obj: D:/apps/GitHub/Block-Game/src
   D:/apps/GitHub/Block-Game/include/engine/AnimationPlayer.h \
   D:/apps/GitHub/Block-Game/include/engine/Atlas.h \
   D:/apps/GitHub/Block-Game/include/engine/AtlasData.h \
+<<<<<<< HEAD
   D:/apps/GitHub/Block-Game/include/engine/ChunkPages.h \
   D:/apps/GitHub/Block-Game/include/engine/ChunkRing.h \
   D:/apps/GitHub/Block-Game/include/engine/Entity.h \
   D:/apps/GitHub/Block-Game/include/engine/FreeList.h \
+=======
+  D:/apps/GitHub/Block-Game/include/engine/Entity.h \
+>>>>>>> Bloom,-Godrays
   D:/apps/GitHub/Block-Game/include/engine/Generation/WorldGenerator.h \
   D:/apps/GitHub/Block-Game/include/engine/JobSystem.h \
   D:/apps/GitHub/Block-Game/include/engine/MaterialLoader.h \
@@ -10210,10 +10257,14 @@ CMakeFiles/MyProject.dir/src/editor/EntityEditor.cpp.obj: D:/apps/GitHub/Block-G
   D:/apps/GitHub/Block-Game/include/engine/AnimationPlayer.h \
   D:/apps/GitHub/Block-Game/include/engine/Atlas.h \
   D:/apps/GitHub/Block-Game/include/engine/AtlasData.h \
+<<<<<<< HEAD
   D:/apps/GitHub/Block-Game/include/engine/ChunkPages.h \
   D:/apps/GitHub/Block-Game/include/engine/ChunkRing.h \
   D:/apps/GitHub/Block-Game/include/engine/Entity.h \
   D:/apps/GitHub/Block-Game/include/engine/FreeList.h \
+=======
+  D:/apps/GitHub/Block-Game/include/engine/Entity.h \
+>>>>>>> Bloom,-Godrays
   D:/apps/GitHub/Block-Game/include/engine/MaterialLoader.h \
   D:/apps/GitHub/Block-Game/include/engine/Mesh.h \
   D:/apps/GitHub/Block-Game/include/engine/MeshLoader.h \
@@ -10700,10 +10751,14 @@ CMakeFiles/MyProject.dir/src/editor/ResourceEditor.cpp.obj: D:/apps/GitHub/Block
   D:/apps/GitHub/Block-Game/include/engine/AnimationPlayer.h \
   D:/apps/GitHub/Block-Game/include/engine/Atlas.h \
   D:/apps/GitHub/Block-Game/include/engine/AtlasData.h \
+<<<<<<< HEAD
   D:/apps/GitHub/Block-Game/include/engine/ChunkPages.h \
   D:/apps/GitHub/Block-Game/include/engine/ChunkRing.h \
   D:/apps/GitHub/Block-Game/include/engine/Entity.h \
   D:/apps/GitHub/Block-Game/include/engine/FreeList.h \
+=======
+  D:/apps/GitHub/Block-Game/include/engine/Entity.h \
+>>>>>>> Bloom,-Godrays
   D:/apps/GitHub/Block-Game/include/engine/MaterialLoader.h \
   D:/apps/GitHub/Block-Game/include/engine/Mesh.h \
   D:/apps/GitHub/Block-Game/include/engine/MeshLoader.h \
@@ -10711,7 +10766,11 @@ CMakeFiles/MyProject.dir/src/editor/ResourceEditor.cpp.obj: D:/apps/GitHub/Block
   D:/apps/GitHub/Block-Game/include/engine/RenderTypes.h \
   D:/apps/GitHub/Block-Game/include/engine/Renderer.h \
   D:/apps/GitHub/Block-Game/include/engine/ResourceController.h \
+<<<<<<< HEAD
   D:/apps/GitHub/Block-Game/include/engine/Resourcejson.h \
+=======
+  D:/apps/GitHub/Block-Game/include/engine/ResourceJson.h \
+>>>>>>> Bloom,-Godrays
   D:/apps/GitHub/Block-Game/include/engine/Shader.h \
   D:/apps/GitHub/Block-Game/include/engine/Skeleton.h \
   D:/apps/GitHub/Block-Game/include/engine/Transform.h \
@@ -11576,11 +11635,16 @@ CMakeFiles/MyProject.dir/src/tests/multiChunkTest.cpp.obj: D:/apps/GitHub/Block-
   D:/apps/GitHub/Block-Game/include/engine/AnimationPlayer.h \
   D:/apps/GitHub/Block-Game/include/engine/Atlas.h \
   D:/apps/GitHub/Block-Game/include/engine/AtlasData.h \
+<<<<<<< HEAD
   D:/apps/GitHub/Block-Game/include/engine/ChunkPages.h \
   D:/apps/GitHub/Block-Game/include/engine/ChunkRing.h \
   D:/apps/GitHub/Block-Game/include/engine/Collision.h \
   D:/apps/GitHub/Block-Game/include/engine/Entity.h \
   D:/apps/GitHub/Block-Game/include/engine/FreeList.h \
+=======
+  D:/apps/GitHub/Block-Game/include/engine/Collision.h \
+  D:/apps/GitHub/Block-Game/include/engine/Entity.h \
+>>>>>>> Bloom,-Godrays
   D:/apps/GitHub/Block-Game/include/engine/Generation/WorldGenerator.h \
   D:/apps/GitHub/Block-Game/include/engine/JobSystem.h \
   D:/apps/GitHub/Block-Game/include/engine/MaterialLoader.h \
@@ -11895,10 +11959,17 @@ C:/msys64/mingw64/include/c++/14.1.0/bits/exception.h:
 
 C:/msys64/mingw64/include/_mingw_unicode.h:
 
+<<<<<<< HEAD
 D:/apps/GitHub/Block-Game/include/glm/detail/type_half.inl:
 
 C:/msys64/mingw64/include/_timeval.h:
 
+=======
+C:/msys64/mingw64/include/_timeval.h:
+
+D:/apps/GitHub/Block-Game/include/glm/detail/type_half.inl:
+
+>>>>>>> Bloom,-Godrays
 D:/apps/GitHub/Block-Game/include/glm/ext/vector_bool4.hpp:
 
 C:/msys64/mingw64/include/c++/14.1.0/bits/memory_resource.h:
@@ -12049,10 +12120,17 @@ D:/apps/GitHub/Block-Game/include/glm/detail/type_mat2x3.hpp:
 
 C:/msys64/mingw64/include/excpt.h:
 
+<<<<<<< HEAD
 D:/apps/GitHub/Block-Game/include/glm/detail/type_half.hpp:
 
 C:/msys64/mingw64/include/wctype.h:
 
+=======
+C:/msys64/mingw64/include/wctype.h:
+
+D:/apps/GitHub/Block-Game/include/glm/detail/type_half.hpp:
+
+>>>>>>> Bloom,-Godrays
 D:/apps/GitHub/Block-Game/include/engine/world/VoxelTypes.h:
 
 C:/msys64/mingw64/include/fltwinerror.h:
@@ -12075,12 +12153,20 @@ C:/msys64/mingw64/include/handleapi.h:
 
 C:/msys64/mingw64/include/c++/14.1.0/bits/algorithmfwd.h:
 
+<<<<<<< HEAD
 D:/apps/GitHub/Block-Game/include/glm/detail/type_mat2x2.hpp:
 
+=======
+>>>>>>> Bloom,-Godrays
 C:/msys64/mingw64/include/jobapi.h:
 
 C:/msys64/mingw64/lib/gcc/x86_64-w64-mingw32/14.1.0/include/mwaitxintrin.h:
 
+<<<<<<< HEAD
+=======
+D:/apps/GitHub/Block-Game/include/glm/detail/type_mat2x2.hpp:
+
+>>>>>>> Bloom,-Godrays
 C:/msys64/mingw64/include/ktmtypes.h:
 
 C:/msys64/mingw64/include/c++/14.1.0/bits/stl_bvector.h:
@@ -12121,8 +12207,11 @@ C:/msys64/mingw64/include/minwinbase.h:
 
 C:/msys64/mingw64/lib/gcc/x86_64-w64-mingw32/14.1.0/include/xsavecintrin.h:
 
+<<<<<<< HEAD
 D:/apps/GitHub/Block-Game/include/engine/ChunkPages.h:
 
+=======
+>>>>>>> Bloom,-Godrays
 D:/apps/GitHub/Block-Game/include/glm/detail/compute_vector_relational.hpp:
 
 C:/msys64/mingw64/include/minwindef.h:
@@ -12289,10 +12378,17 @@ C:/msys64/mingw64/include/c++/14.1.0/clocale:
 
 C:/msys64/mingw64/include/rpcasync.h:
 
+<<<<<<< HEAD
 C:/msys64/mingw64/include/rpcdce.h:
 
 C:/msys64/mingw64/include/c++/14.1.0/optional:
 
+=======
+C:/msys64/mingw64/include/c++/14.1.0/optional:
+
+C:/msys64/mingw64/include/rpcdce.h:
+
+>>>>>>> Bloom,-Godrays
 D:/apps/GitHub/Block-Game/include/glm/packing.hpp:
 
 D:/apps/GitHub/Block-Game/include/glm/ext/vector_double4.hpp:
@@ -12335,8 +12431,11 @@ C:/msys64/mingw64/include/c++/14.1.0/bits/locale_conv.h:
 
 C:/msys64/mingw64/include/sec_api/stralign_s.h:
 
+<<<<<<< HEAD
 D:/apps/GitHub/Block-Game/include/engine/Resourcejson.h:
 
+=======
+>>>>>>> Bloom,-Godrays
 C:/msys64/mingw64/include/c++/14.1.0/x86_64-w64-mingw32/bits/c++allocator.h:
 
 C:/msys64/mingw64/include/securityappcontainer.h:
@@ -12805,6 +12904,11 @@ C:/msys64/mingw64/include/c++/14.1.0/exception:
 
 C:/msys64/mingw64/include/c++/14.1.0/bits/specfun.h:
 
+<<<<<<< HEAD
+=======
+D:/apps/GitHub/Block-Game/include/engine/ResourceJson.h:
+
+>>>>>>> Bloom,-Godrays
 C:/msys64/mingw64/include/c++/14.1.0/bits/stl_algobase.h:
 
 C:/msys64/mingw64/include/c++/14.1.0/bits/stl_pair.h:
@@ -12967,8 +13071,11 @@ C:/msys64/mingw64/include/c++/14.1.0/cstdint:
 
 C:/msys64/mingw64/include/c++/14.1.0/cstdio:
 
+<<<<<<< HEAD
 D:/apps/GitHub/Block-Game/include/engine/FreeList.h:
 
+=======
+>>>>>>> Bloom,-Godrays
 D:/apps/GitHub/Block-Game/include/glm/ext/matrix_float2x2.hpp:
 
 C:/msys64/mingw64/include/c++/14.1.0/ext/aligned_buffer.h:
@@ -13009,10 +13116,13 @@ C:/msys64/mingw64/include/c++/14.1.0/x86_64-w64-mingw32/bits/ctype_inline.h:
 
 C:/msys64/mingw64/include/c++/14.1.0/system_error:
 
+<<<<<<< HEAD
 D:/apps/GitHub/Block-Game/include/glm/ext/vector_int2.hpp:
 
 D:/apps/GitHub/Block-Game/include/engine/world/ChunkHelpers.h:
 
+=======
+>>>>>>> Bloom,-Godrays
 C:/msys64/mingw64/include/c++/14.1.0/tuple:
 
 C:/msys64/mingw64/include/c++/14.1.0/utility:
@@ -13043,10 +13153,13 @@ D:/apps/GitHub/Block-Game/include/engine/Animation.h:
 
 D:/apps/GitHub/Block-Game/include/engine/AtlasData.h:
 
+<<<<<<< HEAD
 C:/msys64/mingw64/include/c++/14.1.0/bits/random.tcc:
 
 D:/apps/GitHub/Block-Game/include/engine/ChunkRing.h:
 
+=======
+>>>>>>> Bloom,-Godrays
 D:/apps/GitHub/Block-Game/include/engine/Skeleton.h:
 
 D:/apps/GitHub/Block-Game/include/engine/VisualInstance.h:
@@ -13059,18 +13172,32 @@ D:/apps/GitHub/Block-Game/include/glm/detail/func_exponential.inl:
 
 D:/apps/GitHub/Block-Game/src/Camera.cpp:
 
+<<<<<<< HEAD
 D:/apps/GitHub/Block-Game/include/glm/detail/type_float.hpp:
 
 D:/apps/GitHub/Block-Game/include/glm/detail/func_geometric.inl:
 
 D:/apps/GitHub/Block-Game/include/glm/detail/func_matrix.inl:
 
+=======
+D:/apps/GitHub/Block-Game/include/glm/detail/func_geometric.inl:
+
+D:/apps/GitHub/Block-Game/include/glm/detail/type_float.hpp:
+
+D:/apps/GitHub/Block-Game/include/glm/detail/func_matrix.inl:
+
+D:/apps/GitHub/Block-Game/include/glm/detail/setup.hpp:
+
+>>>>>>> Bloom,-Godrays
 D:/apps/GitHub/Block-Game/include/glm/detail/func_vector_relational.inl:
 
 D:/apps/GitHub/Block-Game/include/glm/detail/qualifier.hpp:
 
+<<<<<<< HEAD
 D:/apps/GitHub/Block-Game/include/glm/detail/setup.hpp:
 
+=======
+>>>>>>> Bloom,-Godrays
 D:/apps/GitHub/Block-Game/include/glm/detail/type_mat2x3.inl:
 
 C:/msys64/mingw64/include/c++/14.1.0/bits/unique_lock.h:
@@ -13241,6 +13368,13 @@ D:/apps/GitHub/Block-Game/include/glm/ext/vector_double4_precision.hpp:
 
 D:/apps/GitHub/Block-Game/include/glm/ext/vector_float2_precision.hpp:
 
+<<<<<<< HEAD
+=======
+D:/apps/GitHub/Block-Game/include/engine/world/ChunkHelpers.h:
+
+D:/apps/GitHub/Block-Game/include/glm/ext/vector_int2.hpp:
+
+>>>>>>> Bloom,-Godrays
 D:/apps/GitHub/Block-Game/include/glm/ext/vector_uint4.hpp:
 
 D:/apps/GitHub/Block-Game/include/glm/ext/vector_int4_precision.hpp:
@@ -13387,8 +13521,11 @@ D:/apps/GitHub/Block-Game/include/engine/Shader.h:
 
 D:/apps/GitHub/Block-Game/include/engine/world/ChunkMeshes.h:
 
+<<<<<<< HEAD
 D:/apps/GitHub/Block-Game/src/ChunkPages.cpp:
 
+=======
+>>>>>>> Bloom,-Godrays
 C:/msys64/mingw64/include/c++/14.1.0/bits/deque.tcc:
 
 C:/msys64/mingw64/include/c++/14.1.0/bits/stl_deque.h:
@@ -13421,6 +13558,11 @@ D:/apps/GitHub/Block-Game/include/glm/gtx/matrix_decompose.inl:
 
 D:/apps/GitHub/Block-Game/src/Renderer.cpp:
 
+<<<<<<< HEAD
+=======
+C:/msys64/mingw64/include/c++/14.1.0/bits/random.tcc:
+
+>>>>>>> Bloom,-Godrays
 C:/msys64/mingw64/include/c++/14.1.0/chrono:
 
 C:/msys64/mingw64/include/c++/14.1.0/random:
