@@ -5,12 +5,15 @@
 #include "ChunkMesher.h"
 #include "ResourceController.h"
 #include "ChunkStorage.h"
+#include "NearestQueue.h"
 #include "JobSystem.h"
 
 
 #include "AABB.h"
 
 #include "ChunkIO.h"
+
+#include <deque>
 
 
 
@@ -71,36 +74,55 @@ class WorldManager
         };
         
         
-        // Chunk meshes are only kept within this distance (in chunks) of the centre.
-        // The renderer's chunk ring relies on it.
-        int KeepRadius() const { return static_cast<int>(renderDistance) + 1; }
+        // Distances in chunks from the centre:
+        //   renderDistance   chunks are meshed
+        //   KeepRadius       chunks are generated, and meshes stay on the GPU
+        //   UnloadRadius     chunk data is kept
+        // The renderer's chunk ring relies on no mesh being beyond KeepRadius.
+        int KeepRadius() const   { return static_cast<int>(renderDistance) + 1; }
+        int UnloadRadius() const { return static_cast<int>(renderDistance) + 2; }
         int appliedKeepRadius = 0;   // what the renderer was last told
         void ApplyRenderDistance();
 
-        ChunkNeighbourhood BuildNeighbourhood(const glm::ivec3& c);
+        //loading and unloading: only looks at the chunks whose distance band changed
         void LoadChunks(const glm::ivec3& center);
+        void Demote(const glm::ivec3& coord);   // left KeepRadius: take its mesh off the GPU
+        void Unload(const glm::ivec3& coord);   // left UnloadRadius: forget it, saving first if edited
+
+        glm::ivec3 lastCenter{ 0 };
+        bool       hasCenter = false;           // false: nothing to compare against, check everything
+
+        //generation
+        NearestQueue pendingGeneration;          // requested chunks waiting for a worker
         void DrainGenerated();
         void SubmitGeneration();
 
-
+        //saving
         struct SaveResult { glm::ivec3 coord; uint32_t version; bool ok; };
         ResultQueue<SaveResult> saveResults;
-        void SubmitSaves(const glm::ivec3& center);
+        std::vector<glm::ivec3> retiring;        // beyond UnloadRadius, waiting to be saved
+        void RetireChunks();
         void DrainSaved();
-        
-        glm::ivec3              lastCenter{ INT_MAX }; // last tried center for loadChunks
-        std::vector<glm::ivec3> pendingGeneration;   // Requested chunks, sorted FURTHEST first (pop_back = nearest)
 
-        //result from worker meshing a chunk
+        //meshing
         struct MeshResult
         {
             glm::ivec3       coord;
             uint32_t         version;
+            bool             edit;               // from a block change: uploads ahead of loading
             ChunkLayerMeshes data;
         };
 
-        void ScheduleMeshing(const glm::ivec3& center);
+        ChunkNeighbourhood BuildNeighbourhood(const glm::ivec3& c);
+        NearestQueue meshQueue;                  // chunks that are ready to be meshed
+        void QueueForMeshing(const glm::ivec3& coord);   // does nothing unless it's ready
+        void SubmitMesh(const glm::ivec3& coord, ChunkEntry& entry, bool edit);
+        void ScheduleMeshing();
         void DrainMeshed();
+
+        //uploading
+        std::deque<glm::ivec3>  readyToUpload;   // meshed chunks, oldest first
+        std::vector<glm::ivec3> failedUploads;   // no room on the GPU: retried when the centre moves
         void UploadMeshed();
 
         int                    generatingInFlight = 0;
@@ -110,9 +132,11 @@ class WorldManager
         const int   MAX_MESH_IN_FLIGHT = WORKERS *2;
         const int   MAX_GEN_IN_FLIGHT = WORKERS *2;
 
-        static constexpr int   MAX_UPLOADS_PER_FRAME = 4;
+        // Meshing pauses while this many are in flight or waiting to upload, so
+        // meshes can't pile up faster than they reach the GPU.
+        const int   MAX_MESH_BACKLOG = std::max(64, MAX_MESH_IN_FLIGHT * 2);
 
-        std::vector<glm::ivec3> readyToUpload; // stores chunk coords of  chunks readyto be  uploaded
+        static constexpr int   MAX_UPLOADS_PER_FRAME = 4;   // chunks with geometry
 
         ResultQueue<GenResult>  genResults; //generation results output from workers
         ResultQueue<MeshResult> meshResults; // mesh results output from workers

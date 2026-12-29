@@ -1,7 +1,21 @@
 #include "world/WorldManager.h"
+#include "world/SphereEdge.h"
 
 
 #include "RenderTypes.h"
+
+namespace
+{
+    constexpr glm::ivec3 FACE_DIRS[6] = {
+        { 1,0,0 }, { -1,0,0 }, { 0,1,0 }, { 0,-1,0 }, { 0,0,1 }, { 0,0,-1 }
+    };
+
+    int DistanceSq(const glm::ivec3& a, const glm::ivec3& b)
+    {
+        const glm::ivec3 d = a - b;
+        return d.x * d.x + d.y * d.y + d.z * d.z;
+    }
+}
 
 WorldManager::WorldManager(Renderer &renderer, ResourceController& manager)
     : renderer(renderer), resourceController(manager), mesher(manager)
@@ -38,11 +52,11 @@ void WorldManager::Update(const glm::ivec3& center)
 {
     ApplyRenderDistance();
     LoadChunks(center);
-    SubmitSaves(center);
     DrainSaved();
+    RetireChunks();
     DrainGenerated();
     SubmitGeneration();
-    ScheduleMeshing(center);
+    ScheduleMeshing();
     DrainMeshed();
     UploadMeshed();
 }
@@ -62,15 +76,161 @@ void WorldManager::ApplyRenderDistance()
         if (entry.state == ChunkState::Uploaded)
             entry.state = ChunkState::Generated;
     });
-    lastCenter = glm::ivec3(INT_MAX);   // reload around the new distance
+    failedUploads.clear();
+    hasCenter = false;   // every distance band changed: LoadChunks checks everything
+}
+
+void WorldManager::LoadChunks(const glm::ivec3& center)
+{
+    if (hasCenter && center == lastCenter)
+        return;
+
+    const glm::ivec3  previous = lastCenter;
+    const glm::ivec3* old      = hasCenter ? &previous : nullptr;
+    lastCenter = center;
+    hasCenter  = true;
+
+    const int meshSq   = static_cast<int>(renderDistance) * static_cast<int>(renderDistance);
+    const int unloadSq = UnloadRadius() * UnloadRadius();
+
+    // 1. What dropped out of range.
+    if (old)
+    {
+        ForEachInSphereButNot(previous, &center, KeepRadius(),
+                              [&](const glm::ivec3& c) { Demote(c); });
+        ForEachInSphereButNot(previous, &center, UnloadRadius(),
+                              [&](const glm::ivec3& c) { Unload(c); });
+    }
+    else
+    {
+        // First call, or the render distance changed: the one time everything is checked.
+        std::vector<glm::ivec3> outside;
+        storage.ForEach([&](const glm::ivec3& c, ChunkEntry&)
+        {
+            if (DistanceSq(c, center) > unloadSq) outside.push_back(c);
+        });
+        retiring.clear();
+        for (const glm::ivec3& c : outside)
+            Unload(c);
+    }
+
+    // 2. Put what's still waiting in order around the new centre.
+    pendingGeneration.Recentre(center, [&](const glm::ivec3&, int64_t distanceSq)
+    {
+        return distanceSq <= unloadSq;
+    });
+    meshQueue.Recentre(center, [&](const glm::ivec3& c, int64_t distanceSq)
+    {
+        if (distanceSq <= meshSq) return true;
+        if (ChunkEntry* e = storage.Find(c)) e->queuedForMesh = false;
+        return false;
+    });
+
+    // 3. What came into range.
+    ForEachInSphereButNot(center, old, KeepRadius(), [&](const glm::ivec3& c)
+    {
+        if (storage.TryInsert(c).second)
+            pendingGeneration.Push(c);
+    });
+    ForEachInSphereButNot(center, old, static_cast<int>(renderDistance),
+                          [&](const glm::ivec3& c) { QueueForMeshing(c); });
+
+    // 4. Moving may have freed room for meshes that didn't fit.
+    for (const glm::ivec3& c : failedUploads)
+        QueueForMeshing(c);
+    failedUploads.clear();
+}
+
+void WorldManager::Demote(const glm::ivec3& coord)
+{
+    ChunkEntry* e = storage.Find(coord);
+    if (!e) return;
+
+    if (e->onGPU)
+    {
+        renderer.RemoveChunk(coord);
+        e->onGPU = false;
+    }
+    else if (e->state != ChunkState::Meshed && e->state != ChunkState::Uploaded)
+        return;
+
+    e->pendingMesh.reset();
+    e->state = ChunkState::Generated;
+}
+
+void WorldManager::Unload(const glm::ivec3& coord)
+{
+    ChunkEntry* e = storage.Find(coord);
+    if (!e) return;
+
+    if (e->saveState != SaveState::Clean)
+    {
+        retiring.push_back(coord);      // RetireChunks saves it, then comes back here
+        return;
+    }
+
+    if (e->onGPU) renderer.RemoveChunk(coord);
+    storage.Erase(coord);
+}
+
+// The only chunks looked at every frame: ones out of range with unsaved edits.
+void WorldManager::RetireChunks()
+{
+    const int unloadSq = UnloadRadius() * UnloadRadius();
+
+    std::vector<glm::ivec3> waiting;
+    waiting.swap(retiring);
+
+    for (const glm::ivec3& coord : waiting)
+    {
+        ChunkEntry* e = storage.Find(coord);
+        if (!e || DistanceSq(coord, lastCenter) <= unloadSq)
+            continue;                   // gone, or back in range
+
+        if (e->saveState == SaveState::Clean)
+        {
+            Unload(coord);
+            continue;
+        }
+
+        if (e->saveState == SaveState::Changed && e->chunk)
+        {
+            e->saveState = SaveState::Saving;
+            std::shared_ptr<const Chunk> snapshot = e->chunk;   // immutable, safe to read on the worker
+            const uint32_t version = e->version;
+
+            pool.Submit([this, coord, snapshot = std::move(snapshot), version]
+            {
+                const bool ok = ChunkIO::SaveChunk(*snapshot);
+                saveResults.Push({ coord, version, ok });
+            });
+        }
+        retiring.push_back(coord);
+    }
+}
+
+void WorldManager::DrainSaved()
+{
+    std::vector<SaveResult> results;
+    saveResults.Drain(results);
+
+    for (const SaveResult& r : results)
+    {
+        ChunkEntry* e = storage.Find(r.coord);
+        if (!e || e->saveState != SaveState::Saving) continue;
+
+        if (r.ok && e->version == r.version)
+            e->saveState = SaveState::Clean;     // now it can be unloaded
+        else
+            e->saveState = SaveState::Changed;   // failed, or edited mid-save: save again
+    }
 }
 
 void WorldManager::SubmitGeneration()
 {
-    while (generatingInFlight < MAX_GEN_IN_FLIGHT && !pendingGeneration.empty())
+    while (generatingInFlight < MAX_GEN_IN_FLIGHT && !pendingGeneration.Empty())
     {
-        const glm::ivec3 coord = pendingGeneration.back();
-        pendingGeneration.pop_back();
+        const glm::ivec3 coord = pendingGeneration.Pop();
 
         ChunkEntry* entry = storage.Find(coord);
         if (entry == nullptr || entry->state != ChunkState::Requested)
@@ -102,11 +262,46 @@ void WorldManager::DrainGenerated()
 
         entry->chunk = std::move(r.chunk);
         entry->state = ChunkState::Generated;
+
+        // this chunk may be ready to mesh, and may be what a neighbour was waiting for
+        QueueForMeshing(r.coord);
+        for (const glm::ivec3& dir : FACE_DIRS)
+            QueueForMeshing(r.coord + dir);
     }
 }
-void WorldManager::ScheduleMeshing(const glm::ivec3& center)
+
+void WorldManager::QueueForMeshing(const glm::ivec3& coord)
 {
-    //do dirty chunks first
+    const int r = static_cast<int>(renderDistance);
+
+    ChunkEntry* e = storage.Find(coord);
+    if (!e || e->queuedForMesh || e->state != ChunkState::Generated) return;
+    if (DistanceSq(coord, lastCenter) > r * r) return;    // only mesh inside radius R
+    if (!storage.FaceNeighboursReady(coord)) return;      // needs all 6 neighbours generated
+
+    e->queuedForMesh = true;
+    meshQueue.Push(coord);
+}
+
+void WorldManager::SubmitMesh(const glm::ivec3& coord, ChunkEntry& entry, bool edit)
+{
+    entry.state = ChunkState::Meshing;
+    ++meshingInFlight;
+
+    ChunkNeighbourhood nb = BuildNeighbourhood(coord);   // main thread: snapshot of 27 shared_ptrs
+    const uint32_t version = entry.version;
+
+    pool.Submit([this, coord, nb = std::move(nb), version, edit]
+    {
+        MeshResult res{ coord, version, edit, {} };
+        mesher.MeshChunk(nb, res.data);
+        meshResults.Push(std::move(res));
+    });
+}
+
+void WorldManager::ScheduleMeshing()
+{
+    //do dirty chunks first: edits don't wait for the backlog
     std::vector<glm::ivec3> deferred;
     while (!dirtyChunks.empty())
     {
@@ -118,61 +313,24 @@ void WorldManager::ScheduleMeshing(const glm::ivec3& center)
         if (!e->HasData() || !storage.FaceNeighboursReady(coord)) { deferred.push_back(coord); continue; }
 
         e->dirty = ChunkDirty::Clean;
-        e->state = ChunkState::Meshing;
-        ++meshingInFlight;
-
-        ChunkNeighbourhood nb = BuildNeighbourhood(coord);
-        const uint32_t version = e->version;
-
-        pool.Submit([this, coord, nb = std::move(nb), version]
-        {
-            MeshResult res{ coord, version, {} };
-            mesher.MeshChunk(nb, res.data);
-            meshResults.Push(std::move(res));
-        });
+        SubmitMesh(coord, *e, true);
     }
     // neighbours weren't ready: keep them queued, or the edit is never meshed
     dirtyChunks.insert(dirtyChunks.end(), deferred.begin(), deferred.end());
 
-    const int r = static_cast<int>(renderDistance);
-
-    auto distSq = [&](const glm::ivec3& c)
+    // then new chunks, nearest first
+    while (!meshQueue.Empty() &&
+           meshingInFlight < MAX_MESH_IN_FLIGHT &&
+           meshingInFlight + static_cast<int>(readyToUpload.size()) < MAX_MESH_BACKLOG)
     {
-        const glm::ivec3 d = c - center;
-        return d.x * d.x + d.y * d.y + d.z * d.z;
-    };
+        const glm::ivec3 coord = meshQueue.Pop();
 
-    // Collect chunks that are ready to mesh.
-    std::vector<glm::ivec3> candidates;
-    storage.ForEach([&](const glm::ivec3& c, ChunkEntry& e)
-    {
-        if (e.state != ChunkState::Generated) return;
-        if (distSq(c) > r * r) return;                 // only mesh inside radius R
-        if (!storage.FaceNeighboursReady(c)) return;   // needs all 6 neighbours generated
-        candidates.push_back(c);
-    });
+        ChunkEntry* e = storage.Find(coord);
+        if (!e) continue;
+        e->queuedForMesh = false;
+        if (e->state != ChunkState::Generated || !storage.FaceNeighboursReady(coord)) continue;
 
-    // Nearest first.
-    std::sort(candidates.begin(), candidates.end(),
-              [&](const glm::ivec3& a, const glm::ivec3& b) { return distSq(a) < distSq(b); });
-
-    for (const glm::ivec3& c : candidates)
-    {
-        if (meshingInFlight >= MAX_MESH_IN_FLIGHT) break;
-
-        ChunkEntry* e = storage.Find(c);
-        e->state = ChunkState::Meshing;
-        ++meshingInFlight;
-
-        ChunkNeighbourhood nb = BuildNeighbourhood(c);   // main thread: snapshot of 27 shared_ptrs
-        const uint32_t version = e->version;
-
-        pool.Submit([this, c, nb = std::move(nb), version]
-        {
-            MeshResult res{ c, version, {} };
-            mesher.MeshChunk(nb, res.data);
-            meshResults.Push(std::move(res));
-        });
+        SubmitMesh(coord, *e, false);
     }
 }
 
@@ -190,7 +348,9 @@ void WorldManager::DrainMeshed()
 
         e->pendingMesh = std::make_unique<ChunkLayerMeshes>(std::move(r.data));
         e->state = ChunkState::Meshed;
-        readyToUpload.push_back(r.coord);
+
+        if (r.edit) readyToUpload.push_front(r.coord);
+        else        readyToUpload.push_back(r.coord);
     }
 }
 
@@ -199,8 +359,8 @@ void WorldManager::UploadMeshed()
     int uploaded = 0;
     while (uploaded < MAX_UPLOADS_PER_FRAME && !readyToUpload.empty())
     {
-        const glm::ivec3 c = readyToUpload.back();
-        readyToUpload.pop_back();
+        const glm::ivec3 c = readyToUpload.front();   // oldest first, so nothing gets buried
+        readyToUpload.pop_front();
 
         ChunkEntry* e = storage.Find(c);
         if (e == nullptr || e->state != ChunkState::Meshed || !e->pendingMesh)
@@ -208,142 +368,35 @@ void WorldManager::UploadMeshed()
 
         // The centre can move while a mesh is being built. Uploading one that's now
         // too far away could land it in the same ring slot as a near chunk.
-        const glm::ivec3 d = c - lastCenter;
-        if (d.x * d.x + d.y * d.y + d.z * d.z > KeepRadius() * KeepRadius())
+        if (DistanceSq(c, lastCenter) > KeepRadius() * KeepRadius())
         {
             e->pendingMesh.reset();
             e->state = ChunkState::Generated;
             continue;
         }
 
-        bool allOk = true, anyOk = false;
+        bool allOk = true, anyOk = false, hasGeometry = false;
         for (size_t l = 0; l < RENDER_LAYER_COUNT; ++l)
         {
             // an empty layer removes whatever was there, which is why every layer is always submitted
             const bool ok = renderer.SetChunkMesh(c, static_cast<RenderLayer>(l), (*e->pendingMesh)[l]);
             allOk = allOk && ok;
             anyOk = anyOk || ok;
+            hasGeometry = hasGeometry || !(*e->pendingMesh)[l].indices.empty();
         }
 
         if (anyOk) e->onGPU = true;     // something may be in the renderer, so unload must call RemoveChunk
 
         if (allOk) e->state = ChunkState::Uploaded;
-        else       e->state = ChunkState::Generated;   // retried by the normal meshing path
+        else
+        {
+            e->state = ChunkState::Generated;
+            failedUploads.push_back(c);
+        }
 
         e->pendingMesh.reset();
-        ++uploaded;
+        if (hasGeometry) ++uploaded;    // empty chunks send nothing, so they're free
     }
-}
-
-void WorldManager::SubmitSaves(const glm::ivec3& center)
-{
-    const int r        = static_cast<int>(renderDistance);
-    const int unloadSq = (r + 2) * (r + 2);
-
-    storage.ForEach([&](const glm::ivec3& coord, ChunkEntry& e)
-    {
-        if (e.saveState != SaveState::Changed || !e.chunk) return;
-
-        const glm::ivec3 d = coord - center;
-        if (d.x*d.x + d.y*d.y + d.z*d.z <= unloadSq) return;
-
-        e.saveState = SaveState::Saving;
-        std::shared_ptr<const Chunk> snapshot = e.chunk;   // immutable, safe to read on the worker
-        const uint32_t version = e.version;
-
-        pool.Submit([this, coord, snapshot = std::move(snapshot), version]
-        {
-            const bool ok = ChunkIO::SaveChunk(*snapshot);
-            saveResults.Push({ coord, version, ok });
-        });
-    });
-}
-
-void WorldManager::DrainSaved()
-{
-    std::vector<SaveResult> results;
-    saveResults.Drain(results);
-
-    for (const SaveResult& r : results)
-    {
-        ChunkEntry* e = storage.Find(r.coord);
-        if (!e || e->saveState != SaveState::Saving) continue;
-
-        if (r.ok && e->version == r.version)
-            e->saveState = SaveState::Clean;     // now EraseIf can remove it
-        else
-            e->saveState = SaveState::Changed;   // failed, or edited mid-save: save again
-    }
-}
-
-
-void WorldManager::LoadChunks(const glm::ivec3& center)
-{
-    if (center == lastCenter)
-        return;
-    lastCenter = center;
-
-    const int r         = static_cast<int>(renderDistance);
-    const int genRadius = r + 1;
-    const int genSq     = genRadius * genRadius;
-    const int unloadSq  = (r + 2) * (r + 2);
-
-    // Defined first so everything below can use it.
-    auto distSq = [&](const glm::ivec3& c)
-    {
-        const glm::ivec3 d = c - center;
-        return d.x * d.x + d.y * d.y + d.z * d.z;
-    };
-
-    // 1. Register everything in range that isn't registered yet.
-    for (int x = -genRadius; x <= genRadius; ++x)
-    for (int y = -genRadius; y <= genRadius; ++y)
-    for (int z = -genRadius; z <= genRadius; ++z)
-    {
-        if (x * x + y * y + z * z > genSq)
-            continue;
-
-        const glm::ivec3 coord = center + glm::ivec3(x, y, z);
-        auto [entry, inserted] = storage.TryInsert(coord);
-        if (inserted)
-            pendingGeneration.push_back(coord);
-    }
-
-    // Sort ONCE, after adding. FURTHEST first, so pop_back() in SubmitGeneration gives the nearest.
-    std::sort(pendingGeneration.begin(), pendingGeneration.end(),
-              [&](const glm::ivec3& a, const glm::ivec3& b) { return distSq(a) > distSq(b); });
-
-    // 2. Unload anything beyond R + 2 if it needs saving save it
-    storage.EraseIf(
-    [&](const glm::ivec3& coord, const ChunkEntry& e)
-    {
-        return distSq(coord) > unloadSq && e.saveState == SaveState::Clean;
-    },
-    [&](const glm::ivec3& coord, const ChunkEntry& e)
-    {
-        if (e.onGPU) renderer.RemoveChunk(coord);
-    });
-
-    const int demoteSq = KeepRadius() * KeepRadius();
-
-    //demote chunks that are not rendered but still need to be stored
-    storage.ForEach([&](const glm::ivec3& coord, ChunkEntry& entry)
-    {
-        if (distSq(coord) <= demoteSq) return;
-
-        if (entry.onGPU)
-        {
-            renderer.RemoveChunk(coord);
-            entry.onGPU = false;
-            entry.pendingMesh.reset();
-            entry.state = ChunkState::Generated;
-        }
-        else if (entry.state == ChunkState::Meshed)
-        {
-            entry.pendingMesh.reset();
-            entry.state = ChunkState::Generated;
-        }
-    });
 }
 
 ChunkNeighbourhood WorldManager::BuildNeighbourhood(const glm::ivec3& c)

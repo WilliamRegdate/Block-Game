@@ -497,6 +497,7 @@ CMakeFiles/MyProject.dir/src/Collision.cpp.obj: \
  D:/apps/GitHub/Block-Game/include/engine/world/VoxelShapeLoader.h \
  D:/apps/GitHub/Block-Game/include/engine/world/ChunkStorage.h \
  D:/apps/GitHub/Block-Game/include/engine/world/ChunkHelpers.h \
+ D:/apps/GitHub/Block-Game/include/engine/world/NearestQueue.h \
  D:/apps/GitHub/Block-Game/include/engine/JobSystem.h \
  C:/msys64/mingw64/include/c++/14.1.0/condition_variable \
  C:/msys64/mingw64/include/c++/14.1.0/bits/std_mutex.h \

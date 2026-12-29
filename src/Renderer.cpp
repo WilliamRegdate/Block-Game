@@ -517,7 +517,7 @@ void Renderer::DrawChunks()
 
     // optional fog
     m_chunkShader->SetVec3("uCameraPos", m_camera->position);   // use whatever your Camera calls its position
-    m_chunkShader->SetFloat("uFogEnd", 2000.0f);                 // your view distance in blocks, or less
+    m_chunkShader->SetFloat("uFogEnd", 32 * 32 - 32);                 // your view distance in blocks, or less
 
     m_allocator->ChunkInstanceSSBO().BindBase(0);       // layout(std430, binding = 0) in the vert shader
     m_allocator->BindMaterials(2);                      // materials at 2, atlas entries at 5, pages on unit 0

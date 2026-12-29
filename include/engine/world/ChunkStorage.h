@@ -38,6 +38,7 @@ struct ChunkEntry
     ChunkDirty dirty   = ChunkDirty::Clean;
     uint32_t   version = 0;
     bool       onGPU   = false;   // a mesh for this chunk currently lives in the renderer
+    bool       queuedForMesh = false;   // waiting in the mesh queue
     std::shared_ptr<const Chunk> chunk;
     std::unique_ptr<ChunkLayerMeshes> pendingMesh;
 
