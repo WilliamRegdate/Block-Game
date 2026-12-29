@@ -24,6 +24,7 @@ set(CMAKE_DEPENDS_DEPENDENCY_FILES
   "D:/apps/GitHub/Block-Game/src/Chunk.cpp" "CMakeFiles/MyProject.dir/src/Chunk.cpp.obj" "gcc" "CMakeFiles/MyProject.dir/src/Chunk.cpp.obj.d"
   "D:/apps/GitHub/Block-Game/src/ChunkIO.cpp" "CMakeFiles/MyProject.dir/src/ChunkIO.cpp.obj" "gcc" "CMakeFiles/MyProject.dir/src/ChunkIO.cpp.obj.d"
   "D:/apps/GitHub/Block-Game/src/ChunkMesher.cpp" "CMakeFiles/MyProject.dir/src/ChunkMesher.cpp.obj" "gcc" "CMakeFiles/MyProject.dir/src/ChunkMesher.cpp.obj.d"
+  "D:/apps/GitHub/Block-Game/src/ChunkPages.cpp" "CMakeFiles/MyProject.dir/src/ChunkPages.cpp.obj" "gcc" "CMakeFiles/MyProject.dir/src/ChunkPages.cpp.obj.d"
   "D:/apps/GitHub/Block-Game/src/Collision.cpp" "CMakeFiles/MyProject.dir/src/Collision.cpp.obj" "gcc" "CMakeFiles/MyProject.dir/src/Collision.cpp.obj.d"
   "D:/apps/GitHub/Block-Game/src/Entity.cpp" "CMakeFiles/MyProject.dir/src/Entity.cpp.obj" "gcc" "CMakeFiles/MyProject.dir/src/Entity.cpp.obj.d"
   "D:/apps/GitHub/Block-Game/src/MaterialLoader.cpp" "CMakeFiles/MyProject.dir/src/MaterialLoader.cpp.obj" "gcc" "CMakeFiles/MyProject.dir/src/MaterialLoader.cpp.obj.d"

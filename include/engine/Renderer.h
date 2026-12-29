@@ -7,6 +7,7 @@
 #include<vector>
 #include<cstdint>
 #include <array>
+#include <cmath>
 #include <glm/gtc/constants.hpp>
 
 #include "VisualInstance.h"
@@ -48,6 +49,11 @@ class Renderer
         void RemoveChunkMesh(const glm::ivec3& chunkCoord, RenderLayer layer);
         void RemoveChunk(const glm::ivec3& chunkCoord);   // every layer
 
+        // All chunks with a mesh must be within `radius` chunks of one centre (see
+        // ChunkRing). Changing it removes every chunk mesh.
+        void SetChunkRadius(int radius);
+        uint32_t ChunkPageCount() const;
+
         // ---------------- Per-frame ----------------
         void Render();
 
@@ -70,8 +76,13 @@ class Renderer
         void BuildChunkDrawList();  // one command per chunk that has a mesh; only does work when m_chunkListDirty
 
         void DrawChunkRange(uint32_t first, uint32_t count);
+        void CreateChunkVAOs();     // one for any page that doesn't have one yet
+        void ResizeChunkLists();    // command buffers, to match the number of ring slots
 
     private:
+        static constexpr float kNear = 0.1f;
+        static constexpr float kFar  = 5000.0f;
+
         // ---------------- Bookkeeping ----------------
 
         std::unique_ptr<Shader>        m_staticShader; // shader program for the static entity draws
@@ -91,12 +102,18 @@ class Renderer
         std::unique_ptr<SSBO>          m_animatedVisibleIndices; // uint32 instance slots, maxEntities long
         uint32_t                       m_animatedDrawCount = 0;  // commands to issue; set by whatever fills the buffers
 
-        std::unique_ptr<VAO>           m_chunkVAO;
-        std::unique_ptr<IndirectBuffer> m_chunkIndirect;      // DrawIndexedIndirectCommand[chunkCapacity], one per drawn chunk, packed from index 0
-        std::unique_ptr<SSBO>          m_chunkVisibleIndices; // uint32 chunk instance slots, chunkCapacity long; entry i belongs to command i
+        std::vector<std::unique_ptr<VAO>> m_chunkVAOs; // one per chunk page
+        std::unique_ptr<IndirectBuffer> m_chunkIndirect;      // DrawIndexedIndirectCommand per ring slot, one per drawn chunk, packed from index 0
+        std::unique_ptr<SSBO>          m_chunkVisibleIndices; // uint32 chunk instance slot per command; entry i belongs to command i
 
-        std::array<uint32_t, RENDER_LAYER_COUNT> m_chunkLayerFirst{};
-        std::array<uint32_t, RENDER_LAYER_COUNT> m_chunkLayerCount{};
+        // A run of commands that can go in one multi-draw: same layer, same page.
+        struct ChunkBatch
+        {
+            uint32_t page;
+            uint32_t first;
+            uint32_t count;
+        };
+        std::array<std::vector<ChunkBatch>, RENDER_LAYER_COUNT> m_chunkBatches;
         glm::vec3 m_lastSortPos{ 0.0f };
         std::vector<std::pair<float, const ChunkTracker*>> m_sortScratch;
 
@@ -110,8 +127,8 @@ class Renderer
         std::vector<uint32_t>                   m_animatedCursor;    // scratch, maxMeshTypes long
         std::vector<uint32_t>                   m_animatedVisible;   // CPU copy, maxEntities long
 
-        std::vector<DrawIndexedIndirectCommand> m_chunkCommands;  // CPU copy, chunkCapacity long
-        std::vector<uint32_t>                   m_chunkVisible;   // CPU copy, chunkCapacity long
+        std::vector<DrawIndexedIndirectCommand> m_chunkCommands;  // CPU copy, one per ring slot
+        std::vector<uint32_t>                   m_chunkVisible;   // CPU copy, one per ring slot
 
         bool                                    m_listsDirty = true;
         bool                                    m_chunkListDirty = true; // set by Add/Update/RemoveChunk
@@ -143,12 +160,34 @@ class Renderer
         int    m_width = 0, m_height = 0;
 
         std::unique_ptr<Shader> m_ssaoShader;
-        std::unique_ptr<Shader> m_compositeShader;
         std::unique_ptr<SSBO> m_kernelSSBO;
 
         float m_aoRadius   = 0.5f;   // world units (blocks)
         float m_aoBias     = 0.03f;
         float m_aoStrength = 0.9f;
+
+        // ---------------- Bloom + godrays ----------------
+        void InitPostFX();
+        void ShutdownPostFX();
+        void DrawBloom();
+        void DrawGodrays();
+        void DrawComposite();
+
+        static constexpr int kBloomLevels = 6;
+
+        GLuint m_godrayFBO = 0, m_godrayTex = 0;
+        std::array<GLuint, kBloomLevels>     m_bloomFBO{};
+        std::array<GLuint, kBloomLevels>     m_bloomTex{};
+        std::array<glm::ivec2, kBloomLevels> m_bloomSize{};
+
+        std::unique_ptr<Shader> m_bloomShader;
+        std::unique_ptr<Shader> m_godrayShader;
+        std::unique_ptr<Shader> m_compositeShader;
+
+        float m_bloomThreshold  = 0.8f;
+        float m_bloomKnee       = 0.1f;
+        float m_bloomStrength   = 0.5f;
+        float m_godrayIntensity = 0.8f;
 };
 
 

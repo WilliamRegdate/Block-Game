@@ -388,9 +388,13 @@ CMakeFiles/MyProject.dir/src/Renderer.cpp.obj: \
  C:/msys64/mingw64/include/c++/14.1.0/bits/node_handle.h \
  C:/msys64/mingw64/include/c++/14.1.0/bits/erase_if.h \
  D:/apps/GitHub/Block-Game/include/engine/Allocator.h \
+ C:/msys64/mingw64/include/c++/14.1.0/optional \
  C:/msys64/mingw64/include/c++/14.1.0/utility \
  C:/msys64/mingw64/include/c++/14.1.0/bits/stl_relops.h \
  D:/apps/GitHub/Block-Game/include/engine/RenderManager.h \
+ D:/apps/GitHub/Block-Game/include/engine/ChunkPages.h \
+ D:/apps/GitHub/Block-Game/include/engine/FreeList.h \
+ D:/apps/GitHub/Block-Game/include/engine/ChunkRing.h \
  D:/apps/GitHub/Block-Game/include/engine/world/Chunk.h \
  D:/apps/GitHub/Block-Game/include/engine/Shader.h \
  D:/apps/GitHub/Block-Game/include/Camera.h \

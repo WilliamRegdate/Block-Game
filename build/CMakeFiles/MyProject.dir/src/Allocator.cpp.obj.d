@@ -104,9 +104,11 @@ CMakeFiles/MyProject.dir/src/Allocator.cpp.obj: \
  C:/msys64/mingw64/include/c++/14.1.0/backward/auto_ptr.h \
  C:/msys64/mingw64/include/c++/14.1.0/pstl/glue_memory_defs.h \
  C:/msys64/mingw64/include/c++/14.1.0/pstl/execution_defs.h \
+ C:/msys64/mingw64/include/c++/14.1.0/optional \
+ C:/msys64/mingw64/include/c++/14.1.0/initializer_list \
+ C:/msys64/mingw64/include/c++/14.1.0/bits/enable_special_members.h \
  C:/msys64/mingw64/include/c++/14.1.0/vector \
  C:/msys64/mingw64/include/c++/14.1.0/bits/stl_vector.h \
- C:/msys64/mingw64/include/c++/14.1.0/initializer_list \
  C:/msys64/mingw64/include/c++/14.1.0/bits/stl_bvector.h \
  C:/msys64/mingw64/include/c++/14.1.0/bits/range_access.h \
  C:/msys64/mingw64/include/c++/14.1.0/bits/vector.tcc \
@@ -361,17 +363,19 @@ CMakeFiles/MyProject.dir/src/Allocator.cpp.obj: \
  C:/msys64/mingw64/include/c++/14.1.0/bits/unordered_map.h \
  C:/msys64/mingw64/include/c++/14.1.0/bits/hashtable.h \
  C:/msys64/mingw64/include/c++/14.1.0/bits/hashtable_policy.h \
- C:/msys64/mingw64/include/c++/14.1.0/bits/enable_special_members.h \
  C:/msys64/mingw64/include/c++/14.1.0/bits/node_handle.h \
  C:/msys64/mingw64/include/c++/14.1.0/bits/erase_if.h \
  D:/apps/GitHub/Block-Game/include/engine/RenderManager.h \
- D:/apps/GitHub/Block-Game/include/engine/world/Chunk.h \
+ D:/apps/GitHub/Block-Game/include/engine/ChunkPages.h \
+ D:/apps/GitHub/Block-Game/include/engine/FreeList.h \
  C:/msys64/mingw64/include/c++/14.1.0/algorithm \
  C:/msys64/mingw64/include/c++/14.1.0/bits/stl_algo.h \
  C:/msys64/mingw64/include/c++/14.1.0/bits/algorithmfwd.h \
  C:/msys64/mingw64/include/c++/14.1.0/bits/stl_heap.h \
  C:/msys64/mingw64/include/c++/14.1.0/bits/uniform_int_dist.h \
  C:/msys64/mingw64/include/c++/14.1.0/pstl/glue_algorithm_defs.h \
+ D:/apps/GitHub/Block-Game/include/engine/ChunkRing.h \
+ D:/apps/GitHub/Block-Game/include/engine/world/Chunk.h \
  C:/msys64/mingw64/include/c++/14.1.0/iostream \
  C:/msys64/mingw64/include/c++/14.1.0/ostream \
  C:/msys64/mingw64/include/c++/14.1.0/ios \
@@ -397,4 +401,5 @@ CMakeFiles/MyProject.dir/src/Allocator.cpp.obj: \
  C:/msys64/mingw64/include/c++/14.1.0/bits/istream.tcc \
  D:/apps/GitHub/Block-Game/include/engine/AABB.h \
  C:/msys64/mingw64/include/c++/14.1.0/variant \
- C:/msys64/mingw64/include/c++/14.1.0/bits/parse_numbers.h
+ C:/msys64/mingw64/include/c++/14.1.0/bits/parse_numbers.h \
+ D:/apps/GitHub/Block-Game/include/engine/world/ChunkHelpers.h

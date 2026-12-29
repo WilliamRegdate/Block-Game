@@ -11,6 +11,7 @@ add_executable(MyProject
 
     src/Camera.cpp
     src/Allocator.cpp
+    src/ChunkPages.cpp
     src/RenderManager.cpp
     src/glad.c
     src/MaterialLoader.cpp

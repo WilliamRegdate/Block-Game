@@ -416,9 +416,18 @@ CMakeFiles/MyProject.dir/src/tests/multiChunkTest.cpp.obj: \
  C:/msys64/mingw64/include/c++/14.1.0/bits/node_handle.h \
  C:/msys64/mingw64/include/c++/14.1.0/bits/erase_if.h \
  D:/apps/GitHub/Block-Game/include/engine/Allocator.h \
+ C:/msys64/mingw64/include/c++/14.1.0/optional \
  C:/msys64/mingw64/include/c++/14.1.0/utility \
  C:/msys64/mingw64/include/c++/14.1.0/bits/stl_relops.h \
  D:/apps/GitHub/Block-Game/include/engine/RenderManager.h \
+ D:/apps/GitHub/Block-Game/include/engine/ChunkPages.h \
+ D:/apps/GitHub/Block-Game/include/engine/FreeList.h \
+ C:/msys64/mingw64/include/c++/14.1.0/algorithm \
+ C:/msys64/mingw64/include/c++/14.1.0/bits/stl_algo.h \
+ C:/msys64/mingw64/include/c++/14.1.0/bits/algorithmfwd.h \
+ C:/msys64/mingw64/include/c++/14.1.0/bits/stl_heap.h \
+ C:/msys64/mingw64/include/c++/14.1.0/pstl/glue_algorithm_defs.h \
+ D:/apps/GitHub/Block-Game/include/engine/ChunkRing.h \
  D:/apps/GitHub/Block-Game/include/engine/world/Chunk.h \
  D:/apps/GitHub/Block-Game/include/engine/Shader.h \
  D:/apps/GitHub/Block-Game/include/Camera.h \
@@ -431,15 +440,9 @@ CMakeFiles/MyProject.dir/src/tests/multiChunkTest.cpp.obj: \
  D:/apps/GitHub/Block-Game/include/engine/world/ChunkMeshes.h \
  D:/apps/GitHub/Block-Game/include/engine/RenderTypes.h \
  D:/apps/GitHub/Block-Game/include/engine/ResourceController.h \
- C:/msys64/mingw64/include/c++/14.1.0/optional \
  D:/apps/GitHub/Block-Game/include/engine/Entity.h \
  D:/apps/GitHub/Block-Game/include/engine/MeshLoader.h \
  D:/apps/GitHub/Block-Game/include/json/json.h \
- C:/msys64/mingw64/include/c++/14.1.0/algorithm \
- C:/msys64/mingw64/include/c++/14.1.0/bits/stl_algo.h \
- C:/msys64/mingw64/include/c++/14.1.0/bits/algorithmfwd.h \
- C:/msys64/mingw64/include/c++/14.1.0/bits/stl_heap.h \
- C:/msys64/mingw64/include/c++/14.1.0/pstl/glue_algorithm_defs.h \
  C:/msys64/mingw64/include/c++/14.1.0/functional \
  C:/msys64/mingw64/include/c++/14.1.0/bits/std_function.h \
  C:/msys64/mingw64/include/c++/14.1.0/iterator \
@@ -500,6 +503,7 @@ CMakeFiles/MyProject.dir/src/tests/multiChunkTest.cpp.obj: \
  D:/apps/GitHub/Block-Game/include/engine/world/VoxelShapeLoader.h \
  D:/apps/GitHub/Block-Game/include/engine/world/ChunkStorage.h \
  D:/apps/GitHub/Block-Game/include/engine/world/ChunkHelpers.h \
+ D:/apps/GitHub/Block-Game/include/engine/world/NearestQueue.h \
  D:/apps/GitHub/Block-Game/include/engine/JobSystem.h \
  C:/msys64/mingw64/include/c++/14.1.0/condition_variable \
  C:/msys64/mingw64/include/c++/14.1.0/bits/std_mutex.h \

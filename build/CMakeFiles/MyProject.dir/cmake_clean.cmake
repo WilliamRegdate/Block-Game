@@ -29,6 +29,8 @@ file(REMOVE_RECURSE
   "CMakeFiles/MyProject.dir/src/ChunkIO.cpp.obj.d"
   "CMakeFiles/MyProject.dir/src/ChunkMesher.cpp.obj"
   "CMakeFiles/MyProject.dir/src/ChunkMesher.cpp.obj.d"
+  "CMakeFiles/MyProject.dir/src/ChunkPages.cpp.obj"
+  "CMakeFiles/MyProject.dir/src/ChunkPages.cpp.obj.d"
   "CMakeFiles/MyProject.dir/src/Collision.cpp.obj"
   "CMakeFiles/MyProject.dir/src/Collision.cpp.obj.d"
   "CMakeFiles/MyProject.dir/src/Entity.cpp.obj"

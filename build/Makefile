@@ -488,6 +488,30 @@ src/ChunkMesher.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\MyProject.dir\build.make CMakeFiles/MyProject.dir/src/ChunkMesher.cpp.s
 .PHONY : src/ChunkMesher.cpp.s
 
+src/ChunkPages.obj: src/ChunkPages.cpp.obj
+.PHONY : src/ChunkPages.obj
+
+# target to build an object file
+src/ChunkPages.cpp.obj:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\MyProject.dir\build.make CMakeFiles/MyProject.dir/src/ChunkPages.cpp.obj
+.PHONY : src/ChunkPages.cpp.obj
+
+src/ChunkPages.i: src/ChunkPages.cpp.i
+.PHONY : src/ChunkPages.i
+
+# target to preprocess a source file
+src/ChunkPages.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\MyProject.dir\build.make CMakeFiles/MyProject.dir/src/ChunkPages.cpp.i
+.PHONY : src/ChunkPages.cpp.i
+
+src/ChunkPages.s: src/ChunkPages.cpp.s
+.PHONY : src/ChunkPages.s
+
+# target to generate assembly for a file
+src/ChunkPages.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\MyProject.dir\build.make CMakeFiles/MyProject.dir/src/ChunkPages.cpp.s
+.PHONY : src/ChunkPages.cpp.s
+
 src/Collision.obj: src/Collision.cpp.obj
 .PHONY : src/Collision.obj
 
@@ -998,6 +1022,9 @@ help:
 	@echo ... src/ChunkMesher.obj
 	@echo ... src/ChunkMesher.i
 	@echo ... src/ChunkMesher.s
+	@echo ... src/ChunkPages.obj
+	@echo ... src/ChunkPages.i
+	@echo ... src/ChunkPages.s
 	@echo ... src/Collision.obj
 	@echo ... src/Collision.i
 	@echo ... src/Collision.s

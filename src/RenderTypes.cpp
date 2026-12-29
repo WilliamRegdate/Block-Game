@@ -5,7 +5,7 @@
 // ============================================================
 
 GPUBuffer::GPUBuffer(GLsizeiptr capacityBytes, GLenum target, GLenum usage)
-    : m_target(target)
+    : m_target(target), m_usage(usage)
 {
     // GL_COPY_WRITE_BUFFER rather than m_target: a neutral binding point
     // reserved for generic data transfer, with no side effects on any other
@@ -25,6 +25,13 @@ void GPUBuffer::Upload(GLintptr offsetBytes, const void* data, GLsizeiptr sizeBy
 {
     glBindBuffer(GL_COPY_WRITE_BUFFER, ID);
     glBufferSubData(GL_COPY_WRITE_BUFFER, offsetBytes, sizeBytes, data);
+    glBindBuffer(GL_COPY_WRITE_BUFFER, 0);
+}
+
+void GPUBuffer::Reallocate(GLsizeiptr capacityBytes)
+{
+    glBindBuffer(GL_COPY_WRITE_BUFFER, ID);
+    glBufferData(GL_COPY_WRITE_BUFFER, capacityBytes, nullptr, m_usage);
     glBindBuffer(GL_COPY_WRITE_BUFFER, 0);
 }
 
