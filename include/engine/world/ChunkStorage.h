@@ -5,6 +5,7 @@
 #include <unordered_map>
 #include "ChunkHelpers.h"
 #include "Chunk.h"
+#include "Light.h"
 
 #include "ChunkMeshes.h"
 
@@ -40,6 +41,7 @@ struct ChunkEntry
     bool       onGPU   = false;   // a mesh for this chunk currently lives in the renderer
     bool       queuedForMesh = false;   // waiting in the mesh queue
     std::shared_ptr<const Chunk> chunk;
+    std::shared_ptr<const LightMap> lightMap = nullptr;
     std::unique_ptr<ChunkLayerMeshes> pendingMesh;
 
     bool HasData() const { return state >= ChunkState::Generated && chunk != nullptr; }

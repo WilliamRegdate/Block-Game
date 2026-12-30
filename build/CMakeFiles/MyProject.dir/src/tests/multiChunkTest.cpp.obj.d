@@ -428,6 +428,8 @@ CMakeFiles/MyProject.dir/src/tests/multiChunkTest.cpp.obj: \
  C:/msys64/mingw64/include/c++/14.1.0/bits/stl_heap.h \
  C:/msys64/mingw64/include/c++/14.1.0/pstl/glue_algorithm_defs.h \
  D:/apps/GitHub/Block-Game/include/engine/ChunkRing.h \
+ D:/apps/GitHub/Block-Game/include/engine/LightBuffer.h \
+ D:/apps/GitHub/Block-Game/include/engine/Light.h \
  D:/apps/GitHub/Block-Game/include/engine/world/Chunk.h \
  D:/apps/GitHub/Block-Game/include/engine/Shader.h \
  D:/apps/GitHub/Block-Game/include/Camera.h \
@@ -503,6 +505,7 @@ CMakeFiles/MyProject.dir/src/tests/multiChunkTest.cpp.obj: \
  D:/apps/GitHub/Block-Game/include/engine/world/VoxelShapeLoader.h \
  D:/apps/GitHub/Block-Game/include/engine/world/ChunkStorage.h \
  D:/apps/GitHub/Block-Game/include/engine/world/ChunkHelpers.h \
+ D:/apps/GitHub/Block-Game/include/engine/Light.h \
  D:/apps/GitHub/Block-Game/include/engine/world/NearestQueue.h \
  D:/apps/GitHub/Block-Game/include/engine/JobSystem.h \
  C:/msys64/mingw64/include/c++/14.1.0/condition_variable \

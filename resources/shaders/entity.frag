@@ -26,7 +26,7 @@ struct AtlasEntry
     uint layer;    // page
     uint _pad;
 };
-layout(std430, binding = 5) readonly buffer AtlasEntries
+layout(std430, binding = 2) readonly buffer AtlasEntries
 {
     AtlasEntry atlasEntries[];
 };

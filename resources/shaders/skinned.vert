@@ -29,12 +29,12 @@ layout(std430, binding = 0) readonly buffer InstanceDataBuffer
     InstanceData instanceData[];
 };
 
-layout(std430, binding = 2) readonly buffer AnimationDescriptorBuffer
+layout(std430, binding = 3) readonly buffer AnimationDescriptorBuffer
 {
     AnimationDescriptor animationDescriptor[];
 };
 
-layout(std430, binding = 3) readonly buffer PoseBuffer
+layout(std430, binding = 4) readonly buffer PoseBuffer
 {
     mat4 poses[];
 };

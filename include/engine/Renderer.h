@@ -47,10 +47,16 @@ class Renderer
 
         bool SetChunkMesh(const glm::ivec3& chunkCoord, RenderLayer layer, const ChunkMeshData& mesh);
         void RemoveChunkMesh(const glm::ivec3& chunkCoord, RenderLayer layer);
-        void RemoveChunk(const glm::ivec3& chunkCoord);   // every layer
+        void RemoveChunk(const glm::ivec3& chunkCoord);   // every mesh layer, and the light
 
-        // All chunks with a mesh must be within `radius` chunks of one centre (see
-        // ChunkRing). Changing it removes every chunk mesh.
+        // Uploads or replaces a chunk's light; it doesn't need a mesh. False if the
+        // light buffer is full: try again after other chunks are removed.
+        bool SetChunkLight(const glm::ivec3& chunkCoord, const LightMap& light);
+        void RemoveChunkLight(const glm::ivec3& chunkCoord);
+        uint32_t LightSlotsUsed() const;
+
+        // All chunks with a mesh or light must be within `radius` chunks of one centre
+        // (see ChunkRing). Changing it removes every chunk mesh and all light.
         void SetChunkRadius(int radius);
         uint32_t ChunkPageCount() const;
 
@@ -76,7 +82,6 @@ class Renderer
         void BuildChunkDrawList();  // one command per chunk that has a mesh; only does work when m_chunkListDirty
 
         void DrawChunkRange(uint32_t first, uint32_t count);
-        void CreateChunkVAOs();     // one for any page that doesn't have one yet
         void ResizeChunkLists();    // command buffers, to match the number of ring slots
 
     private:

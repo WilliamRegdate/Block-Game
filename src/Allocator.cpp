@@ -52,7 +52,8 @@ Allocator::Allocator(RenderConfig config, RenderManager* manager)
     chunkPages(config.chunkPages),
     chunkRing{ config.chunkRadius },
     chunkInstanceSSBO(static_cast<GLsizeiptr>(chunkRing.SlotCount() * sizeof(ChunkInstanceData))),
-    chunkSlotOwner(chunkRing.SlotCount())
+    chunkSlotOwner(chunkRing.SlotCount()),
+    chunkLight(config.initialLightSlots, config.maxLightSlots, config.chunkRadius)
 {
     // Start every buffer as one big empty range.
     SeedSlots(staticVBO.emptySlots, static_cast<uint32_t>(config.staticVertexCapacityBytes / sizeof(StaticVertex)));
@@ -658,6 +659,7 @@ void Allocator::SetChunkRadius(int radius)
 
     chunkRing.radius = radius;
     chunkSlotOwner.assign(chunkRing.SlotCount(), std::nullopt);
+    chunkLight.SetRadius(radius);
     chunkInstanceSSBO.Reallocate(static_cast<GLsizeiptr>(chunkRing.SlotCount() * sizeof(ChunkInstanceData)));
 }
 
@@ -685,6 +687,7 @@ void Allocator::Shutdown()
 
     chunkPages.Delete();
     chunkInstanceSSBO.Delete();
+    chunkLight.Delete();
 }
 
 // ============================================================
@@ -728,10 +731,10 @@ MaterialHandle Allocator::AddMaterial(const MaterialDescriptor& material)
     return materialCount++;
 }
 
-void Allocator::BindMaterials(GLuint materialBinding)
+void Allocator::BindMaterials(GLuint materialBinding, GLuint atlasEntryBinding)
 {
     materialDescriptorSSBO.BindBase(materialBinding);
-    atlasEntrySSBO.BindBase(ATLAS_ENTRY_BINDING);
+    atlasEntrySSBO.BindBase(atlasEntryBinding);
     if (atlasPages)
         atlasPages->Bind(0);
 }

@@ -12,6 +12,7 @@
 #include "ChunkPages.h"
 #include "ChunkRing.h"
 #include "FreeList.h"
+#include "LightBuffer.h"
 
 #include "world/Chunk.h" // only for chunk size
 
@@ -26,6 +27,9 @@ struct RenderConfig
     // ---- chunks ----
     ChunkPageConfig chunkPages;  // geometry, see ChunkPages
     int chunkRadius = 0;         // live chunks are all within this of one centre, see ChunkRing
+    
+    uint32_t initialLightSlots; // see LightBuffer
+    uint32_t maxLightSlots;
 
     uint32_t maxEntities  = 0;
     uint32_t maxMeshTypes = 0;
@@ -63,8 +67,7 @@ class Allocator
         MaterialHandle AddMaterial(const MaterialDescriptor& material);
         // Binds what a shader needs to sample materials: the descriptor table at
         // materialBinding, the atlas entries at ATLAS_ENTRY_BINDING, the pages at unit 0.
-        void BindMaterials(GLuint materialBinding);
-        static constexpr GLuint ATLAS_ENTRY_BINDING = 5;
+        void BindMaterials(GLuint materialBinding, GLuint atlasEntryBinding);
 
         // Reserves buffer space for an entity, its mesh and animations,
         // only allocates space if they dont already exist on the GPU
@@ -90,7 +93,8 @@ class Allocator
                                      const std::vector<uint32_t>& indices,
                                      const std::vector<uint32_t>& triangleMaterials);
 
-        // Resizes the instance ring. Removes every chunk, so they need uploading again.
+        // Resizes the instance and light rings. Removes every chunk mesh and all light,
+        // so they need uploading again.
         void SetChunkRadius(int radius);
         int      ChunkRadius() const    { return chunkRing.radius; }
         uint32_t ChunkSlotCount() const { return chunkRing.SlotCount(); }
@@ -110,6 +114,7 @@ class Allocator
         //chunk buffers
         ChunkPages&   Chunks()                  { return chunkPages; }
         SSBO&         ChunkInstanceSSBO()       { return chunkInstanceSSBO; }
+        LightBuffer&  ChunkLight()              { return chunkLight; }
 
 
         bool BuildInstanceData(VisualInstance& entity, InstanceData& out, InstanceHandle& handle);
@@ -147,6 +152,7 @@ class Allocator
         ChunkRing  chunkRing;        // decides each chunk's instance slot
         SSBO       chunkInstanceSSBO; // one ChunkInstanceData per ring slot
         std::vector<std::optional<uint64_t>> chunkSlotOwner; // chunk ID in each ring slot
+        LightBuffer chunkLight;     // per-chunk light, on the same ring layout
 
         // Writes a chunk's ChunkInstanceData into its ring slot.
         void UploadChunkInstanceData(const ChunkTracker& chunk);

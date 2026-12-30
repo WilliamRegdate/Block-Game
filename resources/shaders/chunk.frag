@@ -30,12 +30,42 @@ struct AtlasEntry
     uint layer;    // page
     uint _pad;
 };
-layout(std430, binding = 5) readonly buffer AtlasEntries
+layout(std430, binding = 3) readonly buffer AtlasEntries
 {
     AtlasEntry atlasEntries[];
 };
 
 layout(binding = 0) uniform sampler2DArray atlasPages;
+
+// ---- chunk light -----------------------------------------------------------
+// Buffers filled by LightBuffer (see LightBuffer.h). Not used in main() yet.
+layout(std430, binding = 4) readonly buffer LightIndex
+{
+    uint lightRingWidth;
+    uint lightIndex[];   // one per ring cell
+};
+layout(std430, binding = 5) readonly buffer LightData { uint lightData[]; };  // two 16-bit cells per uint
+
+//gets light at position
+vec4 LightAt(ivec3 block)
+{
+    ivec3 chunk = block >> 5;
+    int   w     = int(lightRingWidth);
+    uvec3 r     = uvec3(chunk + ivec3(w * 1048576)) % uint(w);
+    uint  entry = lightIndex[r.x + uint(w) * (r.y + uint(w) * r.z)];
+
+    uint value;
+    if ((entry & 0x80000000u) != 0u)
+        value = entry & 0xFFFFu;                  // uniform chunk (or nothing: 0xFFFF)
+    else
+    {
+        uvec3 local = uvec3(block & 31);
+        uint  cell  = entry * 32768u + local.x + 32u * (local.y + 32u * local.z);
+        uint  word  = lightData[cell >> 1u];
+        value = (cell & 1u) != 0u ? word >> 16u : word & 0xFFFFu;
+    }
+    return vec4((uvec4(value) >> uvec4(0u, 4u, 8u, 12u)) & 15u) / 15.0;
+}
 
 const uint NO_TEXTURE = 0xFFFFFFFFu;
 

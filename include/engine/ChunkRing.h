@@ -17,21 +17,27 @@ struct ChunkRing
     int radius = 0;
 
     int      Width() const     { return 2 * radius + 1; }
-    uint32_t SlotCount() const
+    uint32_t CellCount() const   // one layer's block
     {
         const uint32_t w = static_cast<uint32_t>(Width());
-        return w * w * w * static_cast<uint32_t>(RENDER_LAYER_COUNT);
+        return w * w * w;
     }
+    uint32_t SlotCount() const { return CellCount() * static_cast<uint32_t>(RENDER_LAYER_COUNT); }
 
-    uint32_t Slot(RenderLayer layer, const glm::ivec3& chunk) const
+    // A chunk's position within one width^3 block, for per-chunk data without layers.
+    uint32_t Cell(const glm::ivec3& chunk) const
     {
         const int w = Width();
         // % can be negative for negative coordinates, so shift it back into range
         auto wrap = [w](int v) { return static_cast<uint32_t>(((v % w) + w) % w); };
 
         const uint32_t width = static_cast<uint32_t>(w);
-        return wrap(chunk.x) + width * (wrap(chunk.y) + width * (wrap(chunk.z)
-             + width * static_cast<uint32_t>(layer)));
+        return wrap(chunk.x) + width * (wrap(chunk.y) + width * wrap(chunk.z));
+    }
+
+    uint32_t Slot(RenderLayer layer, const glm::ivec3& chunk) const
+    {
+        return Cell(chunk) + CellCount() * static_cast<uint32_t>(layer);
     }
 };
 
