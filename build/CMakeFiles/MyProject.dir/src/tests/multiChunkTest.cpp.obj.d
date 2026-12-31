@@ -492,6 +492,7 @@ CMakeFiles/MyProject.dir/src/tests/multiChunkTest.cpp.obj: \
  D:/apps/GitHub/Block-Game/include/engine/MaterialLoader.h \
  D:/apps/GitHub/Block-Game/include/engine/world/BlockLoader.h \
  D:/apps/GitHub/Block-Game/include/engine/world/Block.h \
+ D:/apps/GitHub/Block-Game/include/engine/Light.h \
  D:/apps/GitHub/Block-Game/include/engine/Renderer.h \
  D:/apps/GitHub/Block-Game/include/engine/Atlas.h \
  D:/apps/GitHub/Block-Game/include/engine/world/WorldManager.h \
@@ -505,7 +506,6 @@ CMakeFiles/MyProject.dir/src/tests/multiChunkTest.cpp.obj: \
  D:/apps/GitHub/Block-Game/include/engine/world/VoxelShapeLoader.h \
  D:/apps/GitHub/Block-Game/include/engine/world/ChunkStorage.h \
  D:/apps/GitHub/Block-Game/include/engine/world/ChunkHelpers.h \
- D:/apps/GitHub/Block-Game/include/engine/Light.h \
  D:/apps/GitHub/Block-Game/include/engine/world/NearestQueue.h \
  D:/apps/GitHub/Block-Game/include/engine/JobSystem.h \
  C:/msys64/mingw64/include/c++/14.1.0/condition_variable \

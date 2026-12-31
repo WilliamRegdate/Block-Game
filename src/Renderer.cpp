@@ -77,6 +77,10 @@ void Renderer::Init()
     // WorldManager changes this to suit its render distance.
     config.chunkRadius = 17;
 
+    // 64 KiB a slot: start at 64 MiB, grow up to 1 GiB.
+    config.initialLightSlots = 1024;
+    config.maxLightSlots     = 16384;
+
     config.maxAtlasEntries = 4096;
 
     config.maxAnimations = 1024;

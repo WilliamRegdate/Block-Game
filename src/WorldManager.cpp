@@ -56,6 +56,9 @@ void WorldManager::Update(const glm::ivec3& center)
     RetireChunks();
     DrainGenerated();
     SubmitGeneration();
+    DrainLit();
+    ScheduleLighting();
+    UploadLightMaps();
     ScheduleMeshing();
     DrainMeshed();
     UploadMeshed();
@@ -73,10 +76,12 @@ void WorldManager::ApplyRenderDistance()
     storage.ForEach([&](const glm::ivec3&, ChunkEntry& entry)
     {
         entry.onGPU = false;
+        entry.lightOnGPU = false;
         if (entry.state == ChunkState::Uploaded)
             entry.state = ChunkState::Generated;
     });
     failedUploads.clear();
+    failedLightUploads.clear();
     hasCenter = false;   // every distance band changed: LoadChunks checks everything
 }
 
@@ -126,11 +131,20 @@ void WorldManager::LoadChunks(const glm::ivec3& center)
         return false;
     });
 
+    lightQueue.Recentre(center, [&](const glm::ivec3& c, int64_t distanceSq)
+    {
+        if (distanceSq <= static_cast<int64_t>(KeepRadius()) * KeepRadius()) return true;
+        if (ChunkEntry* e = storage.Find(c)) e->queuedForLight = false;
+        return false;
+    });
+
     // 3. What came into range.
     ForEachInSphereButNot(center, old, KeepRadius(), [&](const glm::ivec3& c)
     {
         if (storage.TryInsert(c).second)
             pendingGeneration.Push(c);
+        else
+            QueueForLighting(c);    // data kept from before: its light needs to go back up
     });
     ForEachInSphereButNot(center, old, static_cast<int>(renderDistance),
                           [&](const glm::ivec3& c) { QueueForMeshing(c); });
@@ -139,12 +153,21 @@ void WorldManager::LoadChunks(const glm::ivec3& center)
     for (const glm::ivec3& c : failedUploads)
         QueueForMeshing(c);
     failedUploads.clear();
+    for (const glm::ivec3& c : failedLightUploads)
+        QueueForLighting(c);
+    failedLightUploads.clear();
 }
 
 void WorldManager::Demote(const glm::ivec3& coord)
 {
     ChunkEntry* e = storage.Find(coord);
     if (!e) return;
+
+    if (e->lightOnGPU)              // chunks without a mesh have light too
+    {
+        renderer.RemoveChunkLight(coord);
+        e->lightOnGPU = false;
+    }
 
     if (e->onGPU)
     {
@@ -169,6 +192,7 @@ void WorldManager::Unload(const glm::ivec3& coord)
         return;
     }
 
+    if (e->lightOnGPU) renderer.RemoveChunkLight(coord);
     if (e->onGPU) renderer.RemoveChunk(coord);
     storage.Erase(coord);
 }
@@ -263,10 +287,198 @@ void WorldManager::DrainGenerated()
         entry->chunk = std::move(r.chunk);
         entry->state = ChunkState::Generated;
 
+        QueueForLighting(r.coord);
+
         // this chunk may be ready to mesh, and may be what a neighbour was waiting for
         QueueForMeshing(r.coord);
         for (const glm::ivec3& dir : FACE_DIRS)
             QueueForMeshing(r.coord + dir);
+    }
+}
+
+void WorldManager::QueueForLighting(const glm::ivec3& coord)
+{
+    ChunkEntry* e = storage.Find(coord);
+    if (!e || e->lightOnGPU || e->queuedForLight || !e->HasData()) return;
+    if (DistanceSq(coord, lastCenter) > KeepRadius() * KeepRadius()) return; // the light ring's limit
+
+    e->queuedForLight = true;
+    if (e->lightMap) lightUploads.push_back(coord);   // already built
+    else             lightQueue.Push(coord);
+}
+#include <array>
+#include <bit>
+
+std::shared_ptr<const LightMap> WorldManager::BuildLightMap(const ChunkNeighbourhood& nb, const glm::ivec3& coord)
+{
+    constexpr int PAD = 15, N = 32 + 2 * PAD;
+    const glm::ivec3 origin = coord * 32;
+    auto index = [](int x, int y, int z) { return x + N * (y + N * z); };
+
+    using Levels = std::array<uint8_t, 4>;            // r, g, b, sun
+    std::vector<Levels> levels(N * N * N, Levels{});
+    std::vector<uint8_t> solid(N * N * N, 0);
+    std::vector<glm::ivec3> queue;
+
+    // 1. read blocks, seed sunlight and light sources
+    for (int x = 0; x < N; x++)
+    for (int z = 0; z < N; z++)
+    {
+        const int height = generator.HeightAt(origin.x + x - PAD, origin.z + z - PAD);
+        bool open = origin.y + (N - 1) - PAD > height;
+
+        for (int y = N - 1; y >= 0; y--)
+        {
+            const glm::ivec3 p = glm::ivec3(x, y, z) - PAD;
+            const glm::ivec3 c = (p >> 5) + 1;
+            const auto& chunk = nb.chunks[c.x + 3 * c.y + 9 * c.z];
+
+            const int i = index(x, y, z);
+            uint16_t emitted = 0;
+
+            if (chunk)
+            {
+                const auto& voxel = chunk->GetVoxel(p.x & 31, p.y & 31, p.z & 31);
+                solid[i] = voxel.GetLayer() == VoxelLayer::Solid;
+                if (const auto* block = resourceController.GetBlock(voxel.ID))
+                {
+                    static_assert(sizeof(block->light) == 2);
+                    const auto* bytes = reinterpret_cast<const unsigned char*>(&block->light);
+                    emitted = static_cast<uint16_t>(bytes[0] | (bytes[1] << 8));
+                }
+            }
+            else
+                solid[i] = origin.y + p.y <= height;
+
+            if (solid[i]) open = false;
+
+            for (int ch = 0; ch < 4; ch++)
+                levels[i][ch] = (emitted >> (ch * 4)) & 15;
+            if (open)
+                levels[i][3] = 15;
+
+            if (emitted || open)
+                queue.push_back({ x, y, z });
+        }
+    }
+
+    // 2. flood fill, each channel losing one level per block
+    const glm::ivec3 dirs[6] = { {1,0,0}, {-1,0,0}, {0,1,0}, {0,-1,0}, {0,0,1}, {0,0,-1} };
+
+    for (size_t head = 0; head < queue.size(); head++)
+    {
+        const glm::ivec3 p = queue[head];
+        const Levels from = levels[index(p.x, p.y, p.z)];
+
+        for (const glm::ivec3& d : dirs)
+        {
+            const glm::ivec3 q = p + d;
+            if (q.x < 0 || q.y < 0 || q.z < 0 || q.x >= N || q.y >= N || q.z >= N) continue;
+
+            const int i = index(q.x, q.y, q.z);
+            if (solid[i]) continue;
+
+            bool changed = false;
+            for (int ch = 0; ch < 4; ch++)
+            {
+                if (from[ch] > levels[i][ch] + 1)
+                {
+                    levels[i][ch] = from[ch] - 1;
+                    changed = true;
+                }
+            }
+            if (changed) queue.push_back(q);
+        }
+    }
+
+    // 3. copy out the middle chunk
+    Light dark{}, opaque{};
+    opaque.SetLight(1, 0, 0, 0);
+    auto map = std::make_shared<LightMap>(dark);
+
+    for (int x = 0; x < 32; x++)
+    for (int y = 0; y < 32; y++)
+    for (int z = 0; z < 32; z++)
+    {
+        const int i = index(x + PAD, y + PAD, z + PAD);
+        const Levels& l = levels[i];
+        const bool lit = l[0] || l[1] || l[2] || l[3];
+
+        Light light{};
+        light.SetLight(l[0], l[1], l[2], l[3]);
+
+        // solid light sources keep their light; other solids are marked opaque
+        map->Set(x, y, z, solid[i] && !lit ? opaque : light);
+    }
+    return map;
+}
+
+void WorldManager::ScheduleLighting()
+{
+    while (lightingInFlight < MAX_LIGHT_IN_FLIGHT && !lightQueue.Empty())
+    {
+        const glm::ivec3 coord = lightQueue.Pop();
+
+        ChunkEntry* e = storage.Find(coord);
+        if (!e || !e->queuedForLight || !e->HasData() || e->lightMap) continue;
+
+        ++lightingInFlight;
+        pool.Submit([this, coord, chunk = e->chunk]
+        {
+            lightResults.Push({ coord, chunk, BuildLightMap(BuildNeighbourhood(chunk->position), chunk->position) });
+        });
+    }
+}
+
+void WorldManager::DrainLit()
+{
+    std::vector<LightResult> results;
+    lightResults.Drain(results);
+
+    for (LightResult& r : results)
+    {
+        --lightingInFlight;
+        ChunkEntry* e = storage.Find(r.coord);
+        if (!e) continue;                   // unloaded while the worker ran
+
+        if (e->chunk != r.source)           // edited or reloaded since: build it again
+        {
+            e->queuedForLight = false;
+            QueueForLighting(r.coord);
+            continue;
+        }
+
+        e->lightMap = std::move(r.lightMap);
+        lightUploads.push_back(r.coord);
+    }
+}
+
+// GL calls, so main thread only.
+void WorldManager::UploadLightMaps()
+{
+    int uploads = 0, dense = 0;
+    while (!lightUploads.empty() &&
+           uploads < MAX_LIGHT_UPLOADS_PER_FRAME &&
+           dense < MAX_DENSE_LIGHT_UPLOADS_PER_FRAME)
+    {
+        const glm::ivec3 c = lightUploads.front();
+        lightUploads.pop_front();
+
+        ChunkEntry* e = storage.Find(c);
+        if (!e || !e->queuedForLight || !e->lightMap) continue;
+        e->queuedForLight = false;
+
+        // the centre may have moved: uploading now could take a near chunk's ring cell
+        if (DistanceSq(c, lastCenter) > KeepRadius() * KeepRadius()) continue;
+
+        if (!renderer.SetChunkLight(c, *e->lightMap))
+        {
+            failedLightUploads.push_back(c);
+            continue;
+        }
+        e->lightOnGPU = true;
+        ++uploads;
+        if (!e->lightMap->IsUniform()) ++dense;
     }
 }
 

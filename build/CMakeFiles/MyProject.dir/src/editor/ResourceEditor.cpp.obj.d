@@ -466,6 +466,7 @@ CMakeFiles/MyProject.dir/src/editor/ResourceEditor.cpp.obj: \
  D:/apps/GitHub/Block-Game/include/engine/MaterialLoader.h \
  D:/apps/GitHub/Block-Game/include/engine/world/BlockLoader.h \
  D:/apps/GitHub/Block-Game/include/engine/world/Block.h \
+ D:/apps/GitHub/Block-Game/include/engine/Light.h \
  D:/apps/GitHub/Block-Game/include/engine/Renderer.h \
  D:/apps/GitHub/Block-Game/include/engine/Allocator.h \
  D:/apps/GitHub/Block-Game/include/engine/RenderManager.h \

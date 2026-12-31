@@ -11,7 +11,7 @@ class Light
 {  
     private:
         //R, G, B, S
-        uint16_t light;
+        uint16_t light = 0x0000;
 
     public:
         bool operator==(const Light& other){return light == other.light;}

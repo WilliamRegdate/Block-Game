@@ -303,3 +303,20 @@ WorldGenerator::Biome WorldGenerator::CorruptedBiome(float c, float w)
     if (w < -0.20f)                     return Biome::Wasteland;
     return Biome::RedWastes;
 }
+
+int WorldGenerator::HeightAt(int x, int z) const
+{
+    float baseHeight, erosion;
+    ColumnShape(x, z, baseHeight, erosion);
+
+    int y     = static_cast<int>(std::ceil (baseHeight + kNoiseReach * erosion));
+    int floor = static_cast<int>(std::floor(baseHeight - kNoiseReach * erosion)); // solid below this
+
+    for (; y > floor; --y)
+    {
+        const float bias = (float(y) - baseHeight) / erosion;
+        if (highNoise.GetNoise(float(x), y * 0.8f, float(z)) - bias > 0.0f)
+            break;
+    }
+    return y;
+}

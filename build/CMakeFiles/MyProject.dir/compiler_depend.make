@@ -3056,9 +3056,27 @@ CMakeFiles/MyProject.dir/src/BlockLoader.cpp.obj: D:/apps/GitHub/Block-Game/src/
   C:/msys64/mingw64/lib/gcc/x86_64-w64-mingw32/14.1.0/include/stddef.h \
   C:/msys64/mingw64/lib/gcc/x86_64-w64-mingw32/14.1.0/include/stdint.h \
   C:/msys64/mingw64/lib/gcc/x86_64-w64-mingw32/14.1.0/include/syslimits.h \
+  D:/apps/GitHub/Block-Game/include/engine/Light.h \
   D:/apps/GitHub/Block-Game/include/engine/Resourcejson.h \
   D:/apps/GitHub/Block-Game/include/engine/world/Block.h \
   D:/apps/GitHub/Block-Game/include/engine/world/BlockLoader.h \
+  D:/apps/GitHub/Block-Game/include/glm/detail/compute_vector_relational.hpp \
+  D:/apps/GitHub/Block-Game/include/glm/detail/qualifier.hpp \
+  D:/apps/GitHub/Block-Game/include/glm/detail/setup.hpp \
+  D:/apps/GitHub/Block-Game/include/glm/detail/type_vec3.hpp \
+  D:/apps/GitHub/Block-Game/include/glm/detail/type_vec3.inl \
+  D:/apps/GitHub/Block-Game/include/glm/ext/vector_bool3.hpp \
+  D:/apps/GitHub/Block-Game/include/glm/ext/vector_bool3_precision.hpp \
+  D:/apps/GitHub/Block-Game/include/glm/ext/vector_double3.hpp \
+  D:/apps/GitHub/Block-Game/include/glm/ext/vector_double3_precision.hpp \
+  D:/apps/GitHub/Block-Game/include/glm/ext/vector_float3.hpp \
+  D:/apps/GitHub/Block-Game/include/glm/ext/vector_float3_precision.hpp \
+  D:/apps/GitHub/Block-Game/include/glm/ext/vector_int3.hpp \
+  D:/apps/GitHub/Block-Game/include/glm/ext/vector_int3_precision.hpp \
+  D:/apps/GitHub/Block-Game/include/glm/ext/vector_uint3.hpp \
+  D:/apps/GitHub/Block-Game/include/glm/ext/vector_uint3_precision.hpp \
+  D:/apps/GitHub/Block-Game/include/glm/simd/platform.h \
+  D:/apps/GitHub/Block-Game/include/glm/vec3.hpp \
   D:/apps/GitHub/Block-Game/include/json/json.h
 
 CMakeFiles/MyProject.dir/src/Camera.cpp.obj: D:/apps/GitHub/Block-Game/src/Camera.cpp \

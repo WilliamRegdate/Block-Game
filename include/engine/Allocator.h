@@ -28,8 +28,8 @@ struct RenderConfig
     ChunkPageConfig chunkPages;  // geometry, see ChunkPages
     int chunkRadius = 0;         // live chunks are all within this of one centre, see ChunkRing
     
-    uint32_t initialLightSlots; // see LightBuffer
-    uint32_t maxLightSlots;
+    uint32_t initialLightSlots = 0; // see LightBuffer
+    uint32_t maxLightSlots     = 0;
 
     uint32_t maxEntities  = 0;
     uint32_t maxMeshTypes = 0;

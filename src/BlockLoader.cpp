@@ -45,5 +45,15 @@ bool BlockLoader::Load(const std::string& filePath, BlockBlueprint& block, std::
         }
         *index = root[key].get<uint32_t>();
     }
+    if (root.contains("light") && root["light"].is_array() && root["light"].size() == 3)
+    {
+        block.light.SetLight(
+            root["light"][0].get<uint8_t>(),
+            root["light"][1].get<uint8_t>(),
+            root["light"][2].get<uint8_t>(),
+            0
+        );
+    }
+            
     return true;
 }

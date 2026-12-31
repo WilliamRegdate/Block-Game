@@ -120,6 +120,23 @@ class WorldManager
         void ScheduleMeshing();
         void DrainMeshed();
 
+        //lighting: independent of meshing. Kept on the GPU for every chunk with data inside KeepRadius
+        struct LightResult
+        {
+            glm::ivec3                      coord;
+            std::shared_ptr<const Chunk>    source;     // what it was built from
+            std::shared_ptr<const LightMap> lightMap;
+        };
+
+        std::shared_ptr<const LightMap> BuildLightMap(const ChunkNeighbourhood& nb, const glm::ivec3& coord);  // runs on a worker
+        NearestQueue lightQueue;                 // chunks waiting for a worker
+        std::deque<glm::ivec3>  lightUploads;    // chunks with a light map to send, oldest first
+        std::vector<glm::ivec3> failedLightUploads; // light buffer full: retried when the centre moves
+        void QueueForLighting(const glm::ivec3& coord);  // does nothing unless it needs light
+        void ScheduleLighting();
+        void DrainLit();
+        void UploadLightMaps();
+
         //uploading
         std::deque<glm::ivec3>  readyToUpload;   // meshed chunks, oldest first
         std::vector<glm::ivec3> failedUploads;   // no room on the GPU: retried when the centre moves
@@ -127,19 +144,24 @@ class WorldManager
 
         int                    generatingInFlight = 0;
         int                    meshingInFlight = 0;
+        int                    lightingInFlight = 0;
 
         static inline const unsigned WORKERS = std::max(1u, std::thread::hardware_concurrency() - 1);
         const int   MAX_MESH_IN_FLIGHT = WORKERS *2;
         const int   MAX_GEN_IN_FLIGHT = WORKERS *2;
+        const int   MAX_LIGHT_IN_FLIGHT = WORKERS *2;
 
         // Meshing pauses while this many are in flight or waiting to upload, so
         // meshes can't pile up faster than they reach the GPU.
         const int   MAX_MESH_BACKLOG = std::max(64, MAX_MESH_IN_FLIGHT * 2);
 
         static constexpr int   MAX_UPLOADS_PER_FRAME = 4;   // chunks with geometry
+        static constexpr int   MAX_LIGHT_UPLOADS_PER_FRAME = 1024;  // uniform ones are 4 bytes each
+        static constexpr int   MAX_DENSE_LIGHT_UPLOADS_PER_FRAME = 32; // 64 KiB each
 
         ResultQueue<GenResult>  genResults; //generation results output from workers
         ResultQueue<MeshResult> meshResults; // mesh results output from workers
+        ResultQueue<LightResult> lightResults; // light maps output from workers
         ThreadPool              pool{ WORKERS };  // keep LAST
 
 };

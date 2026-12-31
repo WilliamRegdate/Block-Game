@@ -1,0 +1,14 @@
+{
+    "id": 17,
+    "name": "lamp_blue",
+    "textureIDs": [
+         "lamp_blue"
+        ],
+    "x_plus": 0,
+    "x_minus": 0,
+    "y_plus": 0,
+    "y_minus": 0,
+    "z_plus": 0,
+    "z_minus": 0,
+    "light": [0,0,14]
+}

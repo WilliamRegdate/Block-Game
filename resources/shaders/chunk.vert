@@ -30,6 +30,8 @@ out vec2 vUV;
 out vec4 vLight;
 flat out uint vFirstIndex;
 
+
+const uint OPAQUE_CELL = 0x0001u;
 // reads one stored light cell
 vec4 LightAt(ivec3 block)
 {
@@ -52,6 +54,7 @@ vec4 LightAt(ivec3 block)
 }
 
 // p is chunk-local, in block units
+//disregard solid blocks with
 vec4 SmoothLight(ivec3 origin, vec3 p)
 {
     vec3 q = p - 0.5;              // cell centres are at .5
@@ -59,6 +62,8 @@ vec4 SmoothLight(ivec3 origin, vec3 p)
     vec3 f = fract(q);
 
     vec4 sum = vec4(0.0);
+    float total = 0.0;
+
     for (int i = 0; i < 8; i++)
     {
         ivec3 o = ivec3(i & 1, (i >> 1) & 1, (i >> 2) & 1);
@@ -66,9 +71,19 @@ vec4 SmoothLight(ivec3 origin, vec3 p)
         float weight = w.x * w.y * w.z;
 
         if (weight > 0.0)
-            sum += weight * LightAt(base + o);
+        {
+            vec4 light = LightAt(base + o);
+
+            // 0x0001 reads back as (1, 0, 0, 0) out of 15
+            if (uvec4(round(light * 15.0)) != uvec4(1u, 0u, 0u, 0u))
+            {
+                sum   += weight * light;
+                total += weight;
+            }
+        }
     }
-    return sum;
+
+    return total > 0.0 ? sum / total : vec4(0.0);
 }
 
 void main()

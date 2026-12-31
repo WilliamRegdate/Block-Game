@@ -134,40 +134,56 @@ void LightColors(out vec3 sunColor, out vec3 ambientColor)
 const float kAmbientDay   = 0.45;   // brightness of faces turned away from the sun, by day
 const float kAmbientNight = 0.15;   // ... and at night
 
+const vec3 kMinLight = vec3(0.00);   // so unlit caves aren't pure black
+
+// makes light fall off more naturally than a straight 0..1 ramp
+vec3 LightCurve(vec3 x)
+{
+    return x / (4.0 - 3.0 * x);
+}
+
+// fixed shading so block-lit faces are still distinguishable
+float FaceShade(vec3 n)
+{
+    vec3 n2 = n * n;
+    return n2.x * 0.8 + n2.y * (n.y > 0.0 ? 1.0 : 0.65) + n2.z * 0.9;
+}
+
 void main()
 {
     uint tri = vFirstIndex / 3u + uint(gl_PrimitiveID);
     MaterialDescriptor mat = materialDescriptors[triMaterial[tri]];
 
-    // Same day/night value as the sky: 0 = night, 1 = day
+    vec3  n   = normalize(vNormal);
     float day = smoothstep(-0.12, 0.20, uSunDir.y);
 
-    // Sun lighting: ambient floor + sun, each with its own colour
-    vec3  n       = normalize(vNormal);
-    float diffuse = max(dot(n, uSunDir), 0.0) * day;
-    float ambient = mix(kAmbientNight, kAmbientDay, day);
+    // how much sky reaches this pixel
+    float skyAmount = LightCurve(vec3(vLight.a)).x;
+    // direct sun only where sky light is nearly full
+    float sunAmount = smoothstep(0.73, 1.0, vLight.a);
 
     vec3 sunColor, ambientColor;
     LightColors(sunColor, ambientColor);
-    vec3 light = ambientColor * ambient + sunColor * ((1.0 - ambient) * diffuse);
+
+    float ambient = mix(kAmbientNight, kAmbientDay, day);
+    float diffuse = max(dot(n, uSunDir), 0.0) * day;
+
+    vec3 skyLight = ambientColor * ambient * skyAmount
+                  + sunColor * (1.0 - ambient) * diffuse * sunAmount;
+
+    float shade = FaceShade(n);
+    vec3 blockLight = max(LightCurve(vLight.rgb), kMinLight) * shade;
+
+    // screen blend: combines both without going over 1
+    vec3 light = skyLight + blockLight * (1.0 - skyLight);
 
     vec4 albedo = mat.tint;
     if (mat.albedoTexIndex != NO_TEXTURE)
         albedo *= SampleAtlas(mat.albedoTexIndex, vUV);
+
     float emissive = 0.0;
     if (mat.emissiveTexIndex != NO_TEXTURE)
         emissive = SampleAtlas(mat.emissiveTexIndex, vUV).r;
-    vec3 color  = albedo.rgb * vLight.rgb * vLight.a * mix(light, vec3(1.0), emissive);
 
-    // Optional distance fog: fades to the sky colour in this fragment's view direction
-    if (uFogEnd > 0.0)
-    {
-        vec3  toFrag = vWorldPos - uCameraPos;
-        float dist   = max(length(toFrag), 0.0001);
-        float fog    = smoothstep(uFogEnd * 0.4, uFogEnd, dist);
-        fog = pow(fog, 0.8);
-        color = mix(color, SkyColor(toFrag / dist), fog);
-    }
-
-    fragColor = vec4(color, albedo.a);
+    fragColor = vec4(albedo.rgb * mix(light, vec3(1.0), emissive), albedo.a);
 }

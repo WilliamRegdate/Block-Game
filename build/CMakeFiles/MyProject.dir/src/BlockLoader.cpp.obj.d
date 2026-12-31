@@ -107,15 +107,37 @@ CMakeFiles/MyProject.dir/src/BlockLoader.cpp.obj: \
  C:/msys64/mingw64/include/c++/14.1.0/cstdint \
  C:/msys64/mingw64/lib/gcc/x86_64-w64-mingw32/14.1.0/include/stdint.h \
  C:/msys64/mingw64/include/stdint.h \
- C:/msys64/mingw64/include/c++/14.1.0/iostream \
- C:/msys64/mingw64/include/c++/14.1.0/ostream \
- C:/msys64/mingw64/include/c++/14.1.0/ios \
- C:/msys64/mingw64/include/c++/14.1.0/exception \
- C:/msys64/mingw64/include/c++/14.1.0/bits/exception_ptr.h \
- C:/msys64/mingw64/include/c++/14.1.0/bits/cxxabi_init_exception.h \
+ D:/apps/GitHub/Block-Game/include/glm/vec3.hpp \
+ D:/apps/GitHub/Block-Game/include/glm/ext/vector_bool3.hpp \
+ D:/apps/GitHub/Block-Game/include/glm/detail/type_vec3.hpp \
+ D:/apps/GitHub/Block-Game/include/glm/detail/qualifier.hpp \
+ D:/apps/GitHub/Block-Game/include/glm/detail/setup.hpp \
+ C:/msys64/mingw64/include/c++/14.1.0/cassert \
+ C:/msys64/mingw64/include/assert.h \
+ D:/apps/GitHub/Block-Game/include/glm/simd/platform.h \
+ D:/apps/GitHub/Block-Game/include/glm/detail/type_vec3.inl \
+ D:/apps/GitHub/Block-Game/include/glm/detail/compute_vector_relational.hpp \
+ C:/msys64/mingw64/include/c++/14.1.0/limits \
+ D:/apps/GitHub/Block-Game/include/glm/ext/vector_bool3_precision.hpp \
+ D:/apps/GitHub/Block-Game/include/glm/ext/vector_float3.hpp \
+ D:/apps/GitHub/Block-Game/include/glm/ext/vector_float3_precision.hpp \
+ D:/apps/GitHub/Block-Game/include/glm/ext/vector_double3.hpp \
+ D:/apps/GitHub/Block-Game/include/glm/ext/vector_double3_precision.hpp \
+ D:/apps/GitHub/Block-Game/include/glm/ext/vector_int3.hpp \
+ D:/apps/GitHub/Block-Game/include/glm/ext/vector_int3_precision.hpp \
+ D:/apps/GitHub/Block-Game/include/glm/ext/vector_uint3.hpp \
+ D:/apps/GitHub/Block-Game/include/glm/ext/vector_uint3_precision.hpp \
+ D:/apps/GitHub/Block-Game/include/engine/Light.h \
+ C:/msys64/mingw64/include/c++/14.1.0/memory \
+ C:/msys64/mingw64/include/c++/14.1.0/bits/stl_tempbuf.h \
+ C:/msys64/mingw64/include/c++/14.1.0/bits/stl_raw_storage_iter.h \
+ C:/msys64/mingw64/include/c++/14.1.0/bits/align.h \
+ C:/msys64/mingw64/include/c++/14.1.0/bits/unique_ptr.h \
+ C:/msys64/mingw64/include/c++/14.1.0/bits/shared_ptr.h \
+ C:/msys64/mingw64/include/c++/14.1.0/bits/shared_ptr_base.h \
  C:/msys64/mingw64/include/c++/14.1.0/typeinfo \
- C:/msys64/mingw64/include/c++/14.1.0/bits/nested_exception.h \
- C:/msys64/mingw64/include/c++/14.1.0/bits/ios_base.h \
+ C:/msys64/mingw64/include/c++/14.1.0/bits/allocated_ptr.h \
+ C:/msys64/mingw64/include/c++/14.1.0/ext/aligned_buffer.h \
  C:/msys64/mingw64/include/c++/14.1.0/ext/atomicity.h \
  C:/msys64/mingw64/include/c++/14.1.0/x86_64-w64-mingw32/bits/gthr.h \
  C:/msys64/mingw64/include/c++/14.1.0/x86_64-w64-mingw32/bits/gthr-default.h \
@@ -132,6 +154,23 @@ CMakeFiles/MyProject.dir/src/BlockLoader.cpp.obj: \
  C:/msys64/mingw64/include/pthread_compat.h \
  C:/msys64/mingw64/include/pthread_unistd.h \
  C:/msys64/mingw64/include/c++/14.1.0/x86_64-w64-mingw32/bits/atomic_word.h \
+ C:/msys64/mingw64/include/c++/14.1.0/ext/concurrence.h \
+ C:/msys64/mingw64/include/c++/14.1.0/exception \
+ C:/msys64/mingw64/include/c++/14.1.0/bits/exception_ptr.h \
+ C:/msys64/mingw64/include/c++/14.1.0/bits/cxxabi_init_exception.h \
+ C:/msys64/mingw64/include/c++/14.1.0/bits/nested_exception.h \
+ C:/msys64/mingw64/include/c++/14.1.0/bits/shared_ptr_atomic.h \
+ C:/msys64/mingw64/include/c++/14.1.0/bits/atomic_base.h \
+ C:/msys64/mingw64/include/c++/14.1.0/bits/atomic_lockfree_defines.h \
+ C:/msys64/mingw64/include/c++/14.1.0/backward/auto_ptr.h \
+ C:/msys64/mingw64/include/c++/14.1.0/pstl/glue_memory_defs.h \
+ C:/msys64/mingw64/include/c++/14.1.0/pstl/execution_defs.h \
+ C:/msys64/mingw64/include/c++/14.1.0/array \
+ C:/msys64/mingw64/include/c++/14.1.0/compare \
+ C:/msys64/mingw64/include/c++/14.1.0/iostream \
+ C:/msys64/mingw64/include/c++/14.1.0/ostream \
+ C:/msys64/mingw64/include/c++/14.1.0/ios \
+ C:/msys64/mingw64/include/c++/14.1.0/bits/ios_base.h \
  C:/msys64/mingw64/include/c++/14.1.0/bits/locale_classes.h \
  C:/msys64/mingw64/include/c++/14.1.0/bits/locale_classes.tcc \
  C:/msys64/mingw64/include/c++/14.1.0/system_error \
@@ -165,36 +204,18 @@ CMakeFiles/MyProject.dir/src/BlockLoader.cpp.obj: \
  C:/msys64/mingw64/include/c++/14.1.0/bits/algorithmfwd.h \
  C:/msys64/mingw64/include/c++/14.1.0/bits/stl_heap.h \
  C:/msys64/mingw64/include/c++/14.1.0/bits/uniform_int_dist.h \
- C:/msys64/mingw64/include/c++/14.1.0/bits/stl_tempbuf.h \
  C:/msys64/mingw64/include/c++/14.1.0/pstl/glue_algorithm_defs.h \
- C:/msys64/mingw64/include/c++/14.1.0/pstl/execution_defs.h \
  C:/msys64/mingw64/include/c++/14.1.0/functional \
  C:/msys64/mingw64/include/c++/14.1.0/bits/std_function.h \
  C:/msys64/mingw64/include/c++/14.1.0/unordered_map \
  C:/msys64/mingw64/include/c++/14.1.0/bits/unordered_map.h \
  C:/msys64/mingw64/include/c++/14.1.0/bits/hashtable.h \
  C:/msys64/mingw64/include/c++/14.1.0/bits/hashtable_policy.h \
- C:/msys64/mingw64/include/c++/14.1.0/ext/aligned_buffer.h \
  C:/msys64/mingw64/include/c++/14.1.0/bits/enable_special_members.h \
  C:/msys64/mingw64/include/c++/14.1.0/bits/node_handle.h \
  C:/msys64/mingw64/include/c++/14.1.0/bits/erase_if.h \
- C:/msys64/mingw64/include/c++/14.1.0/array \
- C:/msys64/mingw64/include/c++/14.1.0/compare \
  C:/msys64/mingw64/include/c++/14.1.0/iterator \
  C:/msys64/mingw64/include/c++/14.1.0/bits/stream_iterator.h \
- C:/msys64/mingw64/include/c++/14.1.0/memory \
- C:/msys64/mingw64/include/c++/14.1.0/bits/stl_raw_storage_iter.h \
- C:/msys64/mingw64/include/c++/14.1.0/bits/align.h \
- C:/msys64/mingw64/include/c++/14.1.0/bits/unique_ptr.h \
- C:/msys64/mingw64/include/c++/14.1.0/bits/shared_ptr.h \
- C:/msys64/mingw64/include/c++/14.1.0/bits/shared_ptr_base.h \
- C:/msys64/mingw64/include/c++/14.1.0/bits/allocated_ptr.h \
- C:/msys64/mingw64/include/c++/14.1.0/ext/concurrence.h \
- C:/msys64/mingw64/include/c++/14.1.0/bits/shared_ptr_atomic.h \
- C:/msys64/mingw64/include/c++/14.1.0/bits/atomic_base.h \
- C:/msys64/mingw64/include/c++/14.1.0/bits/atomic_lockfree_defines.h \
- C:/msys64/mingw64/include/c++/14.1.0/backward/auto_ptr.h \
- C:/msys64/mingw64/include/c++/14.1.0/pstl/glue_memory_defs.h \
  C:/msys64/mingw64/include/c++/14.1.0/forward_list \
  C:/msys64/mingw64/include/c++/14.1.0/bits/forward_list.h \
  C:/msys64/mingw64/include/c++/14.1.0/bits/forward_list.tcc \
@@ -206,7 +227,6 @@ CMakeFiles/MyProject.dir/src/BlockLoader.cpp.obj: \
  C:/msys64/mingw64/include/c++/14.1.0/cmath \
  C:/msys64/mingw64/include/math.h \
  C:/msys64/mingw64/include/c++/14.1.0/bits/specfun.h \
- C:/msys64/mingw64/include/c++/14.1.0/limits \
  C:/msys64/mingw64/include/c++/14.1.0/tr1/gamma.tcc \
  C:/msys64/mingw64/include/c++/14.1.0/tr1/special_function_util.h \
  C:/msys64/mingw64/include/c++/14.1.0/tr1/bessel_function.tcc \
@@ -229,8 +249,6 @@ CMakeFiles/MyProject.dir/src/BlockLoader.cpp.obj: \
  C:/msys64/mingw64/include/c++/14.1.0/bits/mask_array.h \
  C:/msys64/mingw64/include/c++/14.1.0/bits/indirect_array.h \
  C:/msys64/mingw64/include/c++/14.1.0/version \
- C:/msys64/mingw64/include/c++/14.1.0/cassert \
- C:/msys64/mingw64/include/assert.h \
  C:/msys64/mingw64/include/c++/14.1.0/cstring \
  C:/msys64/mingw64/include/string.h \
  C:/msys64/mingw64/include/sec_api/string_s.h \

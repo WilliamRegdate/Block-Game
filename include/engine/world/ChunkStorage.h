@@ -40,6 +40,8 @@ struct ChunkEntry
     uint32_t   version = 0;
     bool       onGPU   = false;   // a mesh for this chunk currently lives in the renderer
     bool       queuedForMesh = false;   // waiting in the mesh queue
+    bool       lightOnGPU = false;      // the renderer has this chunk's light
+    bool       queuedForLight = false;  // waiting to have its light built or uploaded
     std::shared_ptr<const Chunk> chunk;
     std::shared_ptr<const LightMap> lightMap = nullptr;
     std::unique_ptr<ChunkLayerMeshes> pendingMesh;

@@ -3,6 +3,8 @@
 
 #include <cstdint>
 #include <string>
+#include <glm/vec3.hpp>
+#include "Light.h"
 
 //representation of a block type
 struct BlockBlueprint
@@ -18,6 +20,9 @@ struct BlockBlueprint
     uint32_t mat_y_minus = 0;
     uint32_t mat_z_plus  = 0;
     uint32_t mat_z_minus = 0;
+
+    //how much light the block emits
+    Light light = Light{} ;
 };
 
 
