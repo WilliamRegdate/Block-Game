@@ -19,6 +19,12 @@
 },
 {
   "directory": "D:/apps/GitHub/Block-Game/build",
+  "command": "C:\\msys64\\mingw64\\bin\\g++.exe  @CMakeFiles/MyProject.dir/includes_CXX.rsp -O3 -DNDEBUG -std=gnu++17 -o CMakeFiles\\MyProject.dir\\src\\LightBuffer.cpp.obj -c D:\\apps\\GitHub\\Block-Game\\src\\LightBuffer.cpp",
+  "file": "D:/apps/GitHub/Block-Game/src/LightBuffer.cpp",
+  "output": "CMakeFiles/MyProject.dir/src/LightBuffer.cpp.obj"
+},
+{
+  "directory": "D:/apps/GitHub/Block-Game/build",
   "command": "C:\\msys64\\mingw64\\bin\\g++.exe  @CMakeFiles/MyProject.dir/includes_CXX.rsp -O3 -DNDEBUG -std=gnu++17 -o CMakeFiles\\MyProject.dir\\src\\RenderManager.cpp.obj -c D:\\apps\\GitHub\\Block-Game\\src\\RenderManager.cpp",
   "file": "D:/apps/GitHub/Block-Game/src/RenderManager.cpp",
   "output": "CMakeFiles/MyProject.dir/src/RenderManager.cpp.obj"

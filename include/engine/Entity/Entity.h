@@ -14,6 +14,7 @@ public:
 
     VisualInstance instance;
     Transform transform;
+    void Update();
 };
 
 #endif

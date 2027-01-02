@@ -395,6 +395,8 @@ CMakeFiles/MyProject.dir/src/Renderer.cpp.obj: \
  D:/apps/GitHub/Block-Game/include/engine/ChunkPages.h \
  D:/apps/GitHub/Block-Game/include/engine/FreeList.h \
  D:/apps/GitHub/Block-Game/include/engine/ChunkRing.h \
+ D:/apps/GitHub/Block-Game/include/engine/LightBuffer.h \
+ D:/apps/GitHub/Block-Game/include/engine/Light.h \
  D:/apps/GitHub/Block-Game/include/engine/world/Chunk.h \
  D:/apps/GitHub/Block-Game/include/engine/Shader.h \
  D:/apps/GitHub/Block-Game/include/Camera.h \

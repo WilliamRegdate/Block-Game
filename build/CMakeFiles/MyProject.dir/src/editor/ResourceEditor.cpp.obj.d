@@ -118,7 +118,7 @@ CMakeFiles/MyProject.dir/src/editor/ResourceEditor.cpp.obj: \
  C:/msys64/mingw64/include/c++/14.1.0/ext/aligned_buffer.h \
  C:/msys64/mingw64/include/c++/14.1.0/bits/node_handle.h \
  C:/msys64/mingw64/include/c++/14.1.0/bits/erase_if.h \
- D:/apps/GitHub/Block-Game/include/engine/Entity.h \
+ D:/apps/GitHub/Block-Game/include/engine/Entity/Entity.h \
  D:/apps/GitHub/Block-Game/include/engine/VisualInstance.h \
  D:/apps/GitHub/Block-Game/include/engine/Transform.h \
  D:/apps/GitHub/Block-Game/include/glm/glm.hpp \
@@ -466,12 +466,16 @@ CMakeFiles/MyProject.dir/src/editor/ResourceEditor.cpp.obj: \
  D:/apps/GitHub/Block-Game/include/engine/MaterialLoader.h \
  D:/apps/GitHub/Block-Game/include/engine/world/BlockLoader.h \
  D:/apps/GitHub/Block-Game/include/engine/world/Block.h \
+ D:/apps/GitHub/Block-Game/include/engine/Light.h \
  D:/apps/GitHub/Block-Game/include/engine/Renderer.h \
+ D:/apps/GitHub/Block-Game/include/engine/VisualInstance.h \
  D:/apps/GitHub/Block-Game/include/engine/Allocator.h \
  D:/apps/GitHub/Block-Game/include/engine/RenderManager.h \
  D:/apps/GitHub/Block-Game/include/engine/ChunkPages.h \
  D:/apps/GitHub/Block-Game/include/engine/FreeList.h \
  D:/apps/GitHub/Block-Game/include/engine/ChunkRing.h \
+ D:/apps/GitHub/Block-Game/include/engine/LightBuffer.h \
+ D:/apps/GitHub/Block-Game/include/engine/Light.h \
  D:/apps/GitHub/Block-Game/include/engine/world/Chunk.h \
  D:/apps/GitHub/Block-Game/include/engine/Shader.h \
  D:/apps/GitHub/Block-Game/include/Camera.h \

@@ -560,6 +560,30 @@ src/Entity.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\MyProject.dir\build.make CMakeFiles/MyProject.dir/src/Entity.cpp.s
 .PHONY : src/Entity.cpp.s
 
+src/LightBuffer.obj: src/LightBuffer.cpp.obj
+.PHONY : src/LightBuffer.obj
+
+# target to build an object file
+src/LightBuffer.cpp.obj:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\MyProject.dir\build.make CMakeFiles/MyProject.dir/src/LightBuffer.cpp.obj
+.PHONY : src/LightBuffer.cpp.obj
+
+src/LightBuffer.i: src/LightBuffer.cpp.i
+.PHONY : src/LightBuffer.i
+
+# target to preprocess a source file
+src/LightBuffer.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\MyProject.dir\build.make CMakeFiles/MyProject.dir/src/LightBuffer.cpp.i
+.PHONY : src/LightBuffer.cpp.i
+
+src/LightBuffer.s: src/LightBuffer.cpp.s
+.PHONY : src/LightBuffer.s
+
+# target to generate assembly for a file
+src/LightBuffer.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\MyProject.dir\build.make CMakeFiles/MyProject.dir/src/LightBuffer.cpp.s
+.PHONY : src/LightBuffer.cpp.s
+
 src/MaterialLoader.obj: src/MaterialLoader.cpp.obj
 .PHONY : src/MaterialLoader.obj
 
@@ -1031,6 +1055,9 @@ help:
 	@echo ... src/Entity.obj
 	@echo ... src/Entity.i
 	@echo ... src/Entity.s
+	@echo ... src/LightBuffer.obj
+	@echo ... src/LightBuffer.i
+	@echo ... src/LightBuffer.s
 	@echo ... src/MaterialLoader.obj
 	@echo ... src/MaterialLoader.i
 	@echo ... src/MaterialLoader.s

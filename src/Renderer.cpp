@@ -77,6 +77,10 @@ void Renderer::Init()
     // WorldManager changes this to suit its render distance.
     config.chunkRadius = 17;
 
+    // 64 KiB a slot: start at 64 MiB, grow up to 1 GiB.
+    config.initialLightSlots = 1024;
+    config.maxLightSlots     = 16384;
+
     config.maxAtlasEntries = 4096;
 
     config.maxAnimations = 1024;
@@ -89,8 +93,8 @@ void Renderer::Init()
     m_allocator->AddMaterial(MaterialDescriptor{});
 
     // setup shaders
-    m_staticShader = std::make_unique<Shader>("../resources/shaders/static.vert", "../resources/shaders/static.frag");
-    m_animatedShader = std::make_unique<Shader>("../resources/shaders/skinned.vert", "../resources/shaders/skinned.frag");
+    m_staticShader = std::make_unique<Shader>("../resources/shaders/static.vert", "../resources/shaders/entity.frag");
+    m_animatedShader = std::make_unique<Shader>("../resources/shaders/skinned.vert", "../resources/shaders/entity.frag");
     m_chunkShader = std::make_unique<Shader>("../resources/shaders/chunk.vert", "../resources/shaders/chunk.frag");
 
     m_staticIndirect       = std::make_unique<IndirectBuffer>(config.maxMeshTypes * sizeof(DrawIndexedIndirectCommand));
@@ -310,6 +314,23 @@ void Renderer::RemoveChunk(const glm::ivec3& coord)
 {
     for (size_t l = 0; l < RENDER_LAYER_COUNT; ++l)
         RemoveChunkMesh(coord, static_cast<RenderLayer>(l));
+    RemoveChunkLight(coord);
+}
+
+bool Renderer::SetChunkLight(const glm::ivec3& coord, const LightMap& light)
+{
+    return m_allocator && m_allocator->ChunkLight().Set(coord, light);
+}
+
+void Renderer::RemoveChunkLight(const glm::ivec3& coord)
+{
+    if (m_allocator)
+        m_allocator->ChunkLight().Remove(coord);
+}
+
+uint32_t Renderer::LightSlotsUsed() const
+{
+    return m_allocator ? m_allocator->ChunkLight().SlotsUsed() : 0;
 }
 
 void Renderer::SetChunkRadius(int radius)
@@ -338,37 +359,6 @@ void Renderer::ResizeChunkLists()
     for (auto& batches : m_chunkBatches)
         batches.clear();
     m_chunkListDirty = true;
-}
-
-// ChunkVertex is 8 packed bytes, so every attribute is read as unsigned BYTES (a
-// GL_UNSIGNED_INT read here would pull 4 bytes per component from the wrong offsets).
-// The shader declares them as uint / uint / uvec3 / uvec3, so LinkAttrib must use
-// glVertexAttribIPointer for integer types - the float path would convert them.
-void Renderer::CreateChunkVAOs()
-{
-    ChunkPages& pages = m_allocator->Chunks();
-    while (m_chunkVAOs.size() < pages.Count())
-    {
-        const uint32_t page = static_cast<uint32_t>(m_chunkVAOs.size());
-        VBO& vbo = pages.Vertices(page);
-        const GLsizeiptr stride = sizeof(ChunkVertex);
-
-        auto vao = std::make_unique<VAO>();
-        vao->LinkAttrib(vbo, 0, 1, GL_UNSIGNED_BYTE, stride, (void*)offsetof(ChunkVertex, normalLight));
-        vao->LinkAttrib(vbo, 1, 1, GL_UNSIGNED_BYTE, stride, (void*)offsetof(ChunkVertex, uvLight));
-        vao->LinkAttrib(vbo, 2, 3, GL_UNSIGNED_BYTE, stride, (void*)offsetof(ChunkVertex, position));
-        vao->LinkAttrib(vbo, 3, 3, GL_UNSIGNED_BYTE, stride, (void*)offsetof(ChunkVertex, color));
-        // Per-instance: the chunk's slot in the chunk instance SSBO. Each command draws one
-        // instance, and its baseInstance indexes this list.
-        vao->LinkAttrib(*m_chunkVisibleIndices, 4, 1, GL_UNSIGNED_INT, sizeof(uint32_t), (void*)0, 1);
-
-        // The element buffer binding is VAO state, and LinkAttrib doesn't set it.
-        vao->Bind();
-        pages.Indices(page).Bind();
-        vao->Unbind();   // unbind the VAO first, so EBO::Unbind() can't clear this binding
-
-        m_chunkVAOs.push_back(std::move(vao));
-    }
 }
 
 // ============================================================
@@ -457,7 +447,8 @@ void Renderer::DrawStatic()
 
     // Shared by every draw - bound once, not per mesh/material.
     m_allocator->StaticInstanceSSBO().BindBase(0);      // layout(std430, binding = 0) in the vert shader
-    m_allocator->BindMaterials(1);                      // materials at 1, atlas entries at 5, pages on unit 0
+    m_allocator->BindMaterials(1, 2);
+    m_allocator->ChunkLight().BindBase(5,6);
 
     m_staticVAO->Bind();          // static VBO + EBO + visible-index attribute
     m_staticIndirect->Bind();     // GL_DRAW_INDIRECT_BUFFER is global state, not VAO state
@@ -484,9 +475,10 @@ void Renderer::DrawAnimated()
 
     // Shared by every draw - bound once, not per mesh/material.
     m_allocator->AnimatedInstanceSSBO().BindBase(0);      // layout(std430, binding = 0) in the vert shader
-    m_allocator->BindMaterials(1);                        // materials at 1, atlas entries at 5, pages on unit 0
-    m_allocator->AnimationDescriptorSSBO().BindBase(2);   // layout(std430, binding = 2) in the vert shader
-    m_allocator->BonePoseSSBO().BindBase(3);              // layout(std430, binding = 3) in the vert shader
+    m_allocator->BindMaterials(1, 2);                        // materials at 1, atlas entries at 5, pages on unit 0
+    m_allocator->AnimationDescriptorSSBO().BindBase(3);   // layout(std430, binding = 2) in the vert shader
+    m_allocator->BonePoseSSBO().BindBase(4);              // layout(std430, binding = 3) in the vert shader
+    m_allocator->ChunkLight().BindBase(5,6);
 
     m_animatedVAO->Bind();
     m_animatedIndirect->Bind();
@@ -508,21 +500,41 @@ void Renderer::DrawChunks()
     for (const auto& batches : m_chunkBatches) anything = anything || !batches.empty();
     if (!m_chunkShader || !m_allocator || !anything) return;
 
-    CreateChunkVAOs();
+    ChunkPages& pages = m_allocator->Chunks();
+    while (m_chunkVAOs.size() < pages.Count())
+    {
+        const uint32_t page = static_cast<uint32_t>(m_chunkVAOs.size());
+        VBO& vbo = pages.Vertices(page);
+        const GLsizeiptr stride = sizeof(ChunkVertex);
+
+        auto vao = std::make_unique<VAO>();
+        vao->LinkAttrib(vbo, 0, 1, GL_UNSIGNED_BYTE, stride, (void*)offsetof(ChunkVertex, normalLight));
+        vao->LinkAttrib(vbo, 1, 1, GL_UNSIGNED_BYTE, stride, (void*)offsetof(ChunkVertex, uvLight));
+        vao->LinkAttrib(vbo, 2, 3, GL_UNSIGNED_BYTE, stride, (void*)offsetof(ChunkVertex, position));
+        vao->LinkAttrib(vbo, 3, 3, GL_UNSIGNED_BYTE, stride, (void*)offsetof(ChunkVertex, color));
+        // Per-instance: the chunk's slot in the chunk instance SSBO. Each command draws one
+        // instance, and its baseInstance indexes this list.
+        vao->LinkAttrib(*m_chunkVisibleIndices, 4, 1, GL_UNSIGNED_INT, sizeof(uint32_t), (void*)0, 1);
+
+        // The element buffer binding is VAO state, and LinkAttrib doesn't set it.
+        vao->Bind();
+        pages.Indices(page).Bind();
+        vao->Unbind();   // unbind the VAO first, so EBO::Unbind() can't clear this binding
+
+        m_chunkVAOs.push_back(std::move(vao));
+    }
 
     m_chunkShader->Activate();
     UploadCameraMatrix(*m_chunkShader);                         // needs the program active
 
     m_chunkShader->SetVec3("uSunDir", GetSunDirection());
-
-    // optional fog
     m_chunkShader->SetVec3("uCameraPos", m_camera->position);   // use whatever your Camera calls its position
-    m_chunkShader->SetFloat("uFogEnd", 32 * 32 - 32);                 // your view distance in blocks, or less
 
-    m_allocator->ChunkInstanceSSBO().BindBase(0);       // layout(std430, binding = 0) in the vert shader
-    m_allocator->BindMaterials(2);                      // materials at 2, atlas entries at 5, pages on unit 0
-
+    m_allocator->ChunkInstanceSSBO().BindBase(0);
+    m_allocator->BindMaterials(2, 3); //bind at 2 and 3
+    m_allocator->ChunkLight().BindBase(4,5);
     m_chunkIndirect->Bind();     // GL_DRAW_INDIRECT_BUFFER is global state, not VAO state
+
 
     const GLboolean blendWasOn = glIsEnabled(GL_BLEND);
     const GLboolean cullWasOn  = glIsEnabled(GL_CULL_FACE);

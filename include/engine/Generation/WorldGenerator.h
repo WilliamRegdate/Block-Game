@@ -38,6 +38,7 @@ public:
     WorldGenerator(int64_t seed = 1456876);
     Voxel GetBlockAt(int x, int y, int z);
     Voxel GetBlockAt(glm::vec3 position);
+    int HeightAt(int x, int z) const;
 
     const Voxel air = {0, VoxelLayer::Air, 0};
     const Voxel stone = {0, VoxelLayer::Solid, 1};
@@ -79,6 +80,7 @@ private:
     Biome TemperateBiome(float c, float wetness);
     Biome HotBiome(float c, float wetness);
     Biome CorruptedBiome(float c, float wetness);
+
 };
 
 #endif

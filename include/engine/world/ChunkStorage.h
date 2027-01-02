@@ -5,6 +5,7 @@
 #include <unordered_map>
 #include "ChunkHelpers.h"
 #include "Chunk.h"
+#include "Light.h"
 
 #include "ChunkMeshes.h"
 
@@ -40,6 +41,7 @@ struct ChunkEntry
     bool       onGPU   = false;   // a mesh for this chunk currently lives in the renderer
     bool       queuedForMesh = false;   // waiting in the mesh queue
     std::shared_ptr<const Chunk> chunk;
+    std::shared_ptr<const LightMap> lightMap = nullptr;
     std::unique_ptr<ChunkLayerMeshes> pendingMesh;
 
     bool HasData() const { return state >= ChunkState::Generated && chunk != nullptr; }
@@ -71,15 +73,15 @@ class ChunkStorage
         bool Erase(const glm::ivec3& coord)          { return m_chunks.erase(ChunkCoord::ToID(coord)) > 0; }
         size_t Size() const                          { return m_chunks.size(); }
 
-        // True if all 6 face neighbours exist and have voxel data. This is the gate for meshing.
-        bool FaceNeighboursReady(const glm::ivec3& coord) const
+        // True if all 26 neighbours exist and have voxel data. This is the gate for meshing:
+        // light can arrive from any of them, including the diagonal ones.
+        bool NeighboursReady(const glm::ivec3& coord) const
         {
-            static constexpr glm::ivec3 dirs[6] = {
-                { 1,0,0 }, { -1,0,0 }, { 0,1,0 }, { 0,-1,0 }, { 0,0,1 }, { 0,0,-1 }
-            };
-            for (const glm::ivec3& d : dirs)
+            for (int dz = -1; dz <= 1; ++dz)
+            for (int dy = -1; dy <= 1; ++dy)
+            for (int dx = -1; dx <= 1; ++dx)
             {
-                const ChunkEntry* e = Find(coord + d);
+                const ChunkEntry* e = Find(coord + glm::ivec3(dx, dy, dz));
                 if (e == nullptr || !e->HasData())
                     return false;
             }

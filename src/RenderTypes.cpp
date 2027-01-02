@@ -35,6 +35,34 @@ void GPUBuffer::Reallocate(GLsizeiptr capacityBytes)
     glBindBuffer(GL_COPY_WRITE_BUFFER, 0);
 }
 
+bool GPUBuffer::Grow(GLsizeiptr oldBytes, GLsizeiptr newBytes)
+{
+    while (glGetError() != GL_NO_ERROR) {} // so the check below is about this allocation
+
+    GLuint bigger = 0;
+    glGenBuffers(1, &bigger);
+    glBindBuffer(GL_COPY_WRITE_BUFFER, bigger);
+    glBufferData(GL_COPY_WRITE_BUFFER, newBytes, nullptr, m_usage);
+
+    const bool ok = glGetError() == GL_NO_ERROR;
+    if (ok && oldBytes > 0)
+    {
+        glBindBuffer(GL_COPY_READ_BUFFER, ID);
+        glCopyBufferSubData(GL_COPY_READ_BUFFER, GL_COPY_WRITE_BUFFER, 0, 0, oldBytes);
+        glBindBuffer(GL_COPY_READ_BUFFER, 0);
+    }
+    glBindBuffer(GL_COPY_WRITE_BUFFER, 0);
+
+    if (!ok)
+    {
+        glDeleteBuffers(1, &bigger);
+        return false;
+    }
+    glDeleteBuffers(1, &ID);
+    ID = bigger;
+    return true;
+}
+
 void GPUBuffer::Delete()
 {
     glDeleteBuffers(1, &ID);

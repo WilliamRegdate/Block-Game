@@ -316,6 +316,11 @@ class GPUBuffer
         // VAOs that point at this buffer stay valid.
         void Reallocate(GLsizeiptr capacityBytes);
 
+        // Makes the buffer bigger and keeps the first oldBytes. The ID changes, so
+        // bind it again, and don't use this on a buffer a VAO points at.
+        // False, with the old buffer untouched, if the GPU is out of memory.
+        bool Grow(GLsizeiptr oldBytes, GLsizeiptr newBytes);
+
         void Delete();
 
     protected:

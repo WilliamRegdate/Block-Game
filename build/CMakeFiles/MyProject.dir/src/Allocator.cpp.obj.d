@@ -375,6 +375,8 @@ CMakeFiles/MyProject.dir/src/Allocator.cpp.obj: \
  C:/msys64/mingw64/include/c++/14.1.0/bits/uniform_int_dist.h \
  C:/msys64/mingw64/include/c++/14.1.0/pstl/glue_algorithm_defs.h \
  D:/apps/GitHub/Block-Game/include/engine/ChunkRing.h \
+ D:/apps/GitHub/Block-Game/include/engine/LightBuffer.h \
+ D:/apps/GitHub/Block-Game/include/engine/Light.h \
  D:/apps/GitHub/Block-Game/include/engine/world/Chunk.h \
  C:/msys64/mingw64/include/c++/14.1.0/iostream \
  C:/msys64/mingw64/include/c++/14.1.0/ostream \

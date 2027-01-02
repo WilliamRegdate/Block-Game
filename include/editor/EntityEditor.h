@@ -6,7 +6,7 @@
 
 #include <glm/glm.hpp>
 
-#include "Entity.h"
+#include "Entity/Entity.h"
 #include "ResourceEditor.h"
 
 class Renderer;
