@@ -448,6 +448,7 @@ void Renderer::DrawStatic()
     // Shared by every draw - bound once, not per mesh/material.
     m_allocator->StaticInstanceSSBO().BindBase(0);      // layout(std430, binding = 0) in the vert shader
     m_allocator->BindMaterials(1, 2);
+    m_allocator->ChunkLight().BindBase(5,6);
 
     m_staticVAO->Bind();          // static VBO + EBO + visible-index attribute
     m_staticIndirect->Bind();     // GL_DRAW_INDIRECT_BUFFER is global state, not VAO state
@@ -477,6 +478,7 @@ void Renderer::DrawAnimated()
     m_allocator->BindMaterials(1, 2);                        // materials at 1, atlas entries at 5, pages on unit 0
     m_allocator->AnimationDescriptorSSBO().BindBase(3);   // layout(std430, binding = 2) in the vert shader
     m_allocator->BonePoseSSBO().BindBase(4);              // layout(std430, binding = 3) in the vert shader
+    m_allocator->ChunkLight().BindBase(5,6);
 
     m_animatedVAO->Bind();
     m_animatedIndirect->Bind();
@@ -527,7 +529,6 @@ void Renderer::DrawChunks()
 
     m_chunkShader->SetVec3("uSunDir", GetSunDirection());
     m_chunkShader->SetVec3("uCameraPos", m_camera->position);   // use whatever your Camera calls its position
-    m_chunkShader->SetFloat("uFogEnd", 32 * 32 - 32);
 
     m_allocator->ChunkInstanceSSBO().BindBase(0);
     m_allocator->BindMaterials(2, 3); //bind at 2 and 3

@@ -80,7 +80,6 @@ vec4 SampleAtlas(uint index, vec2 uv)
 
 uniform vec3  uSunDir;      // unit vector pointing TOWARD the sun (same value the sky uses)
 uniform vec3  uCameraPos;   // only needed for fog
-uniform float uFogEnd;      // distance where fog is fully opaque; 0 (the default) = fog off
 
 // Sky palette: must match sky.frag so the fog blends into the sky behind it.
 const vec3 kDayZenith    = vec3(0.18, 0.40, 0.85);

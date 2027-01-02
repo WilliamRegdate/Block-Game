@@ -6,7 +6,7 @@
 #include <unordered_map>
 #include <vector>
 
-#include "Entity.h"
+#include "Entity/Entity.h"
 #include "MeshLoader.h"
 #include "MaterialLoader.h"
 #include "world/BlockLoader.h"

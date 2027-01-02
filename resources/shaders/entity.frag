@@ -2,6 +2,7 @@
 
 in vec3 vWorldNormal;
 in vec2 vUV;
+in vec4 vLight;
 flat in uint vMaterialID;
 
 out vec4 FragColor;
@@ -74,6 +75,20 @@ void LightColors(out vec3 sunColor, out vec3 ambientColor)
 const float kAmbientDay   = 0.45;   // brightness of faces turned away from the sun, by day
 const float kAmbientNight = 0.15;   // ... and at night
 
+
+const vec3 kMinLight = vec3(0.00);
+
+vec3 LightCurve(vec3 x)
+{
+    return x / (4.0 - 3.0 * x);
+}
+
+float FaceShade(vec3 n)
+{
+    vec3 n2 = n * n;
+    return n2.x * 0.8 + n2.y * (n.y > 0.0 ? 1.0 : 0.65) + n2.z * 0.9;
+}
+
 void main()
 {
     MaterialDescriptor mat = materialDescriptors[vMaterialID];
@@ -96,8 +111,13 @@ void main()
     vec3 sunColor, ambientColor;
     LightColors(sunColor, ambientColor);
 
-    // Ambient occlusion only dims the ambient part; direct sun is unaffected
-    vec3 light = ambientColor * ambient + sunColor * diffuse;
+    // reduce sky light amount by block light
+    float skyAmount = LightCurve(vec3(vLight.a)).x;
+    float sunAmount = smoothstep(0.73, 1.0, vLight.a);
+    vec3 skyLight = ambientColor * ambient * skyAmount
+                  + sunColor * (1.0 - ambient) * diffuse * sunAmount;
+    vec3 blockLight = max(LightCurve(vLight.rgb), kMinLight) * FaceShade(normal);
+    vec3 light = skyLight + blockLight * (1.0 - skyLight);
 
     FragColor = vec4(albedo.rgb *  mix(light, vec3(1.0), emissive), albedo.a);
 }

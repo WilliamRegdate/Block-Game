@@ -442,7 +442,8 @@ CMakeFiles/MyProject.dir/src/tests/multiChunkTest.cpp.obj: \
  D:/apps/GitHub/Block-Game/include/engine/world/ChunkMeshes.h \
  D:/apps/GitHub/Block-Game/include/engine/RenderTypes.h \
  D:/apps/GitHub/Block-Game/include/engine/ResourceController.h \
- D:/apps/GitHub/Block-Game/include/engine/Entity.h \
+ D:/apps/GitHub/Block-Game/include/engine/Entity/Entity.h \
+ D:/apps/GitHub/Block-Game/include/engine/VisualInstance.h \
  D:/apps/GitHub/Block-Game/include/engine/MeshLoader.h \
  D:/apps/GitHub/Block-Game/include/json/json.h \
  C:/msys64/mingw64/include/c++/14.1.0/functional \
@@ -507,24 +508,25 @@ CMakeFiles/MyProject.dir/src/tests/multiChunkTest.cpp.obj: \
  D:/apps/GitHub/Block-Game/include/engine/world/ChunkStorage.h \
  D:/apps/GitHub/Block-Game/include/engine/world/ChunkHelpers.h \
  D:/apps/GitHub/Block-Game/include/engine/world/NearestQueue.h \
- D:/apps/GitHub/Block-Game/include/engine/JobSystem.h \
- C:/msys64/mingw64/include/c++/14.1.0/condition_variable \
+ D:/apps/GitHub/Block-Game/include/engine/world/HeightMap.h \
+ C:/msys64/mingw64/include/c++/14.1.0/fstream \
+ C:/msys64/mingw64/include/c++/14.1.0/x86_64-w64-mingw32/bits/basic_file.h \
+ C:/msys64/mingw64/include/c++/14.1.0/x86_64-w64-mingw32/bits/c++io.h \
+ C:/msys64/mingw64/include/c++/14.1.0/bits/fstream.tcc \
+ C:/msys64/mingw64/include/c++/14.1.0/mutex \
  C:/msys64/mingw64/include/c++/14.1.0/bits/std_mutex.h \
  C:/msys64/mingw64/include/c++/14.1.0/bits/unique_lock.h \
+ D:/apps/GitHub/Block-Game/include/engine/JobSystem.h \
+ C:/msys64/mingw64/include/c++/14.1.0/condition_variable \
  C:/msys64/mingw64/include/c++/14.1.0/deque \
  C:/msys64/mingw64/include/c++/14.1.0/bits/stl_deque.h \
  C:/msys64/mingw64/include/c++/14.1.0/bits/deque.tcc \
- C:/msys64/mingw64/include/c++/14.1.0/mutex \
  C:/msys64/mingw64/include/c++/14.1.0/thread \
  C:/msys64/mingw64/include/c++/14.1.0/bits/std_thread.h \
  C:/msys64/mingw64/include/c++/14.1.0/bits/this_thread_sleep.h \
  D:/apps/GitHub/Block-Game/include/engine/AABB.h \
  C:/msys64/mingw64/include/c++/14.1.0/variant \
  D:/apps/GitHub/Block-Game/include/engine/world/ChunkIO.h \
- C:/msys64/mingw64/include/c++/14.1.0/fstream \
- C:/msys64/mingw64/include/c++/14.1.0/x86_64-w64-mingw32/bits/basic_file.h \
- C:/msys64/mingw64/include/c++/14.1.0/x86_64-w64-mingw32/bits/c++io.h \
- C:/msys64/mingw64/include/c++/14.1.0/bits/fstream.tcc \
  D:/apps/GitHub/Block-Game/include/engine/Collision.h \
  D:/apps/GitHub/Block-Game/include/engine/AABB.h \
  D:/apps/GitHub/Block-Game/include/engine/world/WorldManager.h

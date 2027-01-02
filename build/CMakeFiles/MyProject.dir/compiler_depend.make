@@ -5091,6 +5091,7 @@ CMakeFiles/MyProject.dir/src/Collision.cpp.obj: D:/apps/GitHub/Block-Game/src/Co
   D:/apps/GitHub/Block-Game/include/engine/world/ChunkMeshes.h \
   D:/apps/GitHub/Block-Game/include/engine/world/ChunkNeighbourhood.h \
   D:/apps/GitHub/Block-Game/include/engine/world/ChunkStorage.h \
+  D:/apps/GitHub/Block-Game/include/engine/world/HeightMap.h \
   D:/apps/GitHub/Block-Game/include/engine/world/NearestQueue.h \
   D:/apps/GitHub/Block-Game/include/engine/world/VoxelShapeLoader.h \
   D:/apps/GitHub/Block-Game/include/engine/world/VoxelTypes.h \
@@ -10103,6 +10104,7 @@ CMakeFiles/MyProject.dir/src/WorldManager.cpp.obj: D:/apps/GitHub/Block-Game/src
   D:/apps/GitHub/Block-Game/include/engine/world/ChunkMeshes.h \
   D:/apps/GitHub/Block-Game/include/engine/world/ChunkNeighbourhood.h \
   D:/apps/GitHub/Block-Game/include/engine/world/ChunkStorage.h \
+  D:/apps/GitHub/Block-Game/include/engine/world/HeightMap.h \
   D:/apps/GitHub/Block-Game/include/engine/world/NearestQueue.h \
   D:/apps/GitHub/Block-Game/include/engine/world/SphereEdge.h \
   D:/apps/GitHub/Block-Game/include/engine/world/VoxelShapeLoader.h \
@@ -11981,6 +11983,7 @@ CMakeFiles/MyProject.dir/src/tests/multiChunkTest.cpp.obj: D:/apps/GitHub/Block-
   D:/apps/GitHub/Block-Game/include/engine/world/ChunkMeshes.h \
   D:/apps/GitHub/Block-Game/include/engine/world/ChunkNeighbourhood.h \
   D:/apps/GitHub/Block-Game/include/engine/world/ChunkStorage.h \
+  D:/apps/GitHub/Block-Game/include/engine/world/HeightMap.h \
   D:/apps/GitHub/Block-Game/include/engine/world/NearestQueue.h \
   D:/apps/GitHub/Block-Game/include/engine/world/VoxelShapeLoader.h \
   D:/apps/GitHub/Block-Game/include/engine/world/VoxelTypes.h \
@@ -12907,6 +12910,8 @@ C:/msys64/mingw64/include/c++/14.1.0/tr1/special_function_util.h:
 C:/msys64/mingw64/lib/gcc/x86_64-w64-mingw32/14.1.0/include/amxint8intrin.h:
 
 C:/msys64/mingw64/lib/gcc/x86_64-w64-mingw32/14.1.0/include/amxtileintrin.h:
+
+D:/apps/GitHub/Block-Game/include/engine/world/HeightMap.h:
 
 C:/msys64/mingw64/lib/gcc/x86_64-w64-mingw32/14.1.0/include/avx2intrin.h:
 

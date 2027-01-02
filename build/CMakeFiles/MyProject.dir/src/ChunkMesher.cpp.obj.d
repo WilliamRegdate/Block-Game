@@ -283,7 +283,7 @@ CMakeFiles/MyProject.dir/src/ChunkMesher.cpp.obj: \
  C:/msys64/mingw64/include/c++/14.1.0/ext/aligned_buffer.h \
  C:/msys64/mingw64/include/c++/14.1.0/bits/node_handle.h \
  C:/msys64/mingw64/include/c++/14.1.0/bits/erase_if.h \
- D:/apps/GitHub/Block-Game/include/engine/Entity.h \
+ D:/apps/GitHub/Block-Game/include/engine/Entity/Entity.h \
  D:/apps/GitHub/Block-Game/include/engine/VisualInstance.h \
  D:/apps/GitHub/Block-Game/include/engine/Transform.h \
  D:/apps/GitHub/Block-Game/include/glm/gtc/quaternion.hpp \
@@ -470,6 +470,7 @@ CMakeFiles/MyProject.dir/src/ChunkMesher.cpp.obj: \
  D:/apps/GitHub/Block-Game/include/engine/world/Block.h \
  D:/apps/GitHub/Block-Game/include/engine/Light.h \
  D:/apps/GitHub/Block-Game/include/engine/Renderer.h \
+ D:/apps/GitHub/Block-Game/include/engine/VisualInstance.h \
  D:/apps/GitHub/Block-Game/include/engine/Allocator.h \
  D:/apps/GitHub/Block-Game/include/engine/RenderManager.h \
  D:/apps/GitHub/Block-Game/include/engine/ChunkPages.h \

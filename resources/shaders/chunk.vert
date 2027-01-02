@@ -39,6 +39,8 @@ vec4 LightAt(ivec3 block)
     int   w     = int(lightRingWidth);
     uvec3 r     = uvec3(chunk + ivec3(w * 1048576)) % uint(w);
     uint  entry = lightIndex[r.x + uint(w) * (r.y + uint(w) * r.z)];
+    if (entry == 0xFFFFFFFFu)
+        return vec4(0.0, 0.0, 0.0, 1.0);   // nothing uploaded (edge of the world): plain sky
 
     uint value;
     if ((entry & 0x80000000u) != 0u)

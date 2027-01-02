@@ -189,10 +189,10 @@ class Renderer
         std::unique_ptr<Shader> m_godrayShader;
         std::unique_ptr<Shader> m_compositeShader;
 
-        float m_bloomThreshold  = 0.8f;
+        float m_bloomThreshold  = 0.65f;
         float m_bloomKnee       = 0.1f;
-        float m_bloomStrength   = 0.5f;
-        float m_godrayIntensity = 0.8f;
+        float m_bloomStrength   = 0.72f;
+        float m_godrayIntensity = 1.0f;
 };
 
 

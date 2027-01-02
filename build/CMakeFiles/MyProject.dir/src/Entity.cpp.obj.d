@@ -1,6 +1,6 @@
 CMakeFiles/MyProject.dir/src/Entity.cpp.obj: \
  D:\apps\GitHub\Block-Game\src\Entity.cpp \
- D:/apps/GitHub/Block-Game/include/engine/Entity.h \
+ D:/apps/GitHub/Block-Game/include/engine/Entity/Entity.h \
  D:/apps/GitHub/Block-Game/include/engine/VisualInstance.h \
  D:/apps/GitHub/Block-Game/include/engine/Transform.h \
  D:/apps/GitHub/Block-Game/include/glm/glm.hpp \

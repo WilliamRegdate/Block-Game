@@ -6,6 +6,7 @@
 #include "ResourceController.h"
 #include "ChunkStorage.h"
 #include "NearestQueue.h"
+#include "HeightMap.h"
 #include "JobSystem.h"
 
 
@@ -71,16 +72,25 @@ class WorldManager
         {
            glm::ivec3 coord;
            std::shared_ptr<const Chunk> chunk;
+           std::shared_ptr<const HeightMap::Heights> heights;   // its column
         };
+
+        // Column heights: saved to disk, changed only by block edits.
+        HeightMap heights;
+        void UpdateHeight(const glm::ivec3& pos);                  // after the block at pos changed
+        int  HighestSolidBelow(const glm::ivec3& pos);
+        void RelightColumn(int x, int z, int lowY, int highY);     // the height moved between these
+        using HeightSnapshot = std::array<std::shared_ptr<const HeightMap::Heights>, 9>;  // 3x3 columns
         
         
         // Distances in chunks from the centre:
-        //   renderDistance   chunks are meshed
-        //   KeepRadius       chunks are generated, and meshes stay on the GPU
+        //   renderDistance   chunks are meshed and lit
+        //   KeepRadius       chunks are generated, and meshes and light stay on the GPU.
+        //                    +2 so that every diagonal neighbour of a meshed chunk has data
         //   UnloadRadius     chunk data is kept
-        // The renderer's chunk ring relies on no mesh being beyond KeepRadius.
-        int KeepRadius() const   { return static_cast<int>(renderDistance) + 1; }
-        int UnloadRadius() const { return static_cast<int>(renderDistance) + 2; }
+        // The renderer's rings rely on no mesh or light being beyond KeepRadius.
+        int KeepRadius() const   { return static_cast<int>(renderDistance) + 2; }
+        int UnloadRadius() const { return static_cast<int>(renderDistance) + 3; }
         int appliedKeepRadius = 0;   // what the renderer was last told
         void ApplyRenderDistance();
 
@@ -111,7 +121,17 @@ class WorldManager
             uint32_t         version;
             bool             edit;               // from a block change: uploads ahead of loading
             ChunkLayerMeshes data;
+            std::shared_ptr<const LightMap> lightMap;   // built from the same snapshot as the mesh
         };
+
+        static constexpr int LIGHT_REACH = 15;   // how far a block change can affect light
+        std::shared_ptr<const LightMap> BuildLightMap(const ChunkNeighbourhood& nb, const glm::ivec3& coord,
+                                                      const HeightSnapshot& columns);  // runs on a worker
+
+        // Remeshes from one edit are held until all are ready, so they change together.
+        int                     editsInFlight = 0;
+        std::vector<glm::ivec3> editBatch;       // finished, waiting for the rest
+        int                     urgentUploads = 0; // at the front of readyToUpload, ignore the per-frame limit
 
         ChunkNeighbourhood BuildNeighbourhood(const glm::ivec3& c);
         NearestQueue meshQueue;                  // chunks that are ready to be meshed
@@ -120,23 +140,6 @@ class WorldManager
         void ScheduleMeshing();
         void DrainMeshed();
 
-        //lighting: independent of meshing. Kept on the GPU for every chunk with data inside KeepRadius
-        struct LightResult
-        {
-            glm::ivec3                      coord;
-            std::shared_ptr<const Chunk>    source;     // what it was built from
-            std::shared_ptr<const LightMap> lightMap;
-        };
-
-        std::shared_ptr<const LightMap> BuildLightMap(const ChunkNeighbourhood& nb, const glm::ivec3& coord);  // runs on a worker
-        NearestQueue lightQueue;                 // chunks waiting for a worker
-        std::deque<glm::ivec3>  lightUploads;    // chunks with a light map to send, oldest first
-        std::vector<glm::ivec3> failedLightUploads; // light buffer full: retried when the centre moves
-        void QueueForLighting(const glm::ivec3& coord);  // does nothing unless it needs light
-        void ScheduleLighting();
-        void DrainLit();
-        void UploadLightMaps();
-
         //uploading
         std::deque<glm::ivec3>  readyToUpload;   // meshed chunks, oldest first
         std::vector<glm::ivec3> failedUploads;   // no room on the GPU: retried when the centre moves
@@ -144,24 +147,19 @@ class WorldManager
 
         int                    generatingInFlight = 0;
         int                    meshingInFlight = 0;
-        int                    lightingInFlight = 0;
 
         static inline const unsigned WORKERS = std::max(1u, std::thread::hardware_concurrency() - 1);
         const int   MAX_MESH_IN_FLIGHT = WORKERS *2;
         const int   MAX_GEN_IN_FLIGHT = WORKERS *2;
-        const int   MAX_LIGHT_IN_FLIGHT = WORKERS *2;
 
         // Meshing pauses while this many are in flight or waiting to upload, so
         // meshes can't pile up faster than they reach the GPU.
         const int   MAX_MESH_BACKLOG = std::max(64, MAX_MESH_IN_FLIGHT * 2);
 
-        static constexpr int   MAX_UPLOADS_PER_FRAME = 4;   // chunks with geometry
-        static constexpr int   MAX_LIGHT_UPLOADS_PER_FRAME = 1024;  // uniform ones are 4 bytes each
-        static constexpr int   MAX_DENSE_LIGHT_UPLOADS_PER_FRAME = 32; // 64 KiB each
+        static constexpr int   MAX_UPLOADS_PER_FRAME = 4;   // chunks with geometry or full light data
 
         ResultQueue<GenResult>  genResults; //generation results output from workers
         ResultQueue<MeshResult> meshResults; // mesh results output from workers
-        ResultQueue<LightResult> lightResults; // light maps output from workers
         ThreadPool              pool{ WORKERS };  // keep LAST
 
 };

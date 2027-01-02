@@ -319,7 +319,7 @@ CMakeFiles/MyProject.dir/src/WorldManager.cpp.obj: \
  C:/msys64/mingw64/include/c++/14.1.0/bits/hashtable_policy.h \
  C:/msys64/mingw64/include/c++/14.1.0/bits/node_handle.h \
  C:/msys64/mingw64/include/c++/14.1.0/bits/erase_if.h \
- D:/apps/GitHub/Block-Game/include/engine/Entity.h \
+ D:/apps/GitHub/Block-Game/include/engine/Entity/Entity.h \
  D:/apps/GitHub/Block-Game/include/engine/VisualInstance.h \
  D:/apps/GitHub/Block-Game/include/engine/Transform.h \
  D:/apps/GitHub/Block-Game/include/glm/gtc/quaternion.hpp \
@@ -475,6 +475,7 @@ CMakeFiles/MyProject.dir/src/WorldManager.cpp.obj: \
  D:/apps/GitHub/Block-Game/include/engine/world/Block.h \
  D:/apps/GitHub/Block-Game/include/engine/Light.h \
  D:/apps/GitHub/Block-Game/include/engine/Renderer.h \
+ D:/apps/GitHub/Block-Game/include/engine/VisualInstance.h \
  D:/apps/GitHub/Block-Game/include/engine/Allocator.h \
  D:/apps/GitHub/Block-Game/include/engine/RenderManager.h \
  D:/apps/GitHub/Block-Game/include/engine/ChunkPages.h \
@@ -498,22 +499,23 @@ CMakeFiles/MyProject.dir/src/WorldManager.cpp.obj: \
  D:/apps/GitHub/Block-Game/include/engine/world/ChunkStorage.h \
  D:/apps/GitHub/Block-Game/include/engine/world/ChunkHelpers.h \
  D:/apps/GitHub/Block-Game/include/engine/world/NearestQueue.h \
- D:/apps/GitHub/Block-Game/include/engine/JobSystem.h \
- C:/msys64/mingw64/include/c++/14.1.0/condition_variable \
+ D:/apps/GitHub/Block-Game/include/engine/world/HeightMap.h \
+ C:/msys64/mingw64/include/c++/14.1.0/fstream \
+ C:/msys64/mingw64/include/c++/14.1.0/x86_64-w64-mingw32/bits/basic_file.h \
+ C:/msys64/mingw64/include/c++/14.1.0/x86_64-w64-mingw32/bits/c++io.h \
+ C:/msys64/mingw64/include/c++/14.1.0/bits/fstream.tcc \
+ C:/msys64/mingw64/include/c++/14.1.0/mutex \
  C:/msys64/mingw64/include/c++/14.1.0/bits/std_mutex.h \
  C:/msys64/mingw64/include/c++/14.1.0/bits/unique_lock.h \
+ D:/apps/GitHub/Block-Game/include/engine/JobSystem.h \
+ C:/msys64/mingw64/include/c++/14.1.0/condition_variable \
  C:/msys64/mingw64/include/c++/14.1.0/deque \
  C:/msys64/mingw64/include/c++/14.1.0/bits/stl_deque.h \
  C:/msys64/mingw64/include/c++/14.1.0/bits/deque.tcc \
- C:/msys64/mingw64/include/c++/14.1.0/mutex \
  C:/msys64/mingw64/include/c++/14.1.0/thread \
  C:/msys64/mingw64/include/c++/14.1.0/bits/std_thread.h \
  C:/msys64/mingw64/include/c++/14.1.0/bits/this_thread_sleep.h \
  D:/apps/GitHub/Block-Game/include/engine/AABB.h \
  C:/msys64/mingw64/include/c++/14.1.0/variant \
  D:/apps/GitHub/Block-Game/include/engine/world/ChunkIO.h \
- C:/msys64/mingw64/include/c++/14.1.0/fstream \
- C:/msys64/mingw64/include/c++/14.1.0/x86_64-w64-mingw32/bits/basic_file.h \
- C:/msys64/mingw64/include/c++/14.1.0/x86_64-w64-mingw32/bits/c++io.h \
- C:/msys64/mingw64/include/c++/14.1.0/bits/fstream.tcc \
  D:/apps/GitHub/Block-Game/include/engine/world/SphereEdge.h
